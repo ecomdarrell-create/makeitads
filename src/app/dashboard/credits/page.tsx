@@ -11,7 +11,7 @@ function CreditRing({ value, total, label, color, detail }: { value: number; tot
   const dashOffset = circumference * (1 - percentage);
 
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
       <div className="relative h-[68px] w-[68px] shrink-0" aria-label={`${label}: ${value}`}>
         <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
           <circle cx="32" cy="32" r={radius} fill="none" stroke="#E5E7EB" strokeWidth="7" />
@@ -63,10 +63,10 @@ export default async function CreditsPage() {
   const totalConsumption = breakdown.strategies + breakdown.diagnostics;
 
   return (
-    <div className="px-4 py-5 sm:px-6 sm:py-6 max-w-5xl mx-auto">
+    // ✅ FOND BLANC PUR + MIN-H-SCREEN
+    <div className="min-h-screen bg-white px-4 py-5 sm:px-6 sm:py-6 max-w-5xl mx-auto">
       <BackButton href="/dashboard" label="Retour au dashboard" />
 
-      {/* En-tête avec bouton Recharger */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-base sm:text-lg font-semibold text-[#111827] mb-1">
@@ -77,11 +77,12 @@ export default async function CreditsPage() {
           </p>
         </div>
 
+        {/* ✅ BOUTON HARMONISÉ (Même taille que Landing Page) */}
         <Link
           href="/dashboard/credits/recharge"
-          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#6366F1] px-4 py-2 text-[11px] font-semibold text-white shadow-sm shadow-[#6366F1]/20 transition-colors hover:bg-[#5558e6] sm:text-xs flex-shrink-0"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#6366F1] px-[22px] h-[42px] text-[15px] font-semibold text-white shadow-md shadow-[#6366F1]/25 transition-all duration-200 hover:bg-[#5558e6] hover:scale-[1.02] flex-shrink-0"
         >
-          <Coins className="h-3.5 w-3.5" />
+          <Coins className="h-4 w-4" />
           Recharger des crédits
         </Link>
       </div>
@@ -92,7 +93,7 @@ export default async function CreditsPage() {
         <CreditRing value={totalAdded} total={totalActivity} label="Total ajouté" detail="Crédits reçus" color="#059669" />
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-3 sm:p-4 mb-5">
+      <div className="bg-white rounded-xl border border-slate-200 p-3 sm:p-4 mb-5 shadow-sm">
         <h2 className="text-xs sm:text-sm font-semibold text-[#111827] mb-3">
           Répartition de votre consommation
         </h2>
@@ -104,25 +105,26 @@ export default async function CreditsPage() {
       </div>
 
       {profile?.plan === 'free' && (
-        <div className="bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-200 rounded-lg p-3 sm:p-4 mb-5">
-          <div className="flex items-start justify-between gap-3">
+        <div className="bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-200 rounded-xl p-4 sm:p-5 mb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex-1">
-              <h3 className="text-xs sm:text-sm font-semibold text-[#111827] mb-1">
+              <h3 className="text-sm font-semibold text-[#111827] mb-1">
                 Besoin de plus de crédits ?
               </h3>
-              <p className="text-[10px] sm:text-xs text-gray-700 mb-2.5">
+              <p className="text-xs text-gray-700 mb-3">
                 Rechargez un pack de crédits ou passez au plan Pro pour recevoir 50 crédits renouvelés chaque mois.
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
+                {/* ✅ BOUTONS HARMONISÉS DANS LA BANNIÈRE */}
                 <Link
                   href="/dashboard/credits/recharge"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] sm:text-xs font-medium text-white bg-[#6366F1] rounded-lg hover:bg-[#5558e6] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#6366F1] px-5 h-[42px] text-sm font-semibold text-white shadow-md shadow-[#6366F1]/25 transition-all duration-200 hover:bg-[#5558e6] hover:scale-[1.02]"
                 >
                   Recharger maintenant
                 </Link>
                 <Link
                   href="/dashboard/pricing"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] sm:text-xs font-medium text-[#6366F1] bg-white border border-[#6366F1]/30 rounded-lg hover:bg-indigo-50 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white border border-[#6366F1]/30 px-5 h-[42px] text-sm font-semibold text-[#6366F1] transition-all duration-200 hover:bg-indigo-50"
                 >
                   Voir les plans
                 </Link>
@@ -132,19 +134,19 @@ export default async function CreditsPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-        <div className="px-3 py-2.5 sm:px-4 sm:py-3 border-b border-gray-100">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="px-3 py-3 sm:px-4 sm:py-3 border-b border-slate-100 bg-[#F8FAFC]">
           <h2 className="text-xs sm:text-sm font-semibold text-[#111827]">
             Historique des transactions
           </h2>
         </div>
 
         {transactions && transactions.length > 0 ? (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-slate-100">
             {transactions.map((transaction) => (
               <div
                 key={transaction.id}
-                className="px-3 py-2.5 sm:px-4 hover:bg-gray-50 transition-colors"
+                className="px-3 py-3 sm:px-4 hover:bg-slate-50/50 transition-colors"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">

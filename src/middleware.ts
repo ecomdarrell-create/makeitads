@@ -13,9 +13,7 @@ export async function middleware(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
@@ -26,30 +24,43 @@ export async function middleware(request: NextRequest) {
   );
 
   const { data: { user } } = await supabase.auth.getUser();
-  const { pathname } = request.nextUrl;
+  const pathname = request.nextUrl.pathname;
 
-  const isDashboardRoute = pathname.startsWith('/dashboard');
-  const isAdminRoute = pathname.startsWith('/admin');
+  // ✅ 1. EXCEPTIONS EXPLICITES : Routes du dashboard ouvertes aux visiteurs non connectés
+  const publicDashboardRoutes = [
+    '/dashboard/generate',
+    '/dashboard/pricing',
+    '/dashboard/credits/recharge'
+  ];
 
-  if ((isDashboardRoute || isAdminRoute) && !user) {
+  if (publicDashboardRoutes.includes(pathname)) {
+    return supabaseResponse;
+  }
+
+  // ✅ 2. PROTECTION DU DASHBOARD : Redirection vers login si non connecté (pour les autres routes)
+  if (pathname.startsWith('/dashboard') && !user) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     url.searchParams.set('redirect', pathname);
     return NextResponse.redirect(url);
   }
 
-  const isAuthRoute =
-    pathname === '/login' ||
-    pathname === '/signup' ||
-    pathname === '/forgot-password';
+  // ✅ 3. PROTECTION ADMIN
+  if (pathname.startsWith('/admin') && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/login';
+    url.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(url);
+  }
 
+  // ✅ 4. REDIRECTION DES UTILISATEURS DÉJÀ CONNECTÉS
+  const isAuthRoute = pathname === '/login' || pathname === '/signup' || pathname === '/forgot-password';
   if (isAuthRoute && user) {
     const url = request.nextUrl.clone();
     const redirectParam = request.nextUrl.searchParams.get('redirect');
-    const safeRedirect =
-      redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
-        ? redirectParam
-        : '/dashboard';
+    const safeRedirect = redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
+      ? redirectParam
+      : '/dashboard';
     url.pathname = safeRedirect;
     url.search = '';
     return NextResponse.redirect(url);

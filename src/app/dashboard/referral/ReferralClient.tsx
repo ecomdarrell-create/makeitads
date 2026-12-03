@@ -1,401 +1,284 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import {
-  Copy,
-  Check,
-  Share2,
-  Users,
-  Gift,
-  Loader2,
-  Lightbulb,
-  CheckCircle2,
-  KeyRound,
-  Link2,
-} from 'lucide-react';
-import { ReferralShareMessages } from '@/components/dashboard/ReferralShareMessages';
+import { useState } from 'react';
+import { Copy, Check, TrendingUp, Users, ShieldCheck, Mail, ChevronDown, Link as LinkIcon } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
-interface Referral {
-  id: string;
-  credits_awarded: number;
-  created_at: string;
-  referee_name: string;
-  referee_email: string;
+interface ReferralClientProps {
+  referralCode: string | null;
+  partnerStatus: string;
+  firstName: string | null;
+  userEmail: string | null;
+  stats: { pending: number; available: number; paid: number; totalReferees: number };
 }
 
-interface Props {
-  initialCode: string | null;
-  initialCount: number;
-  referrals: Referral[];
-  firstName?: string | null;
-}
+const PLAN_PRICES = { pro: 10000, premium: 25000, elite: 100000 };
+const COMMISSION_RATE = 0.20;
 
-// ============================================
-// ANNEAU DE STATISTIQUE (SVG circulaire)
-// ============================================
-function StatRing({
-  value,
-  max,
-  label,
-  unit,
-  color = '#6366F1',
-}: {
-  value: number;
-  max: number;
-  label: string;
-  unit: string;
-  color?: string;
-}) {
-  const percentage = max > 0 ? Math.min((value / max) * 100, 100) : 0;
-  const radius = 32;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (percentage / 100) * circumference;
+export function ReferralClient({ referralCode, partnerStatus, firstName, userEmail, stats }: ReferralClientProps) {
+  const [copied, setCopied] = useState(false);
+  const [clients, setClients] = useState(25);
+  const [selectedPlan, setSelectedPlan] = useState<'pro' | 'premium' | 'elite'>('premium');
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  const referralLink = referralCode 
+    ? `https://makeitads.pro/signup?ref=${referralCode}` 
+    : 'En attente de validation';
+  
+  const handleCopy = () => {
+    if (!referralCode) return;
+    navigator.clipboard.writeText(referralLink);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const commissionPerClient = PLAN_PRICES[selectedPlan] * COMMISSION_RATE;
+  const totalEstimated = clients * commissionPerClient;
+
+  // ✅ Unification des deux boutons vers la même action mailto
+  const mailtoBody = `Bonjour l'équipe MakeItAds,
+
+Je souhaite rejoindre le programme partenaire MakeItAds afin de recommander votre plateforme à mon réseau.
+
+Voici quelques informations me concernant :
+- Prénom et nom : ${firstName || ''}
+- Adresse email associée à mon compte MakeItAds : ${userEmail || ''}
+- Pays : 
+- Activité ou profession : 
+- Audience ou réseau : 
+- Canaux de recommandation envisagés : 
+
+Je serais heureux de recevoir les informations concernant les conditions de participation, le fonctionnement des commissions et les prochaines étapes pour devenir partenaire.
+
+Merci pour votre attention.
+
+Cordialement,
+${firstName || '[Votre nom]'}`;
+
+  const mailtoLink = `mailto:support@makeitads.pro?subject=${encodeURIComponent('Candidature au programme partenaire MakeItAds')}&body=${encodeURIComponent(mailtoBody)}`;
+
+  const faqData = [
+    { q: "Quel est le taux de commission ?", a: "Vous recevez 20 % du montant réellement encaissé pour chaque souscription éligible (Pro, Premium, Élite) générée via votre lien." },
+    { q: "Les commissions sont-elles récurrentes ?", a: "Oui. Vous gagnez 20 % à chaque renouvellement annuel payé et confirmé de vos filleuls." },
+    { q: "Le plan Free génère-t-il des commissions ?", a: "Non. Seules les souscriptions aux plans payants sont éligibles aux commissions financières." },
+    { q: "Comment et quand suis-je payé ?", a: "Les commissions sont calculées automatiquement, validées manuellement par notre équipe, puis versées manuellement (ex: Mobile Money) une fois le statut 'Disponible' atteint." },
+  ];
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="relative">
-        <svg width="80" height="80" viewBox="0 0 80 80" className="-rotate-90">
-          <circle cx="40" cy="40" r={radius} fill="none" stroke="#F1F5F9" strokeWidth="6" />
-          <motion.circle
-            cx="40"
-            cy="40"
-            r={radius}
-            fill="none"
-            stroke={color}
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            initial={{ strokeDashoffset: circumference }}
-            animate={{ strokeDashoffset }}
-            transition={{ duration: 1.2, ease: 'easeOut' }}
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-bold text-[#18181B] sm:text-lg">{value}</span>
-          <span className="text-[8px] font-medium uppercase tracking-wider text-slate-400">{unit}</span>
-        </div>
-      </div>
-      <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
-        {label}
-      </p>
-    </div>
-  );
-}
-
-// ============================================
-// COMPOSANT PRINCIPAL
-// ============================================
-export function ReferralClient({ initialCode, initialCount, referrals, firstName }: Props) {
-  const [code, setCode] = useState(initialCode);
-  const [count, setCount] = useState(initialCount);
-  const [loading, setLoading] = useState(!initialCode);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [referralUrl, setReferralUrl] = useState('');
-
-  // Construction du lien (prod forcée)
-  useEffect(() => {
-    if (!code) return;
-    const origin =
-      typeof window !== 'undefined' && window.location.origin.includes('localhost')
-        ? 'https://makeitads.pro'
-        : typeof window !== 'undefined'
-          ? window.location.origin
-          : 'https://makeitads.pro';
-    setReferralUrl(`${origin}/signup?ref=${code}`);
-  }, [code]);
-
-  useEffect(() => {
-    if (initialCode) return;
-    const fetchCode = async () => {
-      try {
-        const res = await fetch('/api/referral');
-        const data = await res.json();
-        if (data.success) {
-          setCode(data.referral_code);
-          setCount(data.referral_count || 0);
-        }
-      } catch (e) {
-        console.error('Erreur chargement code parrainage:', e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchCode();
-  }, [initialCode]);
-
-  const copyCode = async () => {
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const copyLink = async () => {
-    if (!referralUrl) return;
-    try {
-      await navigator.clipboard.writeText(referralUrl);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const shareUrl = async () => {
-    if (!referralUrl || !code) return;
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share({
-          title: 'MakeItAds',
-          text: `Je vous recommande MakeItAds pour structurer vos campagnes publicitaires. Lien d'inscription : ${referralUrl} — Code parrain : ${code}`,
-          url: referralUrl,
-        });
-      } catch {
-        // Annulé
-      }
-    } else {
-      copyLink();
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-5 w-5 animate-spin text-[#6366F1]" />
-      </div>
-    );
-  }
-
-  const totalCredits = referrals.reduce((sum, r) => sum + (r.credits_awarded || 0), 0);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className="space-y-4"
-    >
-      {/* CARTE PRINCIPALE */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="p-5 sm:p-6">
-          <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-[#6366F1]/10 px-2.5 py-1">
-            <Gift className="h-3 w-3 text-[#6366F1]" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6366F1]">
-              +10 crédits par filleul
-            </span>
-          </div>
-
-          <h2 className="mb-1 text-lg font-bold leading-tight text-[#18181B] sm:text-xl">
-            Invitez vos proches.
-            <br />
-            Gagnez des crédits.
-          </h2>
-          <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
-            Chaque personne qui s&apos;inscrit avec votre code ou votre lien vous rapporte 10 crédits bonus, utilisables immédiatement dès son premier paiement.
+    <div className="space-y-8">
+      {/* 1. HERO CLAIR (Plus de fond sombre) */}
+      <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 sm:p-10 shadow-sm">
+        <div className="absolute top-0 right-0 h-64 w-64 rounded-full bg-[#6366F1]/5 blur-3xl" />
+        <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-[#8B5CF6]/5 blur-3xl" />
+        
+        <div className="relative z-10">
+          <span className="inline-block rounded-full bg-[#6366F1]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#6366F1] mb-4">
+            Programme Partenaire MakeItAds
+          </span>
+          <h1 className="text-2xl sm:text-4xl font-bold leading-tight mb-4 text-[#111827]">
+            Faites grandir votre réseau.<br />
+            <span className="text-[#6366F1]">Gagnez grâce à vos recommandations.</span>
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 max-w-2xl mb-6 leading-relaxed">
+            Recommandez MakeItAds aux entrepreneurs. Chaque souscription payante éligible générée via votre lien vous rapporte une commission récurrente de 20 %.
           </p>
-        </div>
-
-        {/* ANNEAUX DE STATS */}
-        <div className="grid grid-cols-2 divide-x divide-slate-100 border-y border-slate-100">
-          <div className="flex items-center justify-center p-5 sm:p-6">
-            <StatRing value={count} max={Math.max(count, 10)} label="Filleuls" unit="Total" color="#6366F1" />
-          </div>
-          <div className="flex items-center justify-center p-5 sm:p-6">
-            <StatRing value={totalCredits} max={Math.max(totalCredits, 50)} label="Crédits gagnés" unit="Gagnés" color="#8B5CF6" />
-          </div>
-        </div>
-
-        {/* CODE + LIEN SÉPARÉS */}
-        <div className="space-y-4 p-4 sm:p-5">
-          {/* CODE UNIQUE */}
-          <div>
-            <label className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              <KeyRound className="h-3 w-3" />
-              Votre code de parrainage
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <div className="flex flex-1 items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-                <span className="truncate font-mono text-[13px] font-bold tracking-widest text-slate-900 sm:text-sm">
-                  {code || 'Chargement…'}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={copyCode}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:flex-none"
-              >
-                {copiedCode ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    <span className="text-emerald-600">Copié</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Copier le code
-                  </>
-                )}
-              </button>
-            </div>
-            <p className="mt-1.5 text-[10px] leading-relaxed text-slate-500 sm:text-[11px]">
-              Ce code est plus sûr à partager : votre filleul n&apos;a qu&apos;à le coller lors de son inscription.
-            </p>
-          </div>
-
-          {/* LIEN COMPLET */}
-          <div>
-            <label className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              <Link2 className="h-3 w-3" />
-              Votre lien d&apos;invitation
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <div className="flex flex-1 items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-                <p className="truncate text-[11px] text-slate-700 sm:text-xs">
-                  {referralUrl || 'Chargement…'}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:flex-none"
-                >
-                  {copiedLink ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      <span className="text-emerald-600">Copié</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copier le lien
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={shareUrl}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#6366F1] px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#5558e6] sm:flex-none"
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                  Partager
-                </button>
-              </div>
-            </div>
-          </div>
+          
+          {/* ✅ Bouton unifié (Devenir partenaire = Soumettre candidature) */}
+          <a 
+            href={mailtoLink} 
+            className="inline-flex items-center gap-2 rounded-full bg-[#6366F1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#5558E6] transition-colors shadow-sm shadow-[#6366F1]/20"
+          >
+            <Mail className="h-4 w-4" />
+            Soumettre ma candidature
+          </a>
         </div>
       </div>
 
-      {/* MESSAGES D'INVITATION PRÊTS À L'EMPLOI (remplace les anciens clichés IA) */}
-      {code && <ReferralShareMessages code={code} firstName={firstName} />}
-
-      {/* TUTO — COMMENT DÉVELOPPER VOS PARRAINAGES */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#6366F1]/10 text-[#6366F1]">
-            <Lightbulb className="h-3.5 w-3.5" />
+      {/* 2. ÉCRAN DE VISUALISATION DES GAINS (Dashboard Partenaire) */}
+      {partnerStatus === 'approved' && referralCode && (
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-2 mb-6">
+            <TrendingUp className="h-5 w-5 text-[#6366F1]" />
+            <h2 className="text-lg font-bold text-[#111827]">Suivi de vos revenus en temps réel</h2>
           </div>
-          <h3 className="text-sm font-semibold text-[#18181B]">
-            Développer votre réseau de parrainage
-          </h3>
-        </div>
-
-        <div className="space-y-4">
-          <Tip
-            n={1}
-            title="Privilégier WhatsApp"
-            text="Partagez votre code à vos contacts les plus proches en expliquant simplement pourquoi vous utilisez MakeItAds. Un message personnalisé convertit mieux qu'un envoi de masse."
-          />
-          <Tip
-            n={2}
-            title="Cibler les groupes pertinents"
-            text="Groupes d'entrepreneurs, de commerçants, de e-commerçants, groupes locaux. Préférez les communautés où les membres sont déjà dans une démarche de croissance."
-          />
-          <Tip
-            n={3}
-            title="Utiliser le code plutôt que le lien"
-            text="Certains destinataires hésitent à cliquer sur un lien inconnu. Proposer votre code parrain est souvent plus rassurant et aboutit au même résultat."
-          />
-          <Tip
-            n={4}
-            title="Mentionner MakeItAds naturellement"
-            text="Lorsqu'un contact évoque ses difficultés en publicité ou en acquisition, mentionnez MakeItAds et proposez votre code. Une recommandation contextuelle est bien plus efficace qu'une publicité directe."
-          />
-          <Tip
-            n={5}
-            title="Relancer avec discrétion"
-            text="Une relance toutes les deux semaines suffit. Évitez les envois répétés qui peuvent être perçus comme intrusifs."
-          />
-        </div>
-      </div>
-
-      {/* HISTORIQUE */}
-      {referrals.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5">
-            <h3 className="text-sm font-semibold text-[#18181B]">Vos parrainages</h3>
-            <span className="text-[10px] text-slate-500">{referrals.length} au total</span>
-          </div>
-          <div className="divide-y divide-slate-100">
-            {referrals.map((r) => (
-              <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#6366F1]/10 text-[11px] font-bold text-[#6366F1]">
-                    {r.referee_name.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-[#18181B]">{r.referee_name}</p>
-                    <p className="truncate text-[10px] text-slate-500">
-                      {new Date(r.created_at).toLocaleDateString('fr-FR', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </p>
-                  </div>
-                </div>
-                <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                  +{r.credits_awarded} crédits
-                </span>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { label: 'Filleuls inscrits', value: stats.totalReferees, icon: Users, color: 'text-gray-600' },
+              { label: 'Commissions en attente', value: `${stats.pending.toLocaleString('fr-FR')} FCFA`, icon: TrendingUp, color: 'text-amber-600' },
+              { label: 'Disponible au versement', value: `${stats.available.toLocaleString('fr-FR')} FCFA`, icon: ShieldCheck, color: 'text-emerald-600' },
+              { label: 'Total déjà payé', value: `${stats.paid.toLocaleString('fr-FR')} FCFA`, icon: Check, color: 'text-[#6366F1]' },
+            ].map((stat, i) => (
+              <div key={i} className="rounded-xl border border-gray-100 bg-[#F8FAFC] p-4">
+                <stat.icon className={`h-5 w-5 mb-2 ${stat.color}`} />
+                <p className="text-xl sm:text-2xl font-bold text-[#111827]">{stat.value}</p>
+                <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
               </div>
             ))}
           </div>
+
+          {/* Zone du lien unique */}
+          <div className="mt-6 p-4 rounded-xl bg-[#EEF2FF] border border-[#6366F1]/20">
+            <p className="text-xs font-semibold text-[#6366F1] mb-2 flex items-center gap-1.5">
+              <LinkIcon className="h-3.5 w-3.5" />
+              Votre lien de parrainage unique
+            </p>
+            <div className="flex items-center gap-2 bg-white rounded-lg border border-[#6366F1]/20 px-3 py-2.5">
+              <span className="text-xs sm:text-sm font-mono text-gray-700 truncate flex-1">{referralLink}</span>
+              <button 
+                onClick={handleCopy} 
+                className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-[#6366F1] hover:text-[#5558E6] transition-colors"
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? 'Copié !' : 'Copier'}
+              </button>
+            </div>
+            <p className="text-[10px] text-gray-500 mt-2">
+              Partagez ce lien. Lorsqu'un filleul s'inscrit et souscrit à un plan payant, le système le reconnaîtra automatiquement et créditera votre compte.
+            </p>
+          </div>
         </div>
       )}
 
-      {referrals.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/40 p-6 text-center">
-          <Users className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-          <p className="text-xs text-slate-500">
-            Vous n&apos;avez pas encore de filleul. Partagez votre code ou votre lien pour commencer à gagner des crédits.
-          </p>
+      {/* 3. SIMULATEUR DE REVENUS (Thème Clair) */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
+        <div className="mb-6">
+          <h2 className="text-xl font-bold text-[#111827] mb-2">Simulez votre potentiel de revenus</h2>
+          <p className="text-sm text-gray-600">Ajustez le nombre de clients et découvrez le montant de vos commissions potentielles.</p>
         </div>
-      )}
-    </motion.div>
-  );
-}
 
-// ============================================
-// COMPOSANT TIP
-// ============================================
-function Tip({ n, title, text }: { n: number; title: string; text: string }) {
-  return (
-    <div className="flex gap-3">
-      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6366F1] text-[10px] font-bold text-white">
-        {n}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <div className="space-y-6">
+            <div>
+              <div className="flex justify-between mb-2">
+                <span className="text-sm font-medium text-gray-700">Nombre de clients payants</span>
+                <span className="text-lg font-bold text-[#6366F1]">{clients}</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="500"
+                step="1"
+                value={clients}
+                onChange={(e) => setClients(parseInt(e.target.value))}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#6366F1]"
+              />
+              <div className="flex justify-between text-[10px] text-gray-400 mt-1">
+                <span>0</span>
+                <span>250</span>
+                <span>500</span>
+              </div>
+            </div>
+
+            <div>
+              <span className="text-sm font-medium text-gray-700 block mb-3">Formule recommandée</span>
+              <div className="grid grid-cols-3 gap-2">
+                {(['pro', 'premium', 'elite'] as const).map((plan) => (
+                  <button
+                    key={plan}
+                    onClick={() => setSelectedPlan(plan)}
+                    className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                      selectedPlan === plan
+                        ? 'border-[#6366F1] bg-[#6366F1]/5 text-[#6366F1]'
+                        : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                    }`}
+                  >
+                    {plan === 'pro' ? 'Pro' : plan === 'premium' ? 'Premium' : 'Élite'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-[#F8FAFC] border border-gray-200 p-6">
+            <div className="space-y-4">
+              <div className="flex justify-between items-center pb-4 border-b border-gray-200">
+                <span className="text-sm text-gray-600">Tarif annuel</span>
+                <span className="font-semibold text-[#111827]">{PLAN_PRICES[selectedPlan].toLocaleString('fr-FR')} FCFA</span>
+              </div>
+              <div className="flex justify-between items-center pb-4 border-b border-gray-200">
+                <span className="text-sm text-gray-600">Taux de commission</span>
+                <span className="font-semibold text-[#6366F1]">20 %</span>
+              </div>
+              <div className="flex justify-between items-center pb-4 border-b border-gray-200">
+                <span className="text-sm text-gray-600">Commission / client</span>
+                <span className="font-semibold text-[#111827]">{commissionPerClient.toLocaleString('fr-FR')} FCFA</span>
+              </div>
+              <div className="flex justify-between items-center pt-2">
+                <span className="text-base font-medium text-[#111827]">Total estimé</span>
+                <span className="text-2xl font-bold text-[#6366F1]">{totalEstimated.toLocaleString('fr-FR')} FCFA</span>
+              </div>
+            </div>
+            <p className="text-[10px] text-gray-500 mt-4 leading-relaxed">
+              * Simulation indicative. Vos commissions se renouvellent chaque année lorsque vos filleuls reconduisent leur abonnement et que leur paiement est confirmé.
+            </p>
+          </div>
+        </div>
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <CheckCircle2 className="h-3 w-3 shrink-0 text-[#6366F1]" />
-          <p className="text-xs font-semibold text-[#18181B]">{title}</p>
+
+      {/* 4. À QUI S'ADRESSE LE PROGRAMME ? (Nouvelle section) */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
+        <h2 className="text-xl font-bold text-[#111827] mb-6 text-center">À qui s'adresse le programme partenaire ?</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { title: "Créateurs de contenu", desc: "Vous avez une audience engagée sur les réseaux sociaux ou un blog." },
+            { title: "Consultants Marketing", desc: "Vous accompagnez des entreprises et cherchez à leur offrir un outil concret." },
+            { title: "Entrepreneurs", desc: "Vous connaissez d'autres chefs d'entreprise qui luttent avec leur acquisition client." },
+            { title: "Formateurs & Communautés", desc: "Vous animez des groupes d'entrepreneurs et souhaitez leur apporter de la valeur." }
+          ].map((item, i) => (
+            <div key={i} className="p-4 rounded-xl bg-[#F8FAFC] border border-gray-100 hover:border-[#6366F1]/30 transition-colors">
+              <h3 className="text-sm font-bold text-[#111827] mb-2">{item.title}</h3>
+              <p className="text-xs text-gray-600 leading-relaxed">{item.desc}</p>
+            </div>
+          ))}
         </div>
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{text}</p>
+        <p className="text-center text-sm text-gray-500 mt-6 max-w-2xl mx-auto">
+          Aucun besoin d'être une agence ou un expert technique pour candidater. Ce qui compte, c'est votre capacité à recommander MakeItAds de manière pertinente et transparente.
+        </p>
+      </div>
+
+      {/* 5. FAQ */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h3 className="text-lg font-bold text-[#111827] mb-4">Questions fréquentes</h3>
+        <div className="space-y-3">
+          {faqData.map((faq, index) => (
+            <div key={index} className="rounded-xl border border-gray-100 overflow-hidden">
+              <button
+                onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50/50 transition-colors"
+              >
+                <span className="text-sm font-semibold text-[#111827] pr-4">{faq.q}</span>
+                <motion.div animate={{ rotate: openFaq === index ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                  <ChevronDown className="h-4 w-4 text-gray-400 shrink-0" />
+                </motion.div>
+              </button>
+              <AnimatePresence initial={false}>
+                {openFaq === index && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+                    <div className="px-4 pb-4">
+                      <p className="text-sm text-gray-600 leading-relaxed">{faq.a}</p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 6. CTA FINAL (Unifié avec le haut de page) */}
+      <div className="rounded-2xl bg-[#EEF2FF] border border-[#6366F1]/20 p-8 text-center">
+        <h3 className="text-xl font-bold text-[#111827] mb-2">Votre réseau peut devenir une opportunité.</h3>
+        <p className="text-sm text-gray-600 mb-6 max-w-lg mx-auto">
+          Faites découvrir MakeItAds aux entrepreneurs qui en ont besoin. Rejoignez notre programme partenaire dès aujourd'hui.
+        </p>
+        <a 
+          href={mailtoLink}
+          className="inline-flex items-center gap-2 rounded-full bg-[#6366F1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#5558E6] transition-colors shadow-sm shadow-[#6366F1]/20"
+        >
+          <Mail className="h-4 w-4" />
+          Soumettre ma candidature
+        </a>
       </div>
     </div>
   );

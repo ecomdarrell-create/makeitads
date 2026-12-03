@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Check, Lock, Crown, ArrowRight } from 'lucide-react';
 import { normalizePlanId, formatPlanPrice } from '@/config/pricing.config';
-import { normalizeCurrency, getCurrencySymbol } from '@/lib/currency';
+import { normalizeCurrency } from '@/lib/currency';
 
 interface PlanFeaturesProps {
   currentPlan: string;
@@ -65,7 +65,7 @@ export function PlanFeatures({ currentPlan, currency }: PlanFeaturesProps) {
 
   let dynamicPrice: string;
   if (isFree) {
-    dynamicPrice = 'Aucun plan actif'; // ✅ Remplacement de "Gratuit"
+    dynamicPrice = 'Aucun plan actif';
   } else {
     dynamicPrice = formatPlanPrice(normalizedPlan as 'pro' | 'premium' | 'enterprise', safeCurrency, '/an');
   }
@@ -85,32 +85,31 @@ export function PlanFeatures({ currentPlan, currency }: PlanFeaturesProps) {
           </p>
         </div>
         
-        {/* ✅ NOUVEAU BOUTON PILULE SOLIDE */}
         {isFree && (
           <Link
             href="/dashboard/pricing"
             prefetch={true}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#6366F1] px-3 py-1.5 text-[10px] sm:text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-[#5558e6]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#6366F1] px-4 py-1.5 text-[11px] sm:text-xs font-semibold text-white shadow-sm shadow-[#6366F1]/20 transition-all hover:bg-[#5558e6] h-[36px]"
           >
-            <Crown className="h-3 w-3" />
+            <Crown className="h-3.5 w-3.5" />
             Souscrire
-            <ArrowRight className="h-2.5 w-2.5" />
+            <ArrowRight className="h-3 w-3" />
           </Link>
         )}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {planFeatures.map((feature, index) => (
-          <div key={index} className={`flex items-start gap-2 ${!feature.available ? 'opacity-40' : ''}`}>
+          <div key={index} className={`flex items-start gap-2.5 ${!feature.available ? 'opacity-50' : ''}`}>
             {feature.available ? (
-              <Check className="w-3.5 h-3.5 text-green-600 flex-shrink-0 mt-0.5" />
+              <Check className="w-4 h-4 text-[#16A34A] flex-shrink-0 mt-0.5" />
             ) : (
-              <Lock className="w-3.5 h-3.5 text-gray-400 flex-shrink-0 mt-0.5" />
+              <Lock className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
             )}
-            <span className="text-[10px] sm:text-xs text-gray-700 flex-1">
+            <span className="text-[11px] sm:text-xs text-gray-700 flex-1 leading-relaxed">
               {feature.name}
               {!feature.available && feature.required && (
-                <span className="block text-[9px] text-gray-500 mt-0.5">
+                <span className="block text-[10px] text-gray-500 mt-0.5">
                   Disponible avec le plan{' '}
                   {feature.required === 'enterprise' ? 'Élite' : feature.required.charAt(0).toUpperCase() + feature.required.slice(1)}
                 </span>

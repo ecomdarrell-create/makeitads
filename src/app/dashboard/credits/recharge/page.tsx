@@ -1,11 +1,9 @@
 import { createClient } from '@/lib/supabase/server';
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { BackButton } from '@/components/ui/BackButton';
 import { RECHARGE_PACKS } from '@/config/pricing.config';
 
-// ✅ Style par index de pack (couleurs identiques au pricing)
 const PACK_STYLES = [
   {
     border: 'border-emerald-200 hover:border-emerald-400',
@@ -31,7 +29,6 @@ const PACK_STYLES = [
 ];
 
 function BalanceRing({ value }: { value: number }) {
-  // Anneau de progression relatif (max visuel = 100)
   const max = Math.max(value, 100);
   const pct = Math.min(value / max, 1);
   const radius = 26;
@@ -70,17 +67,21 @@ function BalanceRing({ value }: { value: number }) {
 export default async function RechargePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('credits_balance, currency')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  const balance = profile?.credits_balance ?? 0;
+  let balance = 0;
+  if (user) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('credits_balance, currency')
+      .eq('id', user.id)
+      .maybeSingle();
+    balance = profile?.credits_balance ?? 0;
+  }
 
   const buildUrl = (base: string) => {
+    if (!user) {
+      return '/signup?redirect=/dashboard/credits/recharge';
+    }
     try {
       const url = new URL(base);
       url.searchParams.set('userId', user.id);
@@ -95,7 +96,6 @@ export default async function RechargePage() {
     <div className="px-3 py-4 sm:px-6 sm:py-6 max-w-4xl mx-auto">
       <BackButton href="/dashboard/credits" label="Retour aux crédits" />
 
-      {/* Header compact */}
       <div className="mb-4 sm:mb-5">
         <h1 className="text-[15px] sm:text-xl font-semibold text-[#111827] mb-0.5 sm:mb-1">
           Recharger mes crédits
@@ -103,31 +103,46 @@ export default async function RechargePage() {
         <p className="text-[10px] sm:text-xs text-gray-600 leading-relaxed">
           Achetez un pack. Crédits ajoutés instantanément après paiement.
         </p>
+        <p className="mt-2 text-[12px] sm:text-sm font-semibold text-slate-800 leading-relaxed">
+          Sans abonnement, achetez uniquement les crédits dont vous avez besoin.
+        </p>
       </div>
 
-      {/* Solde en anneau — compact */}
-      <div className="mb-4 sm:mb-5 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
-        <BalanceRing value={balance} />
-        <div className="min-w-0">
-          <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide text-indigo-600">
-            Solde actuel
+      <div className="mb-4 sm:mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/60 p-3 sm:p-3.5">
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <div>
+          <p className="text-[11px] sm:text-xs font-semibold text-amber-900 leading-snug">
+            Important : Les crédits rechargeables à l'unité ne sont pas renouvelés automatiquement.
           </p>
-          <p className="text-[15px] sm:text-base font-semibold text-[#111827] mt-0.5">
-            {balance} crédit{balance > 1 ? 's' : ''} disponible{balance > 1 ? 's' : ''}
+          <p className="mt-0.5 text-[10px] sm:text-[11px] text-amber-800 leading-relaxed">
+            Contrairement aux plans principaux (Pro, Premium ou Élite), il s'agit d'un achat ponctuel sans engagement ni renouvellement mensuel.
           </p>
         </div>
       </div>
 
-      {/* Packs — compacts sur mobile */}
+      {user && (
+        <div className="mb-4 sm:mb-5 flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+          <BalanceRing value={balance} />
+          <div className="min-w-0">
+            <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide text-indigo-600">
+              Solde actuel
+            </p>
+            <p className="text-[15px] sm:text-base font-semibold text-[#111827] mt-0.5">
+              {balance} crédit{balance > 1 ? 's' : ''} disponible{balance > 1 ? 's' : ''}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 mb-4 sm:mb-5">
         {RECHARGE_PACKS.map((pack, i) => {
           const style = PACK_STYLES[i % PACK_STYLES.length];
+          const href = buildUrl(pack.chariowUrl);
+          
           return (
-            <a
+            <Link
               key={pack.id}
-              href={buildUrl(pack.chariowUrl)}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={href}
               className={`group relative flex flex-col rounded-xl border bg-white p-3 sm:p-4 transition-all hover:-translate-y-0.5 hover:shadow-md ${style.border}`}
             >
               {pack.popular && (
@@ -150,16 +165,15 @@ export default async function RechargePage() {
                   {pack.price.toLocaleString('fr-FR')} FCFA
                 </p>
                 <span className={`mt-1.5 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold ${style.cta}`}>
-                  Recharger
+                  {user ? 'Recharger' : 'S\'inscrire et recharger'}
                   <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
-            </a>
+            </Link>
           );
         })}
       </div>
 
-      {/* Info sécurité — compact */}
       <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:p-3">
         <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500 sm:h-4 sm:w-4" />
         <div>

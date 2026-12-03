@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Wallet, AlertTriangle, AlertCircle, ArrowRight, RotateCcw, Loader2, Crown, CheckCircle2, MessageSquare, Coins } from 'lucide-react';
+import { Wallet, AlertTriangle, AlertCircle, ArrowRight, RotateCcw, Loader2, CheckCircle2, MessageSquare, Lock, Gift } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { FormData, initialFormData } from '@/components/generate/types';
 import { WizardProgress } from '@/components/generate/WizardProgress';
@@ -19,9 +19,15 @@ import { Step8Context } from '@/components/generate/steps/Step8Context';
 import { Summary } from '@/components/generate/Summary';
 import { LoadingGeneration } from '@/components/generate/LoadingGeneration';
 import { PreGenerationModal } from '@/components/generate/PreGenerationModal';
+import { UnlockStrategyModal } from '@/components/dashboard/UnlockStrategyModal';
 import { BackButton } from '@/components/ui/BackButton';
 
+import { ConversionModal } from '@/components/generate/ConversionModal';
+import { MiaAssistantPanel } from '@/components/generate/MiaAssistantPanel';
+import { MiaMobileBubble } from '@/components/generate/MiaMobileBubble';
+
 const DRAFT_KEY = 'makeitads_draft';
+const PENDING_STRATEGY_KEY = 'makeitads_pending_strategy';
 const FIRST_GEN_KEY = 'makeitads_first_generation_seen';
 const MAX_BOOTSTRAP_RETRIES = 2;
 const FETCH_TIMEOUT_MS = 8000;
@@ -33,6 +39,8 @@ export default function GeneratePage() {
   const [showSummary, setShowSummary] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showServiceError, setShowServiceError] = useState(false);
+  const [showUnlockModal, setShowUnlockModal] = useState(false);
+  const [showConversionModal, setShowConversionModal] = useState(false);
 
   const [creditsBalance, setCreditsBalance] = useState<number | null>(null);
   const [initialLoadDone, setInitialLoadDone] = useState(false);
@@ -42,17 +50,22 @@ export default function GeneratePage() {
   const [refreshingCredits, setRefreshingCredits] = useState(false);
   const [currency, setCurrency] = useState<string>('XOF');
   const [showPreGeneration, setShowPreGeneration] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
   const isFirstRender = useRef(true);
+  const autoGenerateTriggered = useRef(false);
   const totalSteps = 8;
   
-  // ✅ FORCE le type sur 'complete' et calcule le coût en conséquence
   const strategyType: 'complete' = 'complete';
   const generationCost = CREDIT_COSTS.STRATEGIE_COMPLETE;
   const planCreditsCap = PRICING_CONFIG[currentPlan]?.monthlyCredits || 10;
   const creditsLoaded = creditsBalance !== null;
   const safeBalance = creditsBalance ?? 0;
   const creditsPercent = planCreditsCap > 0 ? Math.min(100, Math.round((safeBalance / planCreditsCap) * 100)) : 0;
+
+  // ✅ NOUVELLE LOGIQUE : Détecter si l'utilisateur est un nouveau inscrit en plan free
+  const isNewFreeUser = isAuthenticated && currentPlan === 'free' && safeBalance > 0;
+  const hasExhaustedCredits = isAuthenticated && safeBalance === 0 && currentPlan !== 'free';
 
   const alertLevel: 'normal' | 'attention' | 'critical' | 'exhausted' =
     safeBalance === 0 ? 'exhausted' : creditsPercent < 20 ? 'critical' : creditsPercent < 50 ? 'attention' : 'normal';
@@ -69,11 +82,22 @@ export default function GeneratePage() {
     try {
       const supabase = createClient();
       const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError) throw new Error(`Authentification Supabase: ${authError.message}`);
+      
+      if (authError && authError.message !== 'Auth session missing!') {
+        console.error('Auth error:', authError.message);
+      }
+
       if (!user) {
-        setSupabaseError('Aucune session utilisateur active. Reconnectez-vous.');
+        setIsAuthenticated(false);
+        setCreditsBalance(0);
+        setCurrentPlan('free');
+        setSupabaseError('');
+        setInitialLoadDone(true);
+        setRefreshingCredits(false);
         return;
       }
+
+      setIsAuthenticated(true);
 
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
@@ -88,7 +112,7 @@ export default function GeneratePage() {
 
       if (!profile) {
         if (retryCount >= MAX_BOOTSTRAP_RETRIES) {
-          setSupabaseError('Impossible de charger votre profil. Veuillez recharger la page ou contacter le support.');
+          setSupabaseError('Impossible de charger votre profil. Veuillez recharger la page.');
           return;
         }
         try {
@@ -104,12 +128,6 @@ export default function GeneratePage() {
 
       const normalizedPlan = normalizePlanId(profile.plan);
       
-      // ✅ BLOCAGE STRICT : Redirection si l'utilisateur n'a pas de plan payant
-      if (normalizedPlan === 'free' || normalizedPlan === 'demo') {
-        router.push('/dashboard/pricing');
-        return;
-      }
-
       setCreditsBalance(profile.credits_balance ?? 0);
       setCurrentPlan(normalizedPlan);
       setSupabaseError('');
@@ -143,6 +161,28 @@ export default function GeneratePage() {
   }, []);
 
   useEffect(() => {
+    if (isAuthenticated && creditsLoaded && !autoGenerateTriggered.current) {
+      const pending = localStorage.getItem(PENDING_STRATEGY_KEY);
+      
+      if (pending && safeBalance >= generationCost) {
+        autoGenerateTriggered.current = true;
+        try {
+          const parsed = JSON.parse(pending);
+          setFormData(parsed);
+          setIsGenerating(true);
+          
+          setTimeout(() => {
+            executeGeneration(parsed);
+          }, 500);
+        } catch (e) {
+          localStorage.removeItem(PENDING_STRATEGY_KEY);
+        }
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, creditsLoaded, safeBalance, generationCost]);
+
+  useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
@@ -164,6 +204,7 @@ export default function GeneratePage() {
   const resetDraft = () => {
     if (!confirm('Effacer toutes les informations déjà saisies ?')) return;
     localStorage.removeItem(DRAFT_KEY);
+    localStorage.removeItem(PENDING_STRATEGY_KEY);
     setFormData(initialFormData);
     setCurrentStep(1);
     setShowSummary(false);
@@ -202,8 +243,22 @@ export default function GeneratePage() {
   };
 
   const handleOpenPreGeneration = () => {
-    if (!localStorage.getItem(FIRST_GEN_KEY)) setShowPreGeneration(true);
-    else handleGenerate();
+    if (!isAuthenticated) {
+      localStorage.setItem(PENDING_STRATEGY_KEY, JSON.stringify(formData));
+      setShowConversionModal(true);
+      return;
+    }
+
+    if (safeBalance < generationCost) {
+      setShowUnlockModal(true);
+      return;
+    }
+    
+    if (!localStorage.getItem(FIRST_GEN_KEY)) {
+      setShowPreGeneration(true);
+    } else {
+      handleGenerate();
+    }
   };
 
   const handleConfirmPreGeneration = () => {
@@ -212,40 +267,31 @@ export default function GeneratePage() {
     handleGenerate();
   };
 
-  const handleGenerate = async () => {
-    setIsGenerating(true);
-
+  const executeGeneration = async (dataToUse: FormData) => {
     try {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        alert('Vous devez être connecté');
-        setIsGenerating(false);
-        return;
-      }
-
       const cleanFormData = {
-        ...formData,
-        companyName: formData.companyName?.trim() || 'Non spécifié',
-        companyDescription: formData.companyDescription?.trim() || 'Non spécifié',
-        sector: formData.sector?.trim() || 'Non spécifié',
-        mainProduct: formData.mainProduct?.trim() || 'Non spécifié',
-        idealClient: formData.idealClient?.trim() || 'Non spécifié',
-        country: formData.country?.trim() || 'Non spécifié',
-        mainObjective: formData.mainObjective?.trim() || 'Non spécifié',
-        platform: formData.platform && formData.platform.trim() !== '' ? formData.platform.trim() : null,
+        ...dataToUse,
+        companyName: dataToUse.companyName?.trim() || 'Non spécifié',
+        companyDescription: dataToUse.companyDescription?.trim() || 'Non spécifié',
+        sector: dataToUse.sector?.trim() || 'Non spécifié',
+        mainProduct: dataToUse.mainProduct?.trim() || 'Non spécifié',
+        idealClient: dataToUse.idealClient?.trim() || 'Non spécifié',
+        country: dataToUse.country?.trim() || 'Non spécifié',
+        mainObjective: dataToUse.mainObjective?.trim() || 'Non spécifié',
+        platform: dataToUse.platform && dataToUse.platform.trim() !== '' ? dataToUse.platform.trim() : null,
       };
 
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id, strategyType: 'complete', formData: cleanFormData }),
+        body: JSON.stringify({ strategyType: 'complete', formData: cleanFormData }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
         localStorage.removeItem(DRAFT_KEY);
+        localStorage.removeItem(PENDING_STRATEGY_KEY);
         setHasDraft(false);
         router.push(`/dashboard/strategies/${data.strategyId}`);
       } else {
@@ -268,22 +314,34 @@ export default function GeneratePage() {
     }
   };
 
+  const handleGenerate = async () => {
+    setIsGenerating(true);
+    await executeGeneration(formData);
+  };
+
   const updateFormData = (updates: Partial<FormData>) =>
     setFormData((prev) => ({ ...prev, ...updates }));
 
   const renderStep = () => {
     if (isGenerating) return <LoadingGeneration strategyType="complete" />;
-    if (showSummary)
+    
+    if (showSummary) {
       return (
         <Summary
           formData={formData}
           creditsBalance={safeBalance}
           generationCost={generationCost}
           onGenerate={handleOpenPreGeneration}
+          onEditStep={(step) => {
+            setShowSummary(false);
+            setCurrentStep(step);
+          }}
           isGenerating={isGenerating}
           currency={currency}
+          isAuthenticated={isAuthenticated === true}
         />
       );
+    }
 
     switch (currentStep) {
       case 1: return <Step1Company formData={formData} updateFormData={updateFormData} />;
@@ -301,9 +359,9 @@ export default function GeneratePage() {
   const showSpinner = !initialLoadDone && !creditsLoaded;
 
   return (
-    <div className="min-h-screen bg-[#F8F8FC]">
-      <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-6">
-        <BackButton href="/dashboard" label="Retour au dashboard" />
+    <div className="min-h-screen bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+        <BackButton href={isAuthenticated ? "/dashboard" : "/"} label={isAuthenticated ? "Retour au dashboard" : "Retour à l'accueil"} />
 
         <div className="mb-6 flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -314,39 +372,75 @@ export default function GeneratePage() {
               {isGenerating
                 ? 'Veuillez patienter...'
                 : showSummary
-                ? 'Vérifiez les informations.'
+                ? 'Vérifiez les informations avant de lancer la génération.'
                 : 'Construisez une stratégie détaillée adaptée à votre entreprise.'}
             </p>
           </div>
 
-          <button
-            onClick={() => loadCreditsBalance()}
-            disabled={showSpinner}
-            aria-busy={refreshingCredits && !initialLoadDone}
-            className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 transition-colors ${
-              creditsLoaded
-                ? safeBalance === 0
-                  ? 'border-red-300 bg-red-50 text-red-700'
-                  : badgeStyle
-                : 'border-slate-200 bg-slate-50 text-slate-500'
-            }`}
-          >
-            {showSpinner ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Wallet className="h-3.5 w-3.5" />
-            )}
-            <span className="text-[11px] font-bold">
-              {creditsLoaded ? safeBalance : '—'}
-            </span>
-            <span className="text-[10px] opacity-80">
-              {creditsLoaded && safeBalance > 1 ? 'crédits' : 'crédit'}
-            </span>
-          </button>
+          {isAuthenticated && (
+            <button
+              onClick={() => loadCreditsBalance()}
+              disabled={showSpinner}
+              aria-busy={refreshingCredits && !initialLoadDone}
+              className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 transition-colors ${
+                creditsLoaded
+                  ? safeBalance === 0
+                    ? 'border-red-300 bg-red-50 text-red-700'
+                    : badgeStyle
+                  : 'border-slate-200 bg-slate-50 text-slate-500'
+              }`}
+            >
+              {showSpinner ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Wallet className="h-3.5 w-3.5" />
+              )}
+              <span className="text-[11px] font-bold">
+                {creditsLoaded ? safeBalance : '—'}
+              </span>
+              <span className="text-[10px] opacity-80">
+                {creditsLoaded && safeBalance > 1 ? 'crédits' : 'crédit'}
+              </span>
+            </button>
+          )}
         </div>
 
-        {creditsLoaded && !isGenerating && !showSummary && alertLevel !== 'normal' && (
-          <div className={`mb-5 flex items-start gap-3 rounded-xl border p-3.5 ${alertLevel === 'exhausted' ? 'border-red-300 bg-red-50' : alertLevel === 'critical' ? 'border-red-200 bg-red-50/70' : 'border-amber-200 bg-amber-50/70'}`}>
+        {/* ✅ MESSAGE DE BIENVENUE POUR LES NOUVEAUX UTILISATEURS EN PLAN FREE */}
+        {isNewFreeUser && (
+          <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5">
+            <Gift className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-emerald-900">
+                Bienvenue sur MakeItAds !
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-emerald-800">
+                Vous disposez de <strong>{safeBalance} crédits offerts</strong> pour découvrir notre plateforme. Générez votre première stratégie et explorez toutes les fonctionnalités de MIA.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* ✅ MESSAGE D'ALERTE UNIQUEMENT POUR LES UTILISATEURS AYANT ÉPUISÉ LEURS CRÉDITS APRÈS UTILISATION */}
+        {hasExhaustedCredits && (
+          <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-3.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-red-900">
+                Crédits épuisés
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-red-800">
+                Vous avez utilisé tous vos crédits. Passez à un plan supérieur ou rechargez pour continuer à générer des stratégies.
+              </p>
+              <Link href="/dashboard/pricing" className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#6366F1] px-3.5 py-1.5 text-[11px] font-semibold text-white">
+                Voir les plans <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* ✅ MESSAGE D'ALERTE POUR LES CRÉDITS FAIBLES (PLAN PAYANT) */}
+        {isAuthenticated && creditsLoaded && !isGenerating && !showSummary && alertLevel !== 'normal' && !hasExhaustedCredits && currentPlan !== 'free' && (
+          <div className={`mb-5 flex items-start gap-3 rounded-xl border p-3.5 ${alertLevel === 'critical' ? 'border-red-200 bg-red-50/70' : 'border-amber-200 bg-amber-50/70'}`}>
             {alertLevel === 'attention' ? (
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             ) : (
@@ -354,12 +448,12 @@ export default function GeneratePage() {
             )}
             <div className="min-w-0 flex-1">
               <p className={`text-xs font-semibold ${alertLevel === 'attention' ? 'text-amber-900' : 'text-red-900'}`}>
-                {alertLevel === 'exhausted' ? 'Crédits épuisés' : alertLevel === 'critical' ? 'Crédits critiques' : 'Fin de vos crédits proche'}
+                {alertLevel === 'critical' ? 'Crédits critiques' : 'Fin de vos crédits proche'}
               </p>
               <p className={`mt-0.5 text-[11px] leading-relaxed ${alertLevel === 'attention' ? 'text-amber-800' : 'text-red-800'}`}>
-                {alertLevel === 'exhausted' ? 'Passez à un plan supérieur ou rechargez.' : `Il vous reste ${creditsPercent}% de vos crédits.`}
+                {`Il vous reste ${creditsPercent}% de vos crédits.`}
               </p>
-              {(alertLevel === 'exhausted' || alertLevel === 'critical') && (
+              {alertLevel === 'critical' && (
                 <Link href="/dashboard/pricing" className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-[#6366F1] px-3.5 py-1.5 text-[11px] font-semibold text-white">
                   Voir les plans <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -383,66 +477,75 @@ export default function GeneratePage() {
           </div>
         )}
 
-        {/* ✅ NOUVELLE UI : Affichage propre du plan payant, sans mention du mode Démo */}
-        {!showSummary && !isGenerating && (!creditsLoaded || alertLevel !== 'exhausted') && (
-          <div className="mb-5 rounded-2xl border border-slate-200/60 bg-white p-3 sm:p-4 shadow-[0_2px_12px_rgba(15,23,42,0.02)]">
-            <div className="mb-3 flex items-start justify-between gap-2">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Type de stratégie</p>
-                <h2 className="mt-0.5 text-sm font-semibold text-[#111827]">Mode de génération</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+          <div className="lg:col-span-8">
+            <MiaMobileBubble 
+              currentStep={currentStep} 
+              formData={formData as unknown as Record<string, string>} 
+            />
+
+            {!showSummary && !isGenerating && (
+              <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
+                <div className="mb-3 flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Type de stratégie</p>
+                    <h2 className="mt-0.5 text-sm font-semibold text-[#111827]">Mode de génération</h2>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-[#6366F1]/20 bg-[#6366F1]/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6366F1] shadow-sm mt-0.5">
+                    {isAuthenticated ? currentPlan : 'Visiteur'}
+                  </span>
+                </div>
+                <div className="rounded-xl border-2 border-[#6366F1]/20 bg-[#6366F1]/5 px-3 py-2.5 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-[#6366F1]">Stratégie complète</p>
+                    <p className="text-[10px] text-[#6366F1]/80 mt-0.5">Analyse détaillée, scripts et budget</p>
+                  </div>
+                  <span className="text-sm font-bold text-[#6366F1]">{CREDIT_COSTS.STRATEGIE_COMPLETE} crédits</span>
+                </div>
               </div>
-              <span className="shrink-0 rounded-full border border-[#6366F1]/20 bg-[#6366F1]/5 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6366F1] shadow-sm mt-0.5">
-                {currentPlan}
-              </span>
+            )}
+
+            {!showSummary && !isGenerating && (
+              <WizardProgress currentStep={currentStep} totalSteps={totalSteps} />
+            )}
+
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+              {renderStep()}
             </div>
-            <div className="rounded-xl border-2 border-[#6366F1]/20 bg-[#6366F1]/5 px-3 py-2.5 flex items-center justify-between">
-              <div>
-                <p className="text-sm font-bold text-[#6366F1]">Stratégie complète</p>
-                <p className="text-[10px] text-[#6366F1]/80 mt-0.5">Analyse détaillée, scripts et budget</p>
+
+            {!showSummary && !isGenerating && (
+              <div className="flex items-center justify-between gap-3 mt-5">
+                <button
+                  onClick={handlePrevious}
+                  disabled={currentStep === 1}
+                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold disabled:opacity-40 sm:text-sm"
+                >
+                  ← Retour
+                </button>
+                <div className="flex items-center gap-3">
+                  <span className="hidden text-[10px] text-slate-500 sm:inline sm:text-xs">
+                    Étape {currentStep}/{totalSteps}
+                  </span>
+                  <button
+                    onClick={handleNext}
+                    className="rounded-full bg-[#6366F1] px-4 py-2 text-xs font-bold text-white shadow-sm sm:text-sm"
+                  >
+                    {currentStep === totalSteps ? 'Voir le résumé →' : 'Continuer →'}
+                  </button>
+                </div>
               </div>
-              <span className="text-sm font-bold text-[#6366F1]">{CREDIT_COSTS.STRATEGIE_COMPLETE} crédits</span>
-            </div>
+            )}
           </div>
-        )}
 
-        {!showSummary && !isGenerating && (
-          <div className="mb-5 rounded-xl border border-indigo-200 bg-indigo-50/40 px-4 py-3">
-            <p className="text-[12px] leading-relaxed text-slate-600 sm:text-[13px]">
-              <strong className="text-[#0F172A]">Conseil de l&apos;équipe :</strong> Pour obtenir les stratégies les plus précises et adaptées à votre activité, nous vous recommandons de compléter l&apos;ensemble des champs du formulaire, y compris ceux marqués comme optionnels.
-            </p>
+          {/* ✅ PANNEAU MIA AVEC LA PROP isGenerating AJOUTÉE */}
+          <div className="lg:col-span-4">
+            <MiaAssistantPanel 
+              currentStep={currentStep} 
+              formData={formData as unknown as Record<string, string>} 
+              isGenerating={isGenerating}
+            />
           </div>
-        )}
-
-        {!showSummary && !isGenerating && (!creditsLoaded || alertLevel !== 'exhausted') && (
-          <WizardProgress currentStep={currentStep} totalSteps={totalSteps} />
-        )}
-
-        <div className="mb-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          {renderStep()}
         </div>
-
-        {!showSummary && !isGenerating && (!creditsLoaded || alertLevel !== 'exhausted') && (
-          <div className="flex items-center justify-between gap-3">
-            <button
-              onClick={handlePrevious}
-              disabled={currentStep === 1}
-              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold disabled:opacity-40 sm:text-sm"
-            >
-              ← Retour
-            </button>
-            <div className="flex items-center gap-3">
-              <span className="hidden text-[10px] text-slate-500 sm:inline sm:text-xs">
-                Étape {currentStep}/{totalSteps}
-              </span>
-              <button
-                onClick={handleNext}
-                className="rounded-full bg-[#6366F1] px-4 py-2 text-xs font-bold text-white shadow-sm sm:text-sm"
-              >
-                {currentStep === totalSteps ? 'Voir le résumé →' : 'Continuer →'}
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       <PreGenerationModal
@@ -452,6 +555,16 @@ export default function GeneratePage() {
         plan={currentPlan}
         strategyType="complete"
         creditsBalance={safeBalance}
+      />
+
+      <UnlockStrategyModal 
+        isOpen={showUnlockModal} 
+        onClose={() => setShowUnlockModal(false)} 
+      />
+
+      <ConversionModal
+        isOpen={showConversionModal}
+        onClose={() => setShowConversionModal(false)}
       />
 
       {showServiceError && (

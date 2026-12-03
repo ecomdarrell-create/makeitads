@@ -1,3 +1,5 @@
+'use client';
+
 import { FormData } from '../types';
 import { RequiredLabel } from '../RequiredLabel';
 

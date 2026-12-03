@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { Clock, ArrowLeft, Calendar } from 'lucide-react';
+import { Clock, ArrowLeft, Calendar, ArrowRight } from 'lucide-react';
 import GlobalNavbar from '@/components/shared/GlobalNavbar';
 import GlobalFooter from '@/components/shared/GlobalFooter';
 import { formatDateFR } from '@/lib/academy/helpers';
 import { CATEGORY_LABELS, CATEGORY_COLORS, type BlogPost } from '@/lib/academy/types';
+import { ArticleContent } from '@/components/academy/ArticleContent'; // ✅ Nouveau import
 
 export const revalidate = 300;
 
@@ -34,7 +35,6 @@ export async function generateMetadata({
   const title = post.meta_title || post.title;
   const description = post.meta_description || post.excerpt;
   
-  // ✅ CORRECTION ICI : On s'assure que l'image est un lien absolu pour WhatsApp/Telegram
   const rawImage = post.og_image_url || post.cover_url;
   const image = rawImage
     ? (rawImage.startsWith('http') ? rawImage : `https://makeitads.pro${rawImage}`)
@@ -77,6 +77,16 @@ export default async function InsightsArticlePage({
   const { slug } = await params;
   const post = await getPost(slug);
   if (!post) notFound();
+
+  // ✅ 1. Vérification de l'authentification
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const isAuthenticated = !!user;
+  
+  // ✅ 2. Définition du lien dynamique selon l'état de connexion
+  const generateLink = isAuthenticated 
+    ? '/dashboard/generate' 
+    : '/signup?redirect=/dashboard/generate';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -127,9 +137,7 @@ export default async function InsightsArticlePage({
 
           {/* Catégorie + lecture + date */}
           <div className="mb-5 flex flex-wrap items-center gap-2.5">
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-semibold ring-1 ring-inset ${CATEGORY_COLORS[post.category]}`}
-            >
+            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-semibold ring-1 ring-inset ${CATEGORY_COLORS[post.category]}`}>
               {CATEGORY_LABELS[post.category]}
             </span>
             <span className="flex items-center gap-1 text-[11px] text-slate-500">
@@ -184,15 +192,12 @@ export default async function InsightsArticlePage({
         </div>
       )}
 
-      {/* CONTENU ARTICLE (rendu premium) */}
+      {/* CONTENU ARTICLE (avec interception intelligente des liens) */}
       <article className="mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pt-12">
-        <div
-          className="article-content"
-          dangerouslySetInnerHTML={{ __html: post.content }}
-        />
+        <ArticleContent html={post.content} generateLink={generateLink} />
 
         {/* Tags */}
-        {post.tags.length > 0 && (
+        {post.tags && post.tags.length > 0 && (
           <div className="mt-12 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-8">
             <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
               Tags
@@ -208,7 +213,7 @@ export default async function InsightsArticlePage({
           </div>
         )}
 
-        {/* CTA FINAL PREMIUM */}
+        {/* CTA FINAL PREMIUM (Liens dynamiques mis à jour) */}
         <div className="relative mt-12 overflow-hidden rounded-2xl border border-[#6366F1]/20 bg-gradient-to-br from-[#EEF2FF] via-[#F5F3FF] to-[#FAF5FF] p-6 sm:p-8">
           <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#8B5CF6]/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-[#6366F1]/10 blur-3xl" />
@@ -224,15 +229,15 @@ export default async function InsightsArticlePage({
               Générez votre stratégie publicitaire en 5 minutes
             </h3>
             <p className="mb-5 max-w-md text-[12.5px] leading-relaxed text-slate-600 sm:text-sm">
-              MakeItAds analyse votre activité et produit une stratégie complète : ciblage, hooks, scripts WhatsApp et budget alloué. Paiement unique, sans abonnement.
+              MakeItAds analyse votre activité et produit une stratégie complète : ciblage, hooks, scripts WhatsApp et budget alloué.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <Link
-                href="/signup"
+                href={generateLink}
                 className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(99,102,241,0.5)] transition-all hover:shadow-[0_12px_28px_-6px_rgba(99,102,241,0.6)] hover:brightness-110 sm:text-[13px]"
               >
-                Créer un compte gratuit
-                <ArrowLeft className="h-3.5 w-3.5 rotate-180" />
+                {isAuthenticated ? 'Créer ma stratégie' : 'Créer un compte gratuit'}
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href="/insights"

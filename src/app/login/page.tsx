@@ -59,7 +59,8 @@ export default function LoginPage() {
       const { data: { session } } = await supabase.auth.getSession();
       if (cancelled) return;
       if (session) {
-        router.replace(redirectTo);
+        const pending = localStorage.getItem('makeitads_pending_strategy');
+        router.replace(pending ? '/dashboard/generate' : redirectTo);
         return;
       }
       setChecking(false);
@@ -114,16 +115,20 @@ export default function LoginPage() {
         return;
       }
 
+      // ✅ Si une stratégie est en attente, on la reprend
+      const pending = localStorage.getItem('makeitads_pending_strategy');
+      const finalRedirect = pending ? '/dashboard/generate' : redirectTo;
+
       // ✅ Proposer la passkey après login classique réussi
       const prompt = await shouldPromptPasskeySetup();
       if (prompt) {
-        setPendingRedirect(redirectTo);
+        setPendingRedirect(finalRedirect);
         setSetupOpen(true);
         setLoading(false);
         return;
       }
 
-      goToDestination(redirectTo);
+      goToDestination(finalRedirect);
     } catch {
       setError('Une erreur est survenue. Veuillez réessayer.');
       setLoading(false);

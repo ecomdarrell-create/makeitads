@@ -108,14 +108,17 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
   
   const originalDisplayPrice = formatAmountFromXOF(originalPrice, currency);
 
+  // ✅ VÉRIFICATION D'AUTHENTIFICATION POUR LE FLUX VISITEUR
+  const isAuthenticated = !!userId;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
-      className={`relative group rounded-2xl border p-4 md:p-5 flex flex-col transition-all duration-300 h-full ${plan.bgCard} ${
-        plan.popular ? 'border-rose-200 shadow-[0_8px_30px_-12px_rgba(244,63,94,0.25)]' : 'border-gray-200 shadow-sm'
+      className={`relative group rounded-2xl border border-slate-200 p-4 md:p-5 flex flex-col transition-all duration-300 h-full ${plan.bgCard} ${
+        plan.popular ? 'border-rose-200 shadow-[0_8px_30px_-12px_rgba(244,63,94,0.25)]' : 'shadow-sm'
       } ${isWide ? 'md:flex-row md:items-center md:gap-6' : ''}`}
     >
       {plan.popular && (
@@ -124,7 +127,7 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
         </div>
       )}
 
-      <div className={`${isWide ? 'md:w-1/3 md:border-r md:border-gray-100 md:pr-5 mb-3 md:mb-0' : 'mb-3'}`}>
+      <div className={`${isWide ? 'md:w-1/3 md:border-r md:border-slate-100 md:pr-5 mb-3 md:mb-0' : 'mb-3'}`}>
         <h3 className="text-sm md:text-base font-bold text-[#18181B] mb-1.5 leading-tight">{plan.name}</h3>
         
         <div className="flex flex-col gap-1.5 mb-2">
@@ -150,30 +153,48 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
             {plan.durationNote}
           </span>
         )}
-        <a
-          href={finalHref}
-          target={isExternal ? '_blank' : undefined}
-          rel={isExternal ? 'noopener noreferrer' : undefined}
-          className={`block w-full mt-4 rounded-full py-2.5 text-center text-[11px] md:text-xs font-bold transition-all duration-200 ${plan.ctaBg} ${plan.ctaHover} ${plan.ctaTextCol} shadow-sm flex items-center justify-center min-h-[38px]`}
-        >
-          {plan.ctaText}
-        </a>
 
-        {/* ✅ NOUVEAU BLOC : Achat de crédits à l'unité (Cahier des charges) */}
+        {/* ✅ BOUTON PRINCIPAL CONDITIONNEL */}
+        {!isAuthenticated ? (
+          <Link
+            href="/signup?redirect=/dashboard/pricing"
+            className={`block w-full mt-4 rounded-full py-2.5 text-center text-[11px] md:text-xs font-bold transition-all duration-200 ${plan.ctaBg} ${plan.ctaHover} ${plan.ctaTextCol} shadow-sm flex items-center justify-center min-h-[38px]`}
+          >
+            {plan.ctaText}
+          </Link>
+        ) : (
+          <a
+            href={finalHref}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            className={`block w-full mt-4 rounded-full py-2.5 text-center text-[11px] md:text-xs font-bold transition-all duration-200 ${plan.ctaBg} ${plan.ctaHover} ${plan.ctaTextCol} shadow-sm flex items-center justify-center min-h-[38px]`}
+          >
+            {plan.ctaText}
+          </a>
+        )}
+
+        {/* ✅ LIEN CRÉDITS CONDITIONNEL */}
         <div className="mt-4 pt-4 border-t border-dashed border-slate-200 flex flex-col items-center text-center">
-          <p className="text-[10px] md:text-[11px] text-slate-500 mb-2 font-medium">
+          <p className="text-[10px] md:text-[11px] text-slate-600 font-semibold mb-2.5">
             Vous préférez tester avec un petit budget ?
           </p>
-          <Link
-            href="/dashboard/credits/recharge"
-            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#6366F1]/30 bg-[#6366F1]/5 px-4 py-2 text-[10px] md:text-[11px] font-semibold text-[#6366F1] transition-all hover:bg-[#6366F1]/10 hover:border-[#6366F1]/50"
-          >
-            Acheter des crédits à l'unité
-            <ArrowRight className="h-3 w-3" />
-          </Link>
-          <p className="text-[9px] text-slate-400 mt-2 max-w-[220px] leading-tight">
-            Sans abonnement, achetez uniquement les crédits dont vous avez besoin.
-          </p>
+          {!isAuthenticated ? (
+            <Link
+              href="/signup?redirect=/dashboard/credits/recharge"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#6366F1]/30 bg-[#6366F1]/5 px-4 py-2.5 text-[10px] md:text-[11px] font-semibold text-[#6366F1] transition-all hover:bg-[#6366F1]/10 hover:border-[#6366F1]/50 min-h-[38px]"
+            >
+              Obtenez des crédits à l'unité
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          ) : (
+            <Link
+              href="/dashboard/credits/recharge"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#6366F1]/30 bg-[#6366F1]/5 px-4 py-2.5 text-[10px] md:text-[11px] font-semibold text-[#6366F1] transition-all hover:bg-[#6366F1]/10 hover:border-[#6366F1]/50 min-h-[38px]"
+            >
+              Obtenez des crédits à l'unité
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -193,8 +214,8 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
 
 function FaqItem({ question, answer, isOpen, onClick }: { question: string; answer: string; isOpen: boolean; onClick: () => void }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-2xl border border-gray-100 bg-[#F8F8FC] overflow-hidden">
-      <button onClick={onClick} className="w-full flex items-center justify-between p-4 md:p-5 text-left hover:bg-gray-50/50 transition-colors">
+    <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+      <button onClick={onClick} className="w-full flex items-center justify-between p-4 md:p-5 text-left hover:bg-slate-50/50 transition-colors">
         <span className="text-xs md:text-sm font-semibold text-[#18181B] pr-4 leading-snug">{question}</span>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.3, ease: 'easeInOut' }}>
           <ChevronDown className="h-4 w-4 md:h-5 md:w-5 text-[#6366F1] flex-shrink-0" />
@@ -235,7 +256,7 @@ export default function PricingPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#F8F8FC]">
+    <main className="min-h-screen bg-white">
       <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-left mb-6 md:mb-10">
@@ -257,30 +278,30 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-white border-t border-gray-100">
+      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-white">
         <div className="max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-6 md:mb-10">
             <h2 className="text-xl md:text-3xl font-semibold leading-tight text-[#18181B] mb-2">
               Comparez les <span className="text-[#6366F1]">formules</span>
             </h2>
-            <p className="text-xs md:text-sm leading-relaxed text-[#71717A">
+            <p className="text-xs md:text-sm leading-relaxed text-[#71717A]">
               Comprenez rapidement ce que chaque niveau débloque.
             </p>
           </motion.div>
 
           <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
-            <div className="min-w-[640px] md:min-w-0 rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-              <div className="grid grid-cols-4 bg-gray-50 border-b border-gray-200">
-                <div className="p-4 md:p-5 border-r border-gray-100"><span className="text-xs md:text-sm font-bold text-[#18181B]">Fonctionnalités</span></div>
-                <div className="p-4 md:p-5 border-r border-gray-100 text-center"><span className="text-xs md:text-sm font-bold text-gray-600">Pro</span></div>
-                <div className="p-4 md:p-5 border-r border-gray-100 bg-[#6366F1]/5 text-center"><span className="text-xs md:text-sm font-bold text-[#6366F1]">Premium</span></div>
+            <div className="min-w-[640px] md:min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+              <div className="grid grid-cols-4 bg-[#F8FAFC] border-b border-slate-200">
+                <div className="p-4 md:p-5 border-r border-slate-100"><span className="text-xs md:text-sm font-bold text-[#18181B]">Fonctionnalités</span></div>
+                <div className="p-4 md:p-5 border-r border-slate-100 text-center"><span className="text-xs md:text-sm font-bold text-gray-600">Pro</span></div>
+                <div className="p-4 md:p-5 border-r border-slate-100 bg-[#6366F1]/5 text-center"><span className="text-xs md:text-sm font-bold text-[#6366F1]">Premium</span></div>
                 <div className="p-4 md:p-5 text-center"><span className="text-xs md:text-sm font-bold text-amber-500">Élite</span></div>
               </div>
               {comparisonRows.map((row, i) => (
                 <Fragment key={i}>
-                  <div className={`grid grid-cols-4 ${i < comparisonRows.length - 1 ? 'border-b border-gray-100' : ''}`}>
-                    <div className="p-4 md:p-5 border-r border-gray-100 flex items-center"><span className="text-xs md:text-sm font-medium text-[#18181B]">{row.feature}</span></div>
-                    <div className="p-4 md:p-5 border-r border-gray-100 flex items-center justify-center">
+                  <div className={`grid grid-cols-4 ${i < comparisonRows.length - 1 ? 'border-b border-slate-100' : ''}`}>
+                    <div className="p-4 md:p-5 border-r border-slate-100 flex items-center"><span className="text-xs md:text-sm font-medium text-[#18181B]">{row.feature}</span></div>
+                    <div className="p-4 md:p-5 border-r border-slate-100 flex items-center justify-center">
                       {typeof row.pro === 'boolean' ? (row.pro ? <Check className="w-4 h-4 text-[#6366F1]" /> : <span className="text-gray-300">—</span>) : <span className="text-xs md:text-sm text-[#475569] font-medium text-center">{row.pro}</span>}
                     </div>
                     <div className="p-4 md:p-5 border-r border-[#6366F1]/10 bg-[#6366F1]/5 flex items-center justify-center">
@@ -297,7 +318,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6">
+      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-white">
         <div className="max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-6 md:mb-10">
             <h2 className="text-lg md:text-2xl font-semibold leading-tight text-[#18181B] mb-2">

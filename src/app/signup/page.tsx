@@ -30,9 +30,7 @@ function SignupForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  // ✅ MODIFICATION : Gestion sécurisée de la redirection. 
-  // Si l'URL contient ?redirect=plan-pro, on redirige vers /dashboard/pricing 
-  // pour que l'utilisateur puisse cliquer sur le bouton (maintenant qu'il est connecté).
+  // ✅ GESTION DE LA REDIRECTION APRÈS INSCRIPTION
   const rawRedirect = searchParams.get('redirect') || '/dashboard/pricing';
   const redirectTo = rawRedirect.startsWith('plan-') ? '/dashboard/pricing' : rawRedirect;
   
@@ -43,7 +41,11 @@ function SignupForm() {
     const checkSession = async () => {
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) { router.replace(redirectTo); return; }
+      if (session) {
+        // Utilisateur déjà connecté → redirection directe vers la page de destination
+        window.location.href = redirectTo;
+        return;
+      }
       setChecking(false);
     };
     checkSession();
@@ -107,9 +109,15 @@ function SignupForm() {
         } catch (profileError) { console.warn('Erreur enregistrement profil:', profileError); }
       }
 
+      // ✅ VÉRIFICATION DE LA SESSION ET REDIRECTION
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) { window.location.href = redirectTo; return; }
+      if (session) {
+        // Session établie → redirection directe vers la page de destination
+        window.location.href = redirectTo;
+        return;
+      }
 
+      // Sinon, afficher le message de confirmation par email
       setEmailSent(true);
       setLoading(false);
     } catch {
@@ -146,7 +154,7 @@ function SignupForm() {
             <h1 className="mb-2 text-lg font-semibold text-slate-900 sm:text-xl">Vérifiez votre email</h1>
             <p className="mb-4 text-xs leading-relaxed text-slate-600 sm:text-sm">
               Un lien de confirmation a été envoyé à <strong className="break-all text-slate-900">{formData.email}</strong>.<br />
-              Cliquez sur le lien pour activer votre compte.
+              Cliquez sur le lien pour activer votre compte et accéder à votre stratégie.
             </p>
             <p className="mb-5 text-[10px] text-slate-500 sm:text-[11px]">Vous ne recevez rien ? Vérifiez vos spams ou réessayez dans 2 minutes.</p>
             <Link href="/login" className="inline-flex items-center justify-center rounded-full bg-[#6366F1] px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-[#6366f1]/20 transition-all hover:bg-[#5558e6] sm:text-sm">Aller à la connexion</Link>

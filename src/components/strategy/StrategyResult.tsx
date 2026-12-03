@@ -10,6 +10,7 @@ import {
   Sparkles,
   ArrowRight,
   AlertTriangle,
+  Target,
 } from 'lucide-react';
 import {
   getSectionsForStrategy,
@@ -30,66 +31,35 @@ interface StrategyResultProps {
 }
 
 // ============================================
-// ✅ UTILITAIRE : NETTOYAGE DES ASTÉRISQUES
+// UTILITAIRE : NETTOYAGE DES ASTÉRISQUES
 // ============================================
-
-/**
- * Nettoie tous les patterns markdown résiduels qui ne sont pas gérés
- * (italiques, underscores, astérisques isolés).
- * IMPORTANT : ne touche PAS aux `**mot**` (gérés séparément).
- */
 function cleanMarkdown(text: string): string {
   if (!text) return '';
-
-  return (
-    text
-      // 1. Nettoyer les gras+italiques ***mot*** → mot (les astérisques sont retirés)
-      .replace(/\*\*\*([^*]+)\*\*\*/g, '$1')
-      // 2. Nettoyer les italiques *mot* → mot (sans astérisques)
-      .replace(/(?<!\*)\*(?!\*)([^*\n]+?)\*(?!\*)/g, '$1')
-      // 3. Nettoyer les italiques _mot_ → mot (sans underscores)
-      .replace(/(?<!\w)_([^_\n]+?)_(?!\w)/g, '$1')
-      // 4. Nettoyer les astérisques résiduels isolés (au cas où)
-      .replace(/\*/g, '')
-      // 5. Nettoyer les underscores résiduels isolés
-      .replace(/(?<!\w)_(?!\w)/g, '')
-      // 6. Nettoyer les backticks résiduels
-      .replace(/`/g, '')
-      // 7. Nettoyer les dièses markdown (# en début de ligne)
-      .replace(/^#{1,6}\s+/gm, '')
-  );
+  return text
+    .replace(/\*\*\*([^*]+)\*\*\*/g, '$1')
+    .replace(/(?<!\*)\*(?!\*)([^*\n]+?)\*(?!\*)/g, '$1')
+    .replace(/(?<!\w)_([^_\n]+?)_(?!\w)/g, '$1')
+    .replace(/\*/g, '')
+    .replace(/(?<!\w)_(?!\w)/g, '')
+    .replace(/`/g, '')
+    .replace(/^#{1,6}\s+/gm, '');
 }
-
-// ============================================
-// RENDERER DE TEXTE RICHE
-// ============================================
 
 function renderRichText(text: string): React.ReactNode {
   if (!text) return null;
-
-  // Normaliser ***mot*** en **mot** pour que le gras soit prioritaire
   const normalized = text.replace(/\*\*\*([^*]+)\*\*\*/g, '**$1**');
-
   const lines = normalized.split('\n');
 
   return lines.map((line, lineIdx) => {
-    // Split sur les patterns **mot** en préservant les délimiteurs
     const parts = line.split(/(\*\*[^*]+\*\*)/g);
-
     return (
       <span key={lineIdx}>
         {parts.map((part, i) => {
-          // Mot clé en gras violet (pattern **mot**)
           if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
             const innerText = cleanMarkdown(part.slice(2, -2));
             if (!innerText) return null;
-            return (
-              <strong key={i} className="font-bold text-[#8B5CF6]">
-                {innerText}
-              </strong>
-            );
+            return <strong key={i} className="font-bold text-[#8B5CF6]">{innerText}</strong>;
           }
-          // Texte normal : nettoyer les astérisques résiduels
           const cleaned = cleanMarkdown(part);
           if (!cleaned) return null;
           return <span key={i}>{cleaned}</span>;
@@ -101,9 +71,8 @@ function renderRichText(text: string): React.ReactNode {
 }
 
 // ============================================
-// GAUGE CIRCULAIRE
+// GAUGE CIRCULAIRE ÉPURÉE
 // ============================================
-
 interface CircularGaugeProps {
   value: number;
   max?: number;
@@ -114,38 +83,36 @@ interface CircularGaugeProps {
 }
 
 function CircularGauge({ value, max = 100, label, sublabel, color, unit }: CircularGaugeProps) {
-  const radius = 42;
+  const radius = 36;
   const circumference = 2 * Math.PI * radius;
   const pct = Math.min(Math.max(value / max, 0), 1);
   const dash = circumference * pct;
   const gap = circumference - dash;
 
   return (
-    <div className="flex flex-1 flex-col items-center">
-      <div className="relative h-[72px] w-[72px] sm:h-24 sm:w-24">
+    <div className="flex flex-col items-center">
+      <div className="relative h-24 w-24">
         <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
-          <circle cx="50" cy="50" r={radius} fill="none" stroke="#F1F5F9" strokeWidth="9" />
+          <circle cx="50" cy="50" r={radius} fill="none" stroke="#F1F5F9" strokeWidth="8" />
           <circle
             cx="50"
             cy="50"
             r={radius}
             fill="none"
             stroke={color}
-            strokeWidth="9"
+            strokeWidth="8"
             strokeLinecap="round"
             strokeDasharray={`${dash} ${gap}`}
-            style={{ transition: 'stroke-dasharray 0.9s ease-out' }}
+            className="transition-all duration-1000 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-bold leading-none text-[#18181B] sm:text-xl">{value}</span>
-          <span className="mt-0.5 text-[8px] font-medium text-slate-500 sm:text-[10px]">{unit || `/ ${max}`}</span>
+          <span className="text-2xl font-bold leading-none text-[#111827]">{value}</span>
+          <span className="mt-1 text-[9px] font-medium uppercase tracking-wide text-slate-400">{unit || `/ ${max}`}</span>
         </div>
       </div>
-      <p className="mt-2.5 text-[11px] font-semibold text-[#18181B] sm:mt-3 sm:text-xs">{label}</p>
-      {sublabel && (
-        <p className="mt-0.5 text-center text-[9px] leading-tight text-slate-500 sm:text-[11px]">{sublabel}</p>
-      )}
+      <p className="mt-3 text-sm font-semibold text-[#111827]">{label}</p>
+      {sublabel && <p className="mt-0.5 text-center text-xs text-slate-500">{sublabel}</p>}
     </div>
   );
 }
@@ -159,15 +126,9 @@ function getPreparationColor(score: number): string {
 
 function getOpportunityData(level: string): { value: number; color: string; label: string } {
   const normalized = (level || '').toLowerCase().trim();
-  if (normalized.includes('élev') || normalized.includes('elev')) {
-    return { value: 100, color: '#10B981', label: 'Élevée' };
-  }
-  if (normalized.includes('moyen')) {
-    return { value: 60, color: '#F59E0B', label: 'Moyenne' };
-  }
-  if (normalized.includes('faible')) {
-    return { value: 30, color: '#EF4444', label: 'Faible' };
-  }
+  if (normalized.includes('élev') || normalized.includes('elev')) return { value: 100, color: '#10B981', label: 'Élevée' };
+  if (normalized.includes('moyen')) return { value: 60, color: '#F59E0B', label: 'Moyenne' };
+  if (normalized.includes('faible')) return { value: 30, color: '#EF4444', label: 'Faible' };
   return { value: 50, color: '#64748B', label: level || '—' };
 }
 
@@ -185,59 +146,58 @@ function ExecutiveSummary({ summary }: { summary: ExecutiveSummaryData }) {
   const opportunity = getOpportunityData(summary?.opportunite || '');
 
   return (
-    <div className="space-y-3 sm:space-y-4">
+    <div id="section-executive-summary" className="mb-4 space-y-4">
       {summary?.synthese && (
-        <div className="rounded-xl border border-[#6366F1]/20 bg-gradient-to-br from-indigo-50/40 to-white p-3.5 sm:p-5">
-          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#6366F1]">
-            Résumé exécutif
-          </p>
-          <h3 className="mb-2.5 text-[13px] font-bold text-[#18181B] sm:mb-3 sm:text-base">
-            Votre stratégie en un coup d&apos;œil
-          </h3>
-          <p className="text-[12px] leading-relaxed text-slate-700 sm:text-sm">
+        <div className="rounded-xl border border-[#6366F1]/10 bg-[#6366F1]/5 p-4 sm:p-5">
+          <div className="mb-3 flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[#6366F1]" />
+            <h3 className="text-sm font-bold text-[#111827]">Synthèse exécutive</h3>
+          </div>
+          <p className="text-sm leading-relaxed text-slate-700 sm:text-base">
             {renderRichText(summary.synthese)}
           </p>
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5">
-        <div className="flex items-start justify-around gap-3 sm:gap-8">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <CircularGauge value={preparation} max={100} label="Préparation" sublabel="Maturité" color={preparationColor} unit="/ 100" />
-          <CircularGauge value={opportunity.value} max={100} label="Opportunité" sublabel={opportunity.label} color={opportunity.color} unit={opportunity.label} />
+        </div>
+        <div className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex h-full flex-col items-center justify-center pt-2">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Opportunité</p>
+            <span className={`text-2xl font-bold ${opportunity.value >= 80 ? 'text-emerald-600' : opportunity.value >= 50 ? 'text-amber-600' : 'text-red-600'}`}>
+              {opportunity.label}
+            </span>
+            <span className="mt-1 text-xs text-slate-500">Potentiel marché</span>
+          </div>
+        </div>
+        <div className="col-span-2 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+          <div className="mb-2 flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Risque principal</p>
+          </div>
+          <p className="text-sm leading-relaxed text-amber-900">
+            {summary.risque_principal ? renderRichText(summary.risque_principal) : 'Aucun risque identifié.'}
+          </p>
+        </div>
+        <div className="col-span-2 rounded-xl border border-[#6366F1]/20 bg-[#6366F1]/5 p-4">
+          <div className="mb-2 flex items-center gap-2">
+            <Target className="h-4 w-4 text-[#6366F1]" />
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#6366F1]">Priorité immédiate</p>
+          </div>
+          <p className="text-sm font-medium leading-relaxed text-[#111827]">
+            {summary.priorite ? renderRichText(summary.priorite) : 'Aucune priorité définie.'}
+          </p>
         </div>
       </div>
-
-      {summary?.risque_principal && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 sm:p-4">
-          <div className="mb-1.5 flex items-center gap-2">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700">Risque principal</p>
-          </div>
-          <p className="text-[12px] leading-relaxed text-amber-900 sm:text-sm">
-            {renderRichText(summary.risque_principal)}
-          </p>
-        </div>
-      )}
-
-      {summary?.priorite && (
-        <div className="rounded-xl border border-[#6366F1]/20 bg-[#6366F1]/5 p-3.5 sm:p-4">
-          <div className="mb-1.5 flex items-center gap-2">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#6366F1]" />
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6366F1]">Priorité immédiate</p>
-          </div>
-          <p className="text-[12px] leading-relaxed text-[#18181B] sm:text-sm">
-            {renderRichText(summary.priorite)}
-          </p>
-        </div>
-      )}
     </div>
   );
 }
 
 // ============================================
-// RENDERER SEGMENTATION
+// RENDERERS SPÉCIFIQUES
 // ============================================
-
 interface SegmentationItem {
   nom_segment?: string;
   villes?: string[];
@@ -249,51 +209,34 @@ interface SegmentationItem {
 }
 
 function SegmentationContent({ items }: { items: SegmentationItem[] }) {
-  if (!Array.isArray(items) || items.length === 0) {
-    return <p className="text-[12px] text-slate-500">Aucune segmentation générée.</p>;
-  }
-
+  if (!Array.isArray(items) || items.length === 0) return <p className="text-xs text-slate-500">Aucune segmentation générée.</p>;
   return (
     <div className="space-y-3">
       {items.map((seg, i) => (
         <div key={i} className="rounded-lg border border-slate-100 bg-slate-50/60 p-3 sm:p-4">
           <div className="mb-2 flex items-start justify-between gap-2">
-            <h4 className="text-[12px] font-bold text-[#18181B] sm:text-sm">
-              {seg.nom_segment || `Segment ${i + 1}`}
-            </h4>
+            <h4 className="text-xs font-bold text-[#111827] sm:text-sm">{seg.nom_segment || `Segment ${i + 1}`}</h4>
             {typeof seg.pourcentage_budget === 'number' && (
               <span className="shrink-0 rounded-full bg-[#6366F1]/10 px-2 py-0.5 text-[10px] font-bold text-[#6366F1]">
                 {seg.pourcentage_budget}%
               </span>
             )}
           </div>
-
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 text-xs leading-relaxed text-slate-700">
             {seg.villes && seg.villes.length > 0 && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Villes :</span> {seg.villes.join(', ')}
-              </p>
+              <p><span className="font-semibold text-[#111827]">Villes :</span> {seg.villes.join(', ')}</p>
             )}
             {seg.ages && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Âges :</span> {seg.ages}
-              </p>
+              <p><span className="font-semibold text-[#111827]">Âges :</span> {seg.ages}</p>
             )}
             {seg.interets && seg.interets.length > 0 && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Intérêts :</span> {seg.interets.join(', ')}
-              </p>
+              <p><span className="font-semibold text-[#111827]">Intérêts :</span> {seg.interets.join(', ')}</p>
             )}
             {seg.comportements && seg.comportements.length > 0 && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Comportements :</span> {seg.comportements.join(', ')}
-              </p>
+              <p><span className="font-semibold text-[#111827]">Comportements :</span> {seg.comportements.join(', ')}</p>
             )}
             {typeof seg.budget_conseille === 'number' && seg.budget_conseille > 0 && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Budget conseillé :</span>{' '}
-                <span className="font-bold text-[#6366F1]">{seg.budget_conseille.toLocaleString('fr-FR')}</span>
-              </p>
+              <p><span className="font-semibold text-[#111827]">Budget conseillé :</span> <span className="font-bold text-[#6366F1]">{seg.budget_conseille.toLocaleString('fr-FR')}</span></p>
             )}
           </div>
         </div>
@@ -301,10 +244,6 @@ function SegmentationContent({ items }: { items: SegmentationItem[] }) {
     </div>
   );
 }
-
-// ============================================
-// RENDERER AD_SETS
-// ============================================
 
 interface AdSetItem {
   nom_ensemble?: string;
@@ -318,56 +257,32 @@ interface AdSetItem {
 }
 
 function AdSetsContent({ items }: { items: AdSetItem[] }) {
-  if (!Array.isArray(items) || items.length === 0) {
-    return <p className="text-[12px] text-slate-500">Aucun ensemble publicitaire généré.</p>;
-  }
-
+  if (!Array.isArray(items) || items.length === 0) return <p className="text-xs text-slate-500">Aucun ensemble publicitaire généré.</p>;
   return (
     <div className="space-y-3">
       {items.map((ad, i) => (
         <div key={i} className="rounded-lg border border-slate-100 bg-slate-50/60 p-3 sm:p-4">
           <div className="mb-2 flex items-start justify-between gap-2">
-            <h4 className="text-[12px] font-bold text-[#18181B] sm:text-sm">
-              {ad.nom_ensemble || `Ensemble ${i + 1}`}
-            </h4>
+            <h4 className="text-xs font-bold text-[#111827] sm:text-sm">{ad.nom_ensemble || `Ensemble ${i + 1}`}</h4>
             {typeof ad.budget_journalier === 'number' && ad.budget_journalier > 0 && (
               <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                 {ad.budget_journalier.toLocaleString('fr-FR')} / jour
               </span>
             )}
           </div>
-
-          <div className="space-y-1.5">
-            {ad.objectif && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Objectif :</span> {ad.objectif}
-              </p>
-            )}
-            {ad.audience_cible && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Audience :</span> {ad.audience_cible}
-              </p>
-            )}
+          <div className="space-y-1.5 text-xs leading-relaxed text-slate-700">
+            {ad.objectif && <p><span className="font-semibold text-[#111827]">Objectif :</span> {ad.objectif}</p>}
+            {ad.audience_cible && <p><span className="font-semibold text-[#111827]">Audience :</span> {ad.audience_cible}</p>}
             {ad.creatives && ad.creatives.length > 0 && (
-              <div className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Créatives ({ad.nombre_creatives || ad.creatives.length}) :</span>
+              <div>
+                <span className="font-semibold text-[#111827]">Créatives ({ad.nombre_creatives || ad.creatives.length}) :</span>
                 <ul className="mt-1 space-y-0.5 pl-4">
-                  {ad.creatives.map((c, j) => (
-                    <li key={j} className="list-disc text-[11px] text-slate-700">{c}</li>
-                  ))}
+                  {ad.creatives.map((c, j) => <li key={j} className="list-disc">{c}</li>)}
                 </ul>
               </div>
             )}
-            {ad.placement && ad.placement.length > 0 && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Placements :</span> {ad.placement.join(', ')}
-              </p>
-            )}
-            {ad.duree_recommandee && (
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                <span className="font-semibold text-[#18181B]">Durée recommandée :</span> {ad.duree_recommandee}
-              </p>
-            )}
+            {ad.placement && ad.placement.length > 0 && <p><span className="font-semibold text-[#111827]">Placements :</span> {ad.placement.join(', ')}</p>}
+            {ad.duree_recommandee && <p><span className="font-semibold text-[#111827]">Durée recommandée :</span> {ad.duree_recommandee}</p>}
           </div>
         </div>
       ))}
@@ -378,34 +293,22 @@ function AdSetsContent({ items }: { items: AdSetItem[] }) {
 // ============================================
 // COMPOSANT PRINCIPAL
 // ============================================
-
 export function StrategyResult({ strategy, strategyType, userPlan }: StrategyResultProps) {
   const [expandedSections, setExpandedSections] = useState<string[]>([]);
   const [copiedItems, setCopiedItems] = useState<string[]>([]);
-  const [upgradeModal, setUpgradeModal] = useState<{
-    isOpen: boolean;
-    targetPlan: PlanTier;
-    sectionTitle?: string;
-  }>({ isOpen: false, targetPlan: 'pro' });
+  const [upgradeModal, setUpgradeModal] = useState<{ isOpen: boolean; targetPlan: PlanTier; sectionTitle?: string }>({ isOpen: false, targetPlan: 'pro' });
 
   const data = strategy.data || strategy;
   const sections = getSectionsForStrategy(strategyType);
 
-  const availableSections = sections.filter(
-    (s) => !isSectionLocked(userPlan, s) && data[s.id] !== undefined
-  );
+  const availableSections = sections.filter((s) => !isSectionLocked(userPlan, s) && data[s.id] !== undefined);
   const lockedSections = sections.filter((s) => isSectionLocked(userPlan, s));
 
   const toggleSection = (sectionId: string) => {
-    setExpandedSections((prev) =>
-      prev.includes(sectionId)
-        ? prev.filter((id) => id !== sectionId)
-        : [...prev, sectionId]
-    );
+    setExpandedSections((prev) => (prev.includes(sectionId) ? prev.filter((id) => id !== sectionId) : [...prev, sectionId]));
   };
 
   const copyToClipboard = (text: string, itemId: string) => {
-    // ✅ Nettoyer les astérisques avant copie aussi
     const cleanText = text.replace(/\*\*/g, '').replace(/\*/g, '').replace(/_/g, '');
     navigator.clipboard.writeText(cleanText);
     setCopiedItems((prev) => [...prev, itemId]);
@@ -414,76 +317,124 @@ export function StrategyResult({ strategy, strategyType, userPlan }: StrategyRes
 
   const readinessScore = data.executive_summary?.preparation ?? 50;
 
+  const navItems = [
+    ...(data.executive_summary ? [{ id: 'executive-summary', title: 'Résumé exécutif' }] : []),
+    ...availableSections,
+  ];
+
+  const handleNavClick = (id: string) => {
+    const el = document.getElementById(`section-${id}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!expandedSections.includes(id) && id !== 'executive-summary') {
+        toggleSection(id);
+      }
+    }
+  };
+
   return (
-    <div className="space-y-3 sm:space-y-4">
-      {data.salutation && (
-        <div className="rounded-xl border border-[#6366F1]/20 bg-gradient-to-br from-indigo-50/60 to-white p-3.5 sm:p-5">
-          <p className="text-[13px] font-medium leading-relaxed text-[#18181B] sm:text-base">
-            {renderRichText(data.salutation)}
-          </p>
-        </div>
-      )}
-
-      {data.executive_summary && <ExecutiveSummary summary={data.executive_summary} />}
-
-      {!data.executive_summary && (
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#6366F1]" />
-              <h3 className="text-[13px] font-semibold text-[#18181B] sm:text-sm">Niveau de préparation</h3>
+    <div className="space-y-6">
+      {/* SOMMAIRE COMPACT */}
+      {navItems.length > 0 && (
+        <>
+          {/* Mobile : Défilement horizontal */}
+          <div className="overflow-x-auto pb-2 scrollbar-hide lg:hidden">
+            <div className="flex gap-2">
+              {navItems.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => handleNavClick(s.id)}
+                  className="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-[#6366F1] hover:text-[#6366F1] transition-colors"
+                >
+                  {s.title}
+                </button>
+              ))}
             </div>
           </div>
-          <div className="flex justify-center pt-2">
-            <CircularGauge value={readinessScore} max={100} label="Préparation" color={getPreparationColor(readinessScore)} unit="/ 100" />
+
+          {/* Desktop : Sidebar sticky */}
+          <div className="hidden lg:block">
+            <div className="sticky top-24 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">Sommaire du rapport</h3>
+              <nav className="space-y-1">
+                {navItems.map((s) => (
+                  <button
+                    key={s.id}
+                    onClick={() => handleNavClick(s.id)}
+                    className="w-full text-left rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-[#6366F1]/5 hover:text-[#6366F1] transition-colors"
+                  >
+                    {s.title}
+                  </button>
+                ))}
+              </nav>
+            </div>
           </div>
-        </div>
-      )}
-
-      {data.insights && <InsightsSection insights={data.insights} />}
-      {data.priorities && <PrioritiesSection priorities={data.priorities} />}
-      {data.action_plan && <ActionPlanSection plan={data.action_plan} />}
-
-      {availableSections
-        .filter((s) => !['executive_summary', 'insights', 'priorities', 'action_plan', 'salutation'].includes(s.id))
-        .map((section) => (
-          <SectionRenderer
-            key={section.id}
-            section={section}
-            userPlan={userPlan}
-            data={data}
-            isExpanded={expandedSections.includes(section.id)}
-            onToggle={() => toggleSection(section.id)}
-            copiedItems={copiedItems}
-            onCopy={copyToClipboard}
-          />
-        ))}
-
-      {lockedSections.length > 0 && (
-        <>
-          <div className="relative flex items-center gap-3 pt-2">
-            <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-              Sections avancées
-            </span>
-            <div className="h-px flex-1 bg-slate-200" />
-          </div>
-
-          <p className="text-[11px] leading-relaxed text-slate-500 sm:text-xs">
-            Ces sections sont disponibles dans les plans supérieurs. Débloquez-les pour étendre votre stratégie.
-          </p>
-
-          {lockedSections.map((section) => (
-            <LockedSection
-              key={section.id}
-              section={section}
-              onUpgradeClick={(targetPlan, sectionTitle) =>
-                setUpgradeModal({ isOpen: true, targetPlan, sectionTitle })
-              }
-            />
-          ))}
         </>
       )}
+
+      {/* CONTENU */}
+      <div className="space-y-4">
+        {data.salutation && (
+          <div className="rounded-xl border border-[#6366F1]/10 bg-[#6366F1]/5 p-4 sm:p-5">
+            <p className="text-sm font-medium leading-relaxed text-[#111827] sm:text-base">
+              {renderRichText(data.salutation)}
+            </p>
+          </div>
+        )}
+
+        {data.executive_summary && <ExecutiveSummary summary={data.executive_summary} />}
+
+        {!data.executive_summary && (
+          <div id="section-preparation" className="mb-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-3 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-[#6366F1]" />
+              <h3 className="text-sm font-semibold text-[#111827]">Niveau de préparation</h3>
+            </div>
+            <div className="flex justify-center pt-2">
+              <CircularGauge value={readinessScore} max={100} label="Préparation" color={getPreparationColor(readinessScore)} unit="/ 100" />
+            </div>
+          </div>
+        )}
+
+        {data.insights && <InsightsSection insights={data.insights} />}
+        {data.priorities && <PrioritiesSection priorities={data.priorities} />}
+        {data.action_plan && <ActionPlanSection plan={data.action_plan} />}
+
+        {availableSections
+          .filter((s) => !['executive_summary', 'insights', 'priorities', 'action_plan', 'salutation'].includes(s.id))
+          .map((section) => (
+            <SectionRenderer
+              key={section.id}
+              section={section}
+              userPlan={userPlan}
+              data={data}
+              isExpanded={expandedSections.includes(section.id)}
+              onToggle={() => toggleSection(section.id)}
+              copiedItems={copiedItems}
+              onCopy={copyToClipboard}
+            />
+          ))}
+
+        {lockedSections.length > 0 && (
+          <>
+            <div className="relative flex items-center gap-3 pt-4">
+              <div className="h-px flex-1 bg-slate-200" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Sections avancées</span>
+              <div className="h-px flex-1 bg-slate-200" />
+            </div>
+            <p className="text-center text-xs leading-relaxed text-slate-500">
+              Ces sections sont disponibles dans les plans supérieurs pour étendre votre stratégie.
+            </p>
+            {lockedSections.map((section) => (
+              <LockedSection
+                key={section.id}
+                section={section}
+                onUpgradeClick={(targetPlan, sectionTitle) => setUpgradeModal({ isOpen: true, targetPlan, sectionTitle })}
+              />
+            ))}
+          </>
+        )}
+      </div>
 
       <UpgradeModal
         isOpen={upgradeModal.isOpen}
@@ -498,7 +449,6 @@ export function StrategyResult({ strategy, strategyType, userPlan }: StrategyRes
 // ============================================
 // RENDERER DE SECTION
 // ============================================
-
 interface SectionRendererProps {
   section: SectionConfig;
   userPlan: PlanTier;
@@ -517,13 +467,7 @@ function SectionRenderer({ section, userPlan, data, isExpanded, onToggle, copied
   if (!hasContent) return <EmptySection section={section} />;
 
   return (
-    <div
-      className={`overflow-hidden rounded-xl border transition-all ${
-        section.minPlan === 'enterprise' && userPlan === 'enterprise'
-          ? 'border-[#6366F1]/20 bg-gradient-to-br from-indigo-50/40 to-white'
-          : 'border-slate-200 bg-white'
-      }`}
-    >
+    <div id={`section-${section.id}`} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all">
       <div
         role="button"
         tabIndex={0}
@@ -534,24 +478,24 @@ function SectionRenderer({ section, userPlan, data, isExpanded, onToggle, copied
             onToggle();
           }
         }}
-        className="flex w-full cursor-pointer items-center justify-between p-3.5 transition-colors hover:bg-slate-50/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1] focus-visible:ring-inset sm:p-4"
+        className="flex w-full cursor-pointer items-center justify-between p-4 transition-colors hover:bg-slate-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1] focus-visible:ring-inset sm:p-5"
       >
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#6366F1]/10 text-[#6366F1] sm:h-8 sm:w-8">
-            <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#6366F1]/10 text-[#6366F1]">
+            <Icon className="h-4 w-4" />
           </div>
-          <h3 className="truncate text-[12px] font-semibold text-[#18181B] sm:text-sm">{section.title}</h3>
+          <h3 className="truncate text-sm font-semibold text-[#111827] sm:text-base">{section.title}</h3>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-3">
           {typeof content === 'string' && (
             <CopyButton text={content} itemId={section.id} copiedItems={copiedItems} onCopy={onCopy} />
           )}
-          {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
+          {isExpanded ? <ChevronUp className="h-5 w-5 text-slate-400" /> : <ChevronDown className="h-5 w-5 text-slate-400" />}
         </div>
       </div>
 
       {isExpanded && (
-        <div className="border-t border-slate-100 px-3.5 pb-3.5 pt-3.5 sm:px-4 sm:pb-4 sm:pt-4">
+        <div className="border-t border-slate-100 bg-slate-50/30 px-4 pb-5 pt-4 sm:px-5 sm:pb-5 sm:pt-4">
           <SectionContent section={section} content={content} copiedItems={copiedItems} onCopy={onCopy} />
         </div>
       )}
@@ -562,18 +506,7 @@ function SectionRenderer({ section, userPlan, data, isExpanded, onToggle, copied
 // ============================================
 // CONTENU DE SECTION
 // ============================================
-
-function SectionContent({
-  section,
-  content,
-  copiedItems,
-  onCopy,
-}: {
-  section: SectionConfig;
-  content: any;
-  copiedItems: string[];
-  onCopy: (text: string, itemId: string) => void;
-}) {
+function SectionContent({ section, content, copiedItems, onCopy }: { section: SectionConfig; content: any; copiedItems: string[]; onCopy: (text: string, itemId: string) => void }) {
   if (section.id === 'ciblage_exact' && typeof content === 'object') {
     return (
       <div className="space-y-3">
@@ -584,27 +517,19 @@ function SectionContent({
       </div>
     );
   }
-
-  if (section.id === 'segmentation' && Array.isArray(content)) {
-    return <SegmentationContent items={content} />;
-  }
-
-  if (section.id === 'ad_sets' && Array.isArray(content)) {
-    return <AdSetsContent items={content} />;
-  }
+  if (section.id === 'segmentation' && Array.isArray(content)) return <SegmentationContent items={content} />;
+  if (section.id === 'ad_sets' && Array.isArray(content)) return <AdSetsContent items={content} />;
 
   if (section.id === 'kpis' && Array.isArray(content)) {
     return (
       <div className="space-y-2">
         {content.map((kpi: any, i: number) => (
-          <div key={i} className="rounded-lg border border-slate-100 bg-slate-50/60 p-2.5 sm:p-3">
+          <div key={i} className="rounded-lg border border-slate-100 bg-slate-50/60 p-3 sm:p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-[#18181B] sm:text-xs">{kpi.nom}</span>
-              <span className="rounded-full bg-[#6366F1]/10 px-2 py-0.5 text-[10px] font-semibold text-[#6366F1]">
-                {kpi.objectif}
-              </span>
+              <span className="text-xs font-semibold text-[#111827] sm:text-sm">{kpi.nom}</span>
+              <span className="rounded-full bg-[#6366F1]/10 px-2 py-0.5 text-[10px] font-semibold text-[#6366F1]">{kpi.objectif}</span>
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-600">{renderRichText(kpi.pourquoi)}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">{renderRichText(kpi.pourquoi)}</p>
           </div>
         ))}
       </div>
@@ -615,16 +540,14 @@ function SectionContent({
     return (
       <div className="space-y-2.5 sm:space-y-3">
         {content.map((item: string, i: number) => (
-          <div key={i} className="rounded-lg border border-slate-100 bg-slate-50/60 p-2.5 sm:p-3">
+          <div key={i} className="rounded-lg border border-slate-100 bg-slate-50/60 p-3 sm:p-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 {section.id === 'hooks' ? `Variante ${i + 1}` : `Script ${i + 1}`}
               </span>
               <CopyButton text={item} itemId={`${section.id}-${i}`} copiedItems={copiedItems} onCopy={onCopy} compact />
             </div>
-            <div className="text-[11px] leading-relaxed text-[#18181B] sm:text-xs">
-              {renderRichText(item)}
-            </div>
+            <div className="text-xs leading-relaxed text-[#111827] sm:text-sm">{renderRichText(item)}</div>
           </div>
         ))}
       </div>
@@ -632,54 +555,24 @@ function SectionContent({
   }
 
   if (typeof content === 'string') {
-    return (
-      <div className="text-[12px] leading-relaxed text-slate-700 sm:text-sm">
-        {renderRichText(content)}
-      </div>
-    );
+    return <div className="text-sm leading-relaxed text-slate-700 sm:text-base">{renderRichText(content)}</div>;
   }
 
-  return (
-    <pre className="overflow-x-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-      {JSON.stringify(content, null, 2)}
-    </pre>
-  );
+  return <pre className="overflow-x-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{JSON.stringify(content, null, 2)}</pre>;
 }
 
 // ============================================
 // SOUS-COMPOSANTS
 // ============================================
-
-function CopyButton({ text, itemId, copiedItems, onCopy, compact = false }: {
-  text: string;
-  itemId: string;
-  copiedItems: string[];
-  onCopy: (text: string, itemId: string) => void;
-  compact?: boolean;
-}) {
+function CopyButton({ text, itemId, copiedItems, onCopy, compact = false }: { text: string; itemId: string; copiedItems: string[]; onCopy: (text: string, itemId: string) => void; compact?: boolean }) {
   const isCopied = copiedItems.includes(itemId);
   return (
     <button
       type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        onCopy(text, itemId);
-      }}
-      className={`inline-flex items-center gap-1 rounded border border-slate-200 bg-white font-medium text-slate-600 transition-colors hover:border-[#6366F1] hover:text-[#6366F1] ${
-        compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-[10px] sm:text-[11px]'
-      }`}
+      onClick={(e) => { e.stopPropagation(); onCopy(text, itemId); }}
+      className={`inline-flex items-center gap-1 rounded border border-slate-200 bg-white font-medium text-slate-600 transition-colors hover:border-[#6366F1] hover:text-[#6366F1] ${compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs'}`}
     >
-      {isCopied ? (
-        <>
-          <Check className="h-3 w-3 text-emerald-600" />
-          <span className="text-emerald-600">Copié</span>
-        </>
-      ) : (
-        <>
-          <Copy className="h-3 w-3" />
-          Copier
-        </>
-      )}
+      {isCopied ? <><Check className="h-3 w-3 text-emerald-600" /><span className="text-emerald-600">Copié</span></> : <><Copy className="h-3 w-3" />Copier</>}
     </button>
   );
 }
@@ -689,50 +582,59 @@ function StructuredField({ label, values }: { label: string; values?: string[] }
   return (
     <div>
       <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="text-[12px] leading-relaxed text-[#18181B] sm:text-xs">{values.join(', ')}</p>
+      <p className="text-xs leading-relaxed text-[#111827] sm:text-sm">{values.join(', ')}</p>
     </div>
   );
 }
 
-function LockedSection({ section, onUpgradeClick }: {
-  section: SectionConfig;
-  onUpgradeClick: (targetPlan: PlanTier, sectionTitle: string) => void;
-}) {
+// ============================================
+// ✅ COMPOSANT LOCKEDSECTION CORRIGÉ
+// ============================================
+function LockedSection({ section, onUpgradeClick }: { section: SectionConfig; onUpgradeClick: (targetPlan: PlanTier, sectionTitle: string) => void }) {
   const Icon = section.icon;
   const requiredLabel = PLAN_LABELS[section.minPlan];
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="flex items-center justify-between border-b border-slate-100 p-3.5 sm:p-4">
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 sm:h-8 sm:w-8">
-            <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+    <div id={`section-${section.id}`} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      {/* En-tête de la section verrouillée */}
+      <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+            <Icon className="h-4 w-4" />
           </div>
-          <h3 className="truncate text-[12px] font-semibold text-slate-500 sm:text-sm">{section.title}</h3>
+          <h3 className="truncate text-sm font-semibold text-slate-500 sm:text-base">{section.title}</h3>
         </div>
-        <Lock className="h-4 w-4 shrink-0 text-slate-400" />
+        <Lock className="h-5 w-5 shrink-0 text-slate-400" />
       </div>
 
-      <div className="p-3.5 sm:p-4">
-        <div className="select-none text-[11px] leading-relaxed text-slate-500 blur-[3px] sm:text-sm" aria-hidden>
-          {section.previewText}
+      {/* ✅ CORRECTION : Ajout de min-h-[220px] sm:min-h-[240px] pour garantir l'espace nécessaire */}
+      <div className="relative min-h-[220px] sm:min-h-[240px] p-4 sm:p-5">
+        {/* Contenu flouté en arrière-plan (décoratif) */}
+        <div className="select-none space-y-2 blur-[4px] opacity-50" aria-hidden="true">
+          <div className="h-3 w-3/4 rounded bg-slate-200" />
+          <div className="h-3 w-full rounded bg-slate-200" />
+          <div className="h-3 w-5/6 rounded bg-slate-200" />
+          <div className="h-3 w-2/3 rounded bg-slate-200" />
+          <div className="h-3 w-full rounded bg-slate-200" />
         </div>
 
-        <div className="mt-3.5 rounded-lg border border-dashed border-[#6366F1]/30 bg-[#6366F1]/5 px-3 py-4 text-center sm:mt-4 sm:py-5">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6366F1]">
-            Section verrouillée
-          </p>
-          <p className="mb-3 text-[12px] font-semibold text-[#18181B] sm:text-sm">
-            Disponible avec le plan {requiredLabel}
-          </p>
-          <button
-            type="button"
-            onClick={() => onUpgradeClick(section.minPlan, section.title)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#6366F1] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-sm shadow-[#6366F1]/20 transition-colors hover:bg-[#5558e6] sm:px-4 sm:py-2 sm:text-xs"
-          >
-            Passer au plan {requiredLabel}
-            <ArrowRight className="h-3 w-3" />
-          </button>
+        {/* ✅ CORRECTION : Bloc de déverrouillage avec padding interne pour éviter le débordement */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-[2px] p-4">
+          <div className="w-full max-w-sm rounded-xl border border-[#6366F1]/20 bg-white p-5 text-center shadow-lg sm:p-6">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#6366F1]/10">
+              <Lock className="h-5 w-5 text-[#6366F1]" />
+            </div>
+            <p className="mb-1 text-xs font-bold uppercase tracking-wider text-[#6366F1]">Section verrouillée</p>
+            <p className="mb-4 text-sm font-semibold text-[#111827]">Disponible avec le plan {requiredLabel}</p>
+            <button
+              type="button"
+              onClick={() => onUpgradeClick(section.minPlan, section.title)}
+              className="inline-flex items-center gap-2 rounded-full bg-[#6366F1] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#6366F1]/20 transition-all hover:bg-[#5558e6] hover:scale-[1.02]"
+            >
+              Passer au plan {requiredLabel}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -742,16 +644,14 @@ function LockedSection({ section, onUpgradeClick }: {
 function EmptySection({ section }: { section: SectionConfig }) {
   const Icon = section.icon;
   return (
-    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/40 p-3.5 sm:p-4">
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 sm:h-8 sm:w-8">
-          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/40 p-4 sm:p-5">
+      <div className="flex items-center gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+          <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0">
-          <h3 className="truncate text-[12px] font-semibold text-slate-500 sm:text-sm">{section.title}</h3>
-          <p className="mt-0.5 text-[10px] text-slate-400 sm:text-[11px]">
-            Section non générée pour cette stratégie.
-          </p>
+          <h3 className="truncate text-sm font-semibold text-slate-500 sm:text-base">{section.title}</h3>
+          <p className="mt-0.5 text-xs text-slate-400 sm:text-sm">Section non générée pour cette stratégie.</p>
         </div>
       </div>
     </div>

@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useNotifications } from "@/hooks/useNotifications";
 import { createClient } from "@/lib/supabase/client";
 import { User, LogOut, Search, X, Mail } from "lucide-react";
-import { SiTelegram, SiFacebook, SiInstagram, SiX } from "react-icons/si";
+import { SiFacebook, SiInstagram, SiX } from "react-icons/si";
 import { motion, AnimatePresence } from "framer-motion";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { NotificationPanel } from "@/components/notifications/NotificationPanel";
@@ -15,14 +15,18 @@ import { NotificationToaster } from "@/components/notifications/NotificationToas
 
 const SUPPORT_EMAIL = "support@makeitads.pro";
 
-const navLinks = [
-  { name: "Comment ça marche ?", href: "#how-it-works" },
+type NavLink = {
+  name: string;
+  href: string;
+  isExternal?: boolean;
+};
+
+const navLinks: NavLink[] = [
   { name: "Fonctionnalités", href: "#fonctionnalites" },
-  { name: "Résultats", href: "#avis" },
   { name: "À la une", href: "#a-la-une" },
-  { name: "Tarifs", href: "#pricing" },
-  { name: "FAQ", href: "#faq" },
-  { name: "Dashboard", href: "/dashboard", isExternal: true },
+  { name: "Nos Offres", href: "#pricing" },
+  { name: "Foire aux questions", href: "#faq" },
+  { name: "Devenez Ambassadeur", href: "/dashboard/referral", isExternal: true },
 ];
 
 const searchIndex = [
@@ -35,9 +39,9 @@ const searchIndex = [
   { label: "Recharger des crédits", href: "/dashboard/credits/recharge", keywords: "crédits recharge" },
   { label: "Mes crédits", href: "/dashboard/credits", keywords: "crédits solde historique" },
   { label: "Ressources", href: "/dashboard/resources", keywords: "aide tutoriel guide" },
-  { label: "Parrainage", href: "/dashboard/referral", keywords: "parrainage filleuls" },
+  { label: "Parrainage", href: "/dashboard/referral", keywords: "parrainage filleuls ambassadeur" },
   { label: "À la une", href: "/insights", keywords: "blog articles academy ressources contenu" },
-  { label: "Support", href: "mailto:support@makeitads.pro", keywords: "aide contact support" },
+  { label: "Support", href: `mailto:${SUPPORT_EMAIL}`, keywords: "aide contact support" },
 ];
 
 function DotsIcon({ className }: { className?: string }) {
@@ -208,7 +212,7 @@ export default function Navbar() {
   return (
     <>
       <header className="fixed top-3 left-3 right-3 z-50 md:top-0 md:left-0 md:right-0 transition-all duration-300">
-        <div className="bg-white border border-slate-200/70 rounded-2xl px-4 h-12 flex items-center justify-between shadow-[0_2px_12px_rgba(15,23,42,0.04)] md:border-b md:border-x-0 md:border-t-0 md:rounded-none md:h-14 md:px-8 md:shadow-none">
+        <div className="bg-white/90 backdrop-blur-md border border-slate-200/70 rounded-2xl px-4 h-12 flex items-center justify-between shadow-[0_2px_12px_rgba(15,23,42,0.04)] md:border-b md:border-x-0 md:border-t-0 md:rounded-none md:h-14 md:px-8 md:shadow-none">
           <Link href="/" className="group flex items-center transition-transform hover:scale-105 shrink-0">
             <span className="text-sm md:text-lg font-semibold tracking-tight text-gray-900">
               MakeIt<span className="text-[#6366F1]">Ads</span>
@@ -315,13 +319,17 @@ export default function Navbar() {
                   </div>
                   <p className="text-[10px] leading-relaxed text-gray-500">La plateforme N°1 pour automatiser votre acquisition client en Afrique.</p>
                 </div>
+                
+                {/* ✅ LIENS DU MENU BURGER (SANS ICÔNE CADEAU) */}
                 <nav className="flex w-full flex-col items-start space-y-1 border-t border-gray-100 py-2">
                   {navLinks.map((link) => (
-                    <a key={link.name} href={link.href} onClick={(e) => handleNavClick(e, link.href, link.isExternal)} className="w-full rounded-lg px-2 py-2 text-sm font-medium tracking-tight text-gray-700 transition-colors hover:bg-indigo-50 hover:text-[#6366F1]">{link.name}</a>
+                    <a key={link.name} href={link.href} onClick={(e) => handleNavClick(e, link.href, link.isExternal)} className="w-full rounded-lg px-2 py-2 text-sm font-medium tracking-tight text-gray-700 transition-colors hover:bg-indigo-50 hover:text-[#6366F1]">
+                      {link.name}
+                    </a>
                   ))}
                 </nav>
-                <a href="mailto:support@makeitads.pro" className="mb-2 flex w-full items-center justify-center gap-2 rounded-full bg-indigo-50 px-3 py-2.5 text-center text-xs font-semibold text-[#6366F1] transition-colors hover:bg-indigo-100"><Mail className="w-4 h-4 shrink-0" />Nous contacter</a>
-                <a href="https://t.me/makeitadsbusinessclub" target="_blank" rel="noopener noreferrer" className="mb-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#0088cc]/10 px-3 py-2.5 text-center text-xs font-semibold text-[#0088cc] transition-colors hover:bg-[#0088cc]/20"><SiTelegram className="w-4 h-4 shrink-0" />Rejoindre le Business Club</a>
+                
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="mb-3 flex w-full items-center justify-center gap-2 rounded-full bg-indigo-50 px-3 py-2.5 text-center text-xs font-semibold text-[#6366F1] transition-colors hover:bg-indigo-100"><Mail className="w-4 h-4 shrink-0" />{SUPPORT_EMAIL}</a>
                 {user ? (
                   <div className="border-t border-gray-100 pt-3">
                     <button type="button" onClick={handleSignOut} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100"><LogOut className="h-4 w-4 shrink-0" />Se déconnecter</button>

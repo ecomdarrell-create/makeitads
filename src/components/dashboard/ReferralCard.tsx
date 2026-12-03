@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Copy, Check, Users, Link2, KeyRound } from 'lucide-react';
 
 interface ReferralCardProps {
@@ -11,11 +11,16 @@ interface ReferralCardProps {
 export function ReferralCard({ code, count }: ReferralCardProps) {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  
+  // ✅ On initialise avec une chaîne vide pour correspondre au rendu serveur
+  const [referralUrl, setReferralUrl] = useState('');
 
-  const referralUrl =
-    typeof window !== 'undefined' && code
-      ? `${window.location.origin}/signup?ref=${code}`
-      : '';
+  // ✅ On construit l'URL uniquement côté client après le montage
+  useEffect(() => {
+    if (code) {
+      setReferralUrl(`${window.location.origin}/signup?ref=${code}`);
+    }
+  }, [code]);
 
   const handleCopyCode = async () => {
     if (!code) return;
@@ -55,7 +60,7 @@ export function ReferralCard({ code, count }: ReferralCardProps) {
 
           {code ? (
             <>
-              {/* ✅ OPTION 1 — CODE SEUL (plus « safe » pour les destinataires méfiants) */}
+              {/* ✅ OPTION 1 — CODE SEUL */}
               <div className="mt-3 sm:mt-4">
                 <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-500 sm:text-[11px]">
                   <KeyRound className="h-3 w-3" />
@@ -91,14 +96,16 @@ export function ReferralCard({ code, count }: ReferralCardProps) {
                   Votre lien d&apos;invitation
                 </p>
                 <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 sm:px-3">
+                  {/* ✅ Affiche un placeholder pendant le montage, puis l'URL réelle */}
                   <span className="flex-1 truncate font-mono text-[10.5px] text-slate-600 sm:text-[11.5px]">
-                    {referralUrl}
+                    {referralUrl || 'Chargement du lien...'}
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyLink}
+                    disabled={!referralUrl}
                     aria-label="Copier le lien d'invitation"
-                    className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-indigo-50 hover:text-indigo-700 hover:ring-indigo-200 sm:px-3 sm:text-[11px]"
+                    className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10px] font-medium text-slate-700 ring-1 ring-slate-200 transition-colors hover:bg-indigo-50 hover:text-indigo-700 hover:ring-indigo-200 sm:px-3 sm:text-[11px] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {copiedLink ? (
                       <>

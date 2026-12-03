@@ -111,11 +111,11 @@ export function CreditCenter({
         </div>
       </div>
 
-      {/* ✅ CTA UNIQUE : Gérer mes crédits */}
+      {/* ✅ CTA EN PILULE */}
       <Link
         href="/dashboard/credits"
         prefetch={true}
-        className="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+        className="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 h-[42px]"
       >
         <Zap className="h-3.5 w-3.5" />
         Gérer mes crédits

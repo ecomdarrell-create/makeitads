@@ -1,8 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Caveat } from "next/font/google";
+import { Poppins, Inter, Caveat } from "next/font/google";
 import "./globals.css";
 import { MobileNav } from "@/components/layout/MobileNav";
 import CommunityWidget from "@/components/shared/CommunityWidget";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-poppins",
+});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -67,13 +74,20 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${inter.variable} ${caveat.variable} antialiased`} style={{ colorScheme: "light" }} suppressHydrationWarning>
-      <body className={`${inter.className} bg-white text-[#111827] min-h-screen overflow-x-hidden antialiased`} suppressHydrationWarning>
+    <html 
+      lang="fr" 
+      className={`${poppins.variable} ${inter.variable} ${caveat.variable} antialiased`} 
+      style={{ colorScheme: "light" }} 
+      suppressHydrationWarning
+    >
+      <body className={`${poppins.className} bg-white text-[#191936] min-h-screen overflow-x-hidden antialiased`} suppressHydrationWarning>
         <div id="app-root" className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-white">
-          {children}
+          <div className="relative z-10 flex flex-col min-h-screen">
+            {children}
+          </div>
           <MobileNav />
+          <CommunityWidget />
         </div>
-        <CommunityWidget />
       </body>
     </html>
   );

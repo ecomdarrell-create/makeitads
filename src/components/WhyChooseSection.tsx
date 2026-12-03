@@ -34,9 +34,8 @@ export default function WhyChooseSection() {
   const gridOrder = [values[0], values[1], values[3], values[2]];
 
   return (
-    <section id="fonctionnalites" className="relative z-10 py-12 md:py-20 bg-[#F1F1F6]">
+    <section id="fonctionnalites" className="relative z-10 py-12 md:py-20 bg-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        {/* Header */}
         <div className="text-center mb-8 md:mb-12 max-w-3xl mx-auto">
           <h2 className="text-xl md:text-3xl font-semibold text-[#18181B] mb-2 md:mb-3 leading-tight">
             Pourquoi choisir <span className="text-[#6366F1]">MakeItAds</span> ?
@@ -48,7 +47,6 @@ export default function WhyChooseSection() {
           </p>
         </div>
 
-        {/* Grille des 4 valeurs */}
         <div className="relative grid grid-cols-2 gap-2.5 md:gap-6 max-w-[600px] md:max-w-4xl mx-auto">
           {gridOrder.map((val, i) => (
             <motion.div
@@ -57,7 +55,7 @@ export default function WhyChooseSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="relative bg-[#FFFFFF] rounded-2xl md:rounded-3xl p-3.5 md:p-7 shadow-[0_2px_8px_rgba(0,0,0,0.06)] md:shadow-[0_2px_12px_rgba(0,0,0,0.06)] z-10 flex flex-col"
+              className="relative bg-[#F8FAFC] rounded-2xl md:rounded-3xl p-3.5 md:p-7 shadow-sm z-10 flex flex-col"
             >
               <div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-[#6366F1] flex items-center justify-center text-white font-extrabold text-xs md:text-lg mb-2.5 md:mb-4">
                 {val.num}
@@ -71,28 +69,17 @@ export default function WhyChooseSection() {
             </motion.div>
           ))}
 
-          {/* Flèches décoratives */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-[25%] z-20 hidden md:flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-indigo-100 bg-white text-indigo-600 shadow-sm"
-          >
+          <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[25%] z-20 hidden md:flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-indigo-100 bg-white text-indigo-600 shadow-sm">
             <ArrowRight className="h-3.5 w-3.5" />
           </span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[25%] top-1/2 z-20 hidden md:flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-indigo-100 bg-white text-indigo-600 shadow-sm"
-          >
+          <span aria-hidden="true" className="pointer-events-none absolute right-[25%] top-1/2 z-20 hidden md:flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-indigo-100 bg-white text-indigo-600 shadow-sm">
             <ArrowDown className="h-3.5 w-3.5" />
           </span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-[25%] left-1/2 z-20 hidden md:flex h-6 w-6 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border border-indigo-100 bg-white text-indigo-600 shadow-sm"
-          >
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-[25%] left-1/2 z-20 hidden md:flex h-6 w-6 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border border-indigo-100 bg-white text-indigo-600 shadow-sm">
             <ArrowLeft className="h-3.5 w-3.5" />
           </span>
         </div>
 
-        {/* CTA */}
         <div className="flex justify-center mt-10 md:mt-16 px-4">
           <button
             onClick={scrollToPricing}

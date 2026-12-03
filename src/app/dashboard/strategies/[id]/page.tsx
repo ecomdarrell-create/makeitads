@@ -31,7 +31,6 @@ export default async function StrategyPage({ params }: StrategyPageProps) {
 
   if (!strategy) notFound();
 
-  // ✅ Ajout de first_name dans la sélection
   const { data: profile } = await supabase
     .from('profiles')
     .select('plan, first_name')
@@ -46,61 +45,70 @@ export default async function StrategyPage({ params }: StrategyPageProps) {
 
   const planLabel = PLAN_LABELS[userPlan] || 'Démo';
 
-  // ✅ Prénom : profil > email > fallback
   const userName =
     profile?.first_name ||
     user.email?.split('@')[0] ||
     'Utilisateur';
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <BackButton href="/dashboard/strategies" label="Retour aux stratégies" />
 
-      <div className="mb-5 flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="mb-1 text-base font-semibold text-[#111827] sm:text-lg">
-            {strategy.title}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2 text-[10px] text-gray-600 sm:text-xs">
-            <span className="rounded bg-gray-100 px-1.5 py-0.5 font-medium uppercase tracking-wider text-gray-500">
-              {strategy.type === 'flash' ? 'Diagnostic' : 'Stratégie complète'}
-            </span>
-            {strategy.platform && (
-              <>
-                <span className="text-gray-300">•</span>
-                <span>{strategy.platform}</span>
-              </>
-            )}
-            <span className="text-gray-300">•</span>
-            <span>
-              {new Date(strategy.created_at).toLocaleDateString('fr-FR', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })}
-            </span>
+      {/* En-tête du rapport */}
+      <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1">
+            <h1 className="mb-2 text-xl font-bold text-[#111827] sm:text-2xl">
+              {strategy.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span className="inline-flex items-center rounded-full bg-[#6366F1]/10 px-2.5 py-1 font-semibold text-[#6366F1]">
+                {strategy.type === 'flash' ? 'Diagnostic Flash' : 'Stratégie Complète'}
+              </span>
+              {strategy.platform && (
+                <>
+                  <span className="text-slate-300">•</span>
+                  <span className="font-medium">{strategy.platform}</span>
+                </>
+              )}
+              <span className="text-slate-300">•</span>
+              <span>
+                Généré le {new Date(strategy.created_at).toLocaleDateString('fr-FR', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </span>
+            </div>
+          </div>
+
+          <div className="shrink-0">
+            <DownloadPDFButton
+              strategy={{
+                title: strategy.title,
+                type: strategy.type,
+                platform: strategy.platform,
+                created_at: strategy.created_at,
+                data: strategy.data,
+              }}
+              userPlan={userPlan}
+              planLabel={planLabel}
+              userName={userName}
+            />
           </div>
         </div>
-
-        <DownloadPDFButton
-          strategy={{
-            title: strategy.title,
-            type: strategy.type,
-            platform: strategy.platform,
-            created_at: strategy.created_at,
-            data: strategy.data,
-          }}
-          userPlan={userPlan}
-          planLabel={planLabel}
-          userName={userName}
-        />
       </div>
 
-      <StrategyResult
-        strategy={strategy}
-        strategyType={strategy.type}
-        userPlan={userPlan}
-      />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Le sommaire et le contenu sont gérés de manière optimale dans StrategyResult */}
+        <main className="lg:col-span-12">
+          <StrategyResult
+            strategy={strategy}
+            strategyType={strategy.type}
+            userPlan={userPlan}
+          />
+        </main>
+      </div>
     </div>
   );
 }

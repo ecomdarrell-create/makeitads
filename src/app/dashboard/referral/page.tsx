@@ -7,90 +7,61 @@ import { ReferralClient } from './ReferralClient';
 export default async function ReferralPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-
+  
   if (!user) redirect('/login');
-
   await ensureUserProfile(user);
 
   let referralCode: string | null = null;
-  let referralCount = 0;
+  let partnerStatus = 'none';
   let firstName: string | null = null;
+  let userEmail: string | null = user.email ?? null;
 
   try {
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile } = await supabase
       .from('profiles')
-      .select('referral_code, referral_count, first_name')
+      .select('referral_code, partner_status, first_name, email')
       .eq('id', user.id)
       .maybeSingle();
 
-    if (!profileError && profile) {
+    if (profile) {
       referralCode = profile.referral_code || null;
-      referralCount = profile.referral_count || 0;
+      partnerStatus = profile.partner_status || 'none';
       firstName = profile.first_name || null;
+      userEmail = profile.email ?? user.email ?? null;
     }
   } catch (e) {
-    console.warn('Colonnes parrainage non disponibles:', e);
+    console.warn('Erreur lecture profil partenaire:', e);
   }
 
-  let enrichedReferrals: Array<{
-    id: string;
-    credits_awarded: number;
-    created_at: string;
-    referee_name: string;
-    referee_email: string;
-  }> = [];
-
+  let stats = { pending: 0, available: 0, paid: 0, totalReferees: 0 };
   try {
-    const { data: referrals, error: refError } = await supabase
-      .from('referrals')
-      .select('id, credits_awarded, created_at, referee_id')
-      .eq('referrer_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(20);
+    const { data: commissions } = await supabase
+      .from('partner_commissions')
+      .select('status, commission_amount_fcfa, referee_id')
+      .eq('partner_id', user.id);
 
-    if (!refError && referrals && referrals.length > 0) {
-      const refereeIds = referrals.map((r) => r.referee_id);
-      const { data: referees } = await supabase
-        .from('profiles')
-        .select('id, first_name, email')
-        .in('id', refereeIds);
-
-      const refereeMap = new Map((referees || []).map((r) => [r.id, r]));
-
-      enrichedReferrals = referrals.map((r) => {
-        const referee = refereeMap.get(r.referee_id);
-        return {
-          id: r.id,
-          credits_awarded: r.credits_awarded,
-          created_at: r.created_at,
-          referee_name: referee?.first_name || 'Utilisateur',
-          referee_email: referee?.email || '',
-        };
-      });
+    if (commissions) {
+      stats.pending = commissions.filter(c => ['pending', 'validated'].includes(c.status)).reduce((sum, c) => sum + (c.commission_amount_fcfa || 0), 0);
+      stats.available = commissions.filter(c => ['available', 'paying'].includes(c.status)).reduce((sum, c) => sum + (c.commission_amount_fcfa || 0), 0);
+      stats.paid = commissions.filter(c => c.status === 'paid').reduce((sum, c) => sum + (c.commission_amount_fcfa || 0), 0);
+      stats.totalReferees = new Set(commissions.map(c => c.referee_id)).size;
     }
   } catch (e) {
-    console.warn('Table referrals non disponible:', e);
+    console.warn('Erreur lecture commissions:', e);
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
-      <BackButton href="/dashboard" label="Retour au dashboard" />
-
-      <div className="mb-5">
-        <h1 className="mb-1 text-base font-semibold text-[#111827] sm:text-lg">
-          Parrainage
-        </h1>
-        <p className="text-xs text-slate-600 sm:text-sm">
-          Invitez vos proches et gagnez des crédits bonus à chaque inscription validée.
-        </p>
+    <div className="min-h-screen bg-white">
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        <BackButton href="/dashboard" label="Retour au dashboard" />
+        <ReferralClient 
+          referralCode={referralCode}
+          partnerStatus={partnerStatus}
+          firstName={firstName}
+          userEmail={userEmail}
+          stats={stats}
+        />
       </div>
-
-      <ReferralClient
-        initialCode={referralCode}
-        initialCount={referralCount}
-        referrals={enrichedReferrals}
-        firstName={firstName}
-      />
     </div>
   );
 }

@@ -38,7 +38,8 @@ export default async function InsightsIndexPage({
   const categories = Object.entries(CATEGORY_LABELS) as [BlogCategory, string][];
 
   return (
-    <main className="min-h-screen bg-[#F7F7F8] text-[#18181B]">
+    // ✅ FOND BLANC PUR GLOBAL
+    <main className="min-h-screen bg-white text-[#18181B]">
       <GlobalNavbar />
 
       <div className="mx-auto max-w-6xl px-4 pt-24 pb-10 sm:px-6 md:pt-20 md:pb-12">
@@ -54,12 +55,12 @@ export default async function InsightsIndexPage({
           <p className="mt-1 text-xs text-slate-500 sm:text-sm">Ressources pour entrepreneurs africains</p>
         </header>
 
-        {/* ✅ BARRE DE FILTRES */}
+        {/* BARRE DE FILTRES */}
         <div className="mb-8 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           <Link
             href="/insights"
             className={`inline-flex shrink-0 items-center rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-              !category ? 'bg-[#6366F1] text-white' : 'bg-white text-slate-600 hover:bg-slate-100'
+              !category ? 'bg-[#6366F1] text-white' : 'bg-[#F8FAFC] text-slate-600 hover:bg-slate-100 border border-slate-200'
             }`}
           >
             Tous les articles
@@ -69,7 +70,7 @@ export default async function InsightsIndexPage({
               key={key}
               href={`/insights?category=${key}`}
               className={`inline-flex shrink-0 items-center rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                category === key ? 'bg-[#6366F1] text-white' : 'bg-white text-slate-600 hover:bg-slate-100'
+                category === key ? 'bg-[#6366F1] text-white' : 'bg-[#F8FAFC] text-slate-600 hover:bg-slate-100 border border-slate-200'
               }`}
             >
               {label}
@@ -78,7 +79,7 @@ export default async function InsightsIndexPage({
         </div>
 
         {filteredPosts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-[#F8FAFC] p-10 text-center">
             <p className="text-sm text-slate-500">Aucun article dans cette catégorie pour le moment.</p>
           </div>
         ) : (

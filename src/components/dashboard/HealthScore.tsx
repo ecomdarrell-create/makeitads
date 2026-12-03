@@ -18,7 +18,7 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
   const recommendations = [
     ...(!profileComplete ? [{ title: 'Complétez les informations du profil', detail: 'Le prénom et le pays sont nécessaires pour contextualiser les recommandations générées.' }] : []),
     ...(strategyCount === 0
-      ? [{ title: 'Générez un premier diagnostic', detail: 'Aucune stratégie n’est enregistrée. Les conseils marketing personnalisés seront disponibles après la première génération.' }]
+      ? [{ title: 'Générez un premier diagnostic', detail: `Aucune stratégie n'est enregistrée. Les conseils marketing personnalisés seront disponibles après la première génération.` }]
       : [{ title: 'Consultez vos stratégies enregistrées', detail: `${strategyCount} stratégie${strategyCount > 1 ? 's' : ''} ${strategyCount > 1 ? 'sont' : 'est'} disponible${strategyCount > 1 ? 's' : ''} dans votre historique.` }]),
   ];
 
@@ -39,15 +39,15 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
     <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-xs sm:text-sm font-semibold text-[#111827]">Indice de préparation</h3>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#6366F1]/10 px-2 py-0.5 text-[9px] font-medium text-[#6366F1]">
-          <Sparkles className="h-2.5 w-2.5" />
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#6366F1]/10 px-2.5 py-1 text-[10px] font-semibold text-[#6366F1]">
+          <Sparkles className="h-3 w-3" />
           Données du compte
         </span>
       </div>
 
       <div className="flex items-center gap-4 mb-4">
-        <div className="relative h-24 w-24 shrink-0">
-          <svg className="h-24 w-24 -rotate-90" viewBox="0 0 120 120" aria-label={`Indice de préparation ${score} sur 100`}>
+        <div className="relative h-20 w-20 shrink-0">
+          <svg className="h-20 w-20 -rotate-90" viewBox="0 0 120 120" aria-label={`Indice de préparation ${score} sur 100`}>
             <circle cx="60" cy="60" r={radius} stroke="#E5E7EB" strokeWidth="10" fill="none" />
             <circle
               cx="60"
@@ -62,8 +62,8 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xl font-bold text-[#111827]">{score}</span>
-            <span className="text-[10px] text-gray-500">/100</span>
+            <span className="text-lg font-bold text-[#111827]">{score}</span>
+            <span className="text-[9px] text-gray-500">/100</span>
           </div>
         </div>
 
@@ -75,10 +75,10 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
       <button
         type="button"
         onClick={() => setIsExpanded((value) => !value)}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-[10px] font-medium text-gray-700 transition-colors hover:bg-gray-100"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 h-[42px]"
       >
         {isExpanded ? 'Masquer les recommandations' : 'Voir les recommandations'}
-        <ArrowRight className="h-3.5 w-3.5" />
+        <ArrowRight className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
       </button>
 
       {isExpanded && (

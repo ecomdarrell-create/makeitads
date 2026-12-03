@@ -3,17 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  ArrowRight, ChevronLeft, ChevronRight, Clock, BookOpen,
-} from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Clock, BookOpen } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { CATEGORY_LABELS, CATEGORY_COLORS, type BlogPost } from '@/lib/academy/types';
 import { formatDateFR } from '@/lib/academy/helpers';
 
-type CarouselPost = Pick<
-  BlogPost,
-  'id' | 'slug' | 'title' | 'excerpt' | 'cover_url' | 'category' | 'reading_time_minutes' | 'published_at'
->;
+type CarouselPost = Pick<BlogPost, 'id' | 'slug' | 'title' | 'excerpt' | 'cover_url' | 'category' | 'reading_time_minutes' | 'published_at'>;
 
 export function AcademyCarousel() {
   const [posts, setPosts] = useState<CarouselPost[]>([]);
@@ -64,23 +59,20 @@ export function AcademyCarousel() {
     const el = scrollRef.current;
     if (!el) return;
     const card = el.querySelector<HTMLElement>('[data-card]');
-    const cardWidth = card?.clientWidth ?? 320;
-    const gap = 16;
-    el.scrollBy({
-      left: direction === 'left' ? -(cardWidth + gap) : cardWidth + gap,
-      behavior: 'smooth',
-    });
+    const cardWidth = card?.clientWidth ?? 360;
+    const gap = 24;
+    el.scrollBy({ left: direction === 'left' ? -(cardWidth + gap) : cardWidth + gap, behavior: 'smooth' });
   };
 
   if (loading) {
     return (
-      <section className="py-16 md:py-20 bg-white">
+      <section className="py-16 md:py-24 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="h-4 w-32 rounded bg-slate-100 animate-pulse mb-3" />
-          <div className="h-7 w-64 rounded bg-slate-100 animate-pulse mb-8" />
-          <div className="flex gap-4 overflow-hidden">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex-shrink-0 w-[280px] sm:w-[320px] h-[340px] rounded-2xl bg-slate-50 animate-pulse" />
+          <div className="h-8 w-72 rounded bg-slate-100 animate-pulse mb-8" />
+          <div className="flex gap-6 overflow-hidden">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="flex-shrink-0 w-[300px] sm:w-[360px] h-[380px] rounded-2xl bg-slate-50 animate-pulse" />
             ))}
           </div>
         </div>
@@ -91,91 +83,103 @@ export function AcademyCarousel() {
   if (posts.length === 0) return null;
 
   return (
-    // ✅ L'ID "a-la-une" est ici, c'est lui qui reçoit le scroll
-    <section id="a-la-une" className="relative py-16 md:py-20 bg-white overflow-hidden">
+    <section id="a-la-une" className="relative py-16 md:py-24 bg-white overflow-hidden">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-end justify-between gap-4 mb-8 md:mb-10">
-          <div>
-            <p className="text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] text-[#6366F1] mb-2">
-              À la une
-            </p>
-            <h2 className="text-xl md:text-3xl font-semibold leading-tight text-[#18181B]">
+        {/* En-tête de section plus aéré */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-12">
+          <div className="max-w-2xl">
+            <p className="text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-[#6366F1] mb-3">À la une</p>
+            <h2 className="text-2xl md:text-3xl font-semibold leading-tight text-[#111827]">
               Ressources pour <span className="text-[#6366F1]">entrepreneurs</span>
             </h2>
-            <p className="mt-2 text-xs md:text-sm text-[#71717A] max-w-xl">
+            <p className="mt-3 text-sm md:text-base text-[#64748B] leading-relaxed">
               Guides et tactiques concrètes pour structurer vos campagnes et développer votre activité.
             </p>
           </div>
-          <div className="hidden md:flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => scroll('left')}
-              disabled={!canScrollLeft}
-              aria-label="Précédent"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-[#6366F1] hover:text-[#6366F1] disabled:opacity-40 disabled:cursor-not-allowed"
+          
+          {/* Boutons de navigation */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button 
+              onClick={() => scroll('left')} 
+              disabled={!canScrollLeft} 
+              aria-label="Précédent" 
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-all hover:border-[#6366F1] hover:text-[#6366F1] hover:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-5 w-5" />
             </button>
-            <button
-              onClick={() => scroll('right')}
-              disabled={!canScrollRight}
-              aria-label="Suivant"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-colors hover:border-[#6366F1] hover:text-[#6366F1] disabled:opacity-40 disabled:cursor-not-allowed"
+            <button 
+              onClick={() => scroll('right')} 
+              disabled={!canScrollRight} 
+              aria-label="Suivant" 
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition-all hover:border-[#6366F1] hover:text-[#6366F1] hover:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-5 w-5" />
             </button>
           </div>
         </div>
 
-        <div
-          ref={scrollRef}
-          className="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"
-        >
+        {/* Carousel des cartes */}
+        <div ref={scrollRef} className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
           {posts.map((post) => (
-            <Link
-              key={post.id}
-              href={`/insights/${post.slug}`}
-              data-card
-              className="group flex-shrink-0 w-[280px] sm:w-[320px] snap-start flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md"
+            <Link 
+              key={post.id} 
+              href={`/insights/${post.slug}`} 
+              data-card 
+              className="group flex-shrink-0 w-[300px] sm:w-[360px] snap-start flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#6366F1]/30 hover:shadow-lg"
             >
+              {/* Image avec effet de zoom subtil */}
               {post.cover_url && (
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
-                  <Image
-                    src={post.cover_url}
-                    alt={post.title}
-                    fill
-                    sizes="320px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  <Image 
+                    src={post.cover_url} 
+                    alt={post.title} 
+                    fill 
+                    sizes="(max-width: 640px) 300px, 360px" 
+                    className="object-cover transition-transform duration-700 group-hover:scale-105" 
                   />
                 </div>
               )}
-              <div className="flex flex-1 flex-col p-4">
-                <div className="mb-2 flex items-center gap-2">
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset ${CATEGORY_COLORS[post.category]}`}>
+              
+              {/* Contenu de la carte : PLUS AÉRÉ */}
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <div className="mb-4 flex flex-wrap items-center gap-3">
+                  <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${CATEGORY_COLORS[post.category]}`}>
                     {CATEGORY_LABELS[post.category]}
                   </span>
-                  <span className="flex items-center gap-1 text-[10px] text-slate-400">
-                    <Clock className="h-3 w-3" />
+                  <span className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <Clock className="h-3.5 w-3.5" />
                     {post.reading_time_minutes} min
                   </span>
                 </div>
-                <h3 className="mb-1.5 line-clamp-2 text-sm font-bold leading-snug text-slate-900">
+                
+                <h3 className="mb-3 line-clamp-2 text-base sm:text-lg font-bold leading-snug text-[#111827] group-hover:text-[#6366F1] transition-colors">
                   {post.title}
                 </h3>
-                <p className="line-clamp-2 flex-1 text-[11.5px] leading-relaxed text-slate-500">
+                
+                <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600 mb-5">
                   {post.excerpt}
                 </p>
-                <p className="mt-3 text-[10.5px] text-slate-400">
-                  {formatDateFR(post.published_at)}
-                </p>
+                
+                {/* ÉLÉMENT DE CONVERSION : Bouton pilule en bas de carte */}
+                <div className="mt-auto flex items-center justify-between pt-4 border-t border-slate-100">
+                  <span className="text-xs font-medium text-slate-400">
+                    {formatDateFR(post.published_at)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6366F1]/10 px-3.5 py-1.5 text-xs font-semibold text-[#6366F1] transition-all group-hover:bg-[#6366F1] group-hover:text-white">
+                    Lire l'article
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
               </div>
             </Link>
           ))}
         </div>
 
-        <div className="mt-8 flex justify-center">
-          <Link
-            href="/insights"
-            className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_25px_-5px_rgba(99,102,241,0.5)] transition-all hover:shadow-[0_15px_35px_-5px_rgba(99,102,241,0.6)] hover:brightness-110"
+        {/* CTA Principal en bas de section */}
+        <div className="mt-12 flex justify-center">
+          <Link 
+            href="/insights" 
+            className="group inline-flex items-center gap-2 rounded-full border border-[#6366F1] bg-white px-6 py-3 text-sm font-semibold text-[#6366F1] shadow-sm transition-all hover:bg-[#6366F1] hover:text-white hover:shadow-md"
           >
             <BookOpen className="h-4 w-4" />
             Voir tous les articles
