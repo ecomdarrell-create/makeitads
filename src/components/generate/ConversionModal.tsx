@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Crown, Coins, ArrowRight, Sparkles } from 'lucide-react';
+import { X, Crown, Zap, Diamond, ArrowRight, Sparkles, Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface ConversionModalProps {
@@ -9,17 +9,47 @@ interface ConversionModalProps {
   onClose: () => void;
 }
 
+const plans = [
+  {
+    id: 'pro',
+    name: 'Pro',
+    price: '15 000',
+    icon: Zap,
+    color: 'indigo',
+    features: ['50 crédits / mois', '5 stratégies complètes', 'Support email'],
+    chariowUrl: 'https://makeitads.mychariow.com/plan-pro/checkout',
+  },
+  {
+    id: 'premium',
+    name: 'Premium',
+    price: '40 000',
+    icon: Crown,
+    color: 'violet',
+    popular: true,
+    features: ['150 crédits / mois', '15 stratégies complètes', 'Analyse concurrentielle'],
+    chariowUrl: 'https://makeitads.mychariow.com/plan-prem/checkout',
+  },
+  {
+    id: 'elite',
+    name: 'Élite',
+    price: '150 000',
+    icon: Diamond,
+    color: 'amber',
+    features: ['500 crédits / mois', '50 stratégies complètes', 'Consulting mensuel'],
+    chariowUrl: 'https://makeitads.mychariow.com/plan-elit/checkout',
+  },
+];
+
 export function ConversionModal({ isOpen, onClose }: ConversionModalProps) {
   const router = useRouter();
 
   if (!isOpen) return null;
 
-  const handleSubscriptionClick = () => {
-    router.push('/dashboard/pricing');
-  };
-
-  const handleCreditsClick = () => {
-    router.push('/dashboard/credits/recharge');
+  const handlePlanClick = (planId: string, chariowUrl: string) => {
+    // ✅ On enregistre le plan choisi + l'URL Chariow correspondante
+    localStorage.setItem('makeitads_pending_checkout', planId);
+    localStorage.setItem('makeitads_pending_checkout_url', chariowUrl);
+    router.push('/signup?redirect=/dashboard/generate');
   };
 
   return (
@@ -38,9 +68,10 @@ export function ConversionModal({ isOpen, onClose }: ConversionModalProps) {
           exit={{ opacity: 0, scale: 0.96, y: 20 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl"
+          className="relative w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl max-h-[90vh] overflow-y-auto"
         >
-          <div className="relative bg-gradient-to-br from-[#6366F1]/5 via-white to-[#8B5CF6]/5 px-6 pt-7 pb-6 sm:px-8 text-center">
+          {/* Header */}
+          <div className="relative bg-gradient-to-br from-[#6366F1]/5 via-white to-[#8B5CF6]/5 px-6 pt-7 pb-5 sm:px-8 text-center sticky top-0 bg-white z-10">
             <button
               onClick={onClose}
               className="absolute right-4 top-4 rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
@@ -59,31 +90,68 @@ export function ConversionModal({ isOpen, onClose }: ConversionModalProps) {
             <h2 className="text-xl sm:text-2xl font-bold text-[#191936] leading-tight mb-2">
               Votre stratégie est prête à prendre forme.
             </h2>
-            <p className="text-sm text-[#475569] leading-relaxed max-w-sm mx-auto">
-              Votre brief est constitué. Choisissez maintenant comment débloquer votre stratégie personnalisée avec MakeItAds.
+            <p className="text-sm text-[#475569] leading-relaxed max-w-lg mx-auto">
+              Choisissez la formule qui correspond à vos besoins. Vous serez redirigé vers le paiement sécurisé après la connexion.
             </p>
           </div>
 
+          {/* Les 3 plans */}
           <div className="p-5 sm:p-6 space-y-3">
-            <button
-              onClick={handleSubscriptionClick}
-              className="group w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#6366F1] px-[22px] h-[42px] text-[15px] font-semibold text-white shadow-md shadow-[#6366F1]/25 transition-all duration-200 hover:bg-[#5558e6] hover:scale-[1.02]"
-            >
-              <Crown className="h-4 w-4" />
-              Explorer les abonnements
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </button>
+            {plans.map((plan) => {
+              const Icon = plan.icon;
+              const colorClasses = {
+                indigo: 'bg-[#6366F1] hover:bg-[#5558e6] shadow-[#6366F1]/25',
+                violet: 'bg-[#8B5CF6] hover:bg-[#7C3AED] shadow-[#8B5CF6]/25',
+                amber: 'bg-[#F59E0B] hover:bg-[#D97706] shadow-[#F59E0B]/25',
+              }[plan.color] ?? 'bg-[#6366F1] hover:bg-[#5558e6] shadow-[#6366F1]/25';
 
-            <button
-              onClick={handleCreditsClick}
-              className="group w-full inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-[22px] h-[42px] text-[15px] font-semibold text-[#191936] shadow-sm transition-all duration-200 hover:bg-slate-50 hover:border-[#6366F1]/30 hover:text-[#6366F1]"
-            >
-              <Coins className="h-4 w-4 text-[#6366F1]" />
-              Découvrir les crédits
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </button>
+              return (
+                <button
+                  key={plan.id}
+                  onClick={() => handlePlanClick(plan.id, plan.chariowUrl)}
+                  className={`group relative w-full text-left flex items-center gap-4 rounded-2xl border bg-white p-4 transition-all hover:shadow-md ${
+                    plan.popular 
+                      ? 'border-[#8B5CF6]/40 ring-2 ring-[#8B5CF6]/20' 
+                      : 'border-slate-200 hover:border-[#6366F1]/30'
+                  }`}
+                >
+                  {plan.popular && (
+                    <span className="absolute -top-2.5 right-4 rounded-full bg-[#8B5CF6] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm">
+                      Le plus choisi
+                    </span>
+                  )}
+                  
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-md ${colorClasses.split(' ')[2]}`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline gap-2 mb-1">
+                      <h3 className="text-[15px] font-bold text-[#191936]">
+                        MakeItAds {plan.name}
+                      </h3>
+                      <span className="text-sm font-bold text-[#191936]">
+                        {plan.price} FCFA
+                      </span>
+                      <span className="text-[11px] text-slate-500">/an</span>
+                    </div>
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+                      {plan.features.map((feature, i) => (
+                        <span key={i} className="inline-flex items-center gap-1 text-[11px] text-slate-600">
+                          <Check className="h-3 w-3 text-emerald-500" />
+                          {feature}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#6366F1] shrink-0" />
+                </button>
+              );
+            })}
           </div>
 
+          {/* Footer */}
           <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-1">
             <button
               onClick={onClose}

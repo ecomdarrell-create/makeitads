@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Wallet, AlertTriangle, AlertCircle, ArrowRight, RotateCcw, Loader2, CheckCircle2, MessageSquare, Lock, Gift } from 'lucide-react';
+import { Wallet, AlertTriangle, AlertCircle, ArrowRight, RotateCcw, Loader2, CheckCircle2, MessageSquare, Lock, Gift, CreditCard } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { FormData, initialFormData } from '@/components/generate/types';
 import { WizardProgress } from '@/components/generate/WizardProgress';
@@ -41,6 +41,7 @@ export default function GeneratePage() {
   const [showServiceError, setShowServiceError] = useState(false);
   const [showUnlockModal, setShowUnlockModal] = useState(false);
   const [showConversionModal, setShowConversionModal] = useState(false);
+  const [isRedirectingToCheckout, setIsRedirectingToCheckout] = useState(false);
 
   const [creditsBalance, setCreditsBalance] = useState<number | null>(null);
   const [initialLoadDone, setInitialLoadDone] = useState(false);
@@ -63,7 +64,6 @@ export default function GeneratePage() {
   const safeBalance = creditsBalance ?? 0;
   const creditsPercent = planCreditsCap > 0 ? Math.min(100, Math.round((safeBalance / planCreditsCap) * 100)) : 0;
 
-  // ✅ NOUVELLE LOGIQUE : Détecter si l'utilisateur est un nouveau inscrit en plan free
   const isNewFreeUser = isAuthenticated && currentPlan === 'free' && safeBalance > 0;
   const hasExhaustedCredits = isAuthenticated && safeBalance === 0 && currentPlan !== 'free';
 
@@ -160,11 +160,13 @@ export default function GeneratePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ CORRECTION : Gestion intelligente de la reprise automatique
+  // ✅ CORRECTION : Redirection directe vers Chariow avec écran de chargement élégant
   useEffect(() => {
     if (isAuthenticated && creditsLoaded && !autoGenerateTriggered.current) {
       const pending = localStorage.getItem(PENDING_STRATEGY_KEY);
-      
+      const pendingCheckout = localStorage.getItem('makeitads_pending_checkout');
+      const pendingCheckoutUrl = localStorage.getItem('makeitads_pending_checkout_url');
+
       if (pending) {
         if (safeBalance >= generationCost) {
           // ✅ Assez de crédits : on génère automatiquement
@@ -180,9 +182,33 @@ export default function GeneratePage() {
           } catch (e) {
             localStorage.removeItem(PENDING_STRATEGY_KEY);
           }
+        } else if (pendingCheckout && pendingCheckoutUrl) {
+          // ✅ Pas de crédits + plan choisi = Redirection DIRECTE vers Chariow
+          localStorage.removeItem('makeitads_pending_checkout');
+          localStorage.removeItem('makeitads_pending_checkout_url');
+          
+          const redirectToChariow = async () => {
+            const supabase = createClient();
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+              try {
+                const url = new URL(pendingCheckoutUrl);
+                url.searchParams.set('userId', user.id);
+                if (user.email) url.searchParams.set('email', user.email);
+                // ✅ Affiche l'écran de redirection élégant
+                setIsRedirectingToCheckout(true);
+                // Petit délai pour que l'utilisateur voie l'écran de transition
+                setTimeout(() => {
+                  window.location.replace(url.toString());
+                }, 800);
+              } catch (e) {
+                router.push('/dashboard/pricing');
+              }
+            }
+          };
+          redirectToChariow();
         } else {
-          // ❌ Pas assez de crédits : on ouvre directement la modale de déblocage
-          // pour que l'utilisateur puisse payer immédiatement sans confusion.
+          // Fallback : aucune intention enregistrée
           setShowUnlockModal(true);
         }
       }
@@ -331,6 +357,28 @@ export default function GeneratePage() {
     setFormData((prev) => ({ ...prev, ...updates }));
 
   const renderStep = () => {
+    // ✅ Écran de redirection vers Chariow
+    if (isRedirectingToCheckout) {
+      return (
+        <div className="flex min-h-[400px] flex-col items-center justify-center px-4">
+          <div className="relative">
+            <div className="absolute inset-0 rounded-full bg-[#6366F1]/20 blur-2xl animate-pulse" />
+            <div className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] shadow-lg">
+              <CreditCard className="h-10 w-10 text-white animate-pulse" />
+            </div>
+          </div>
+          <h3 className="mt-6 text-lg font-semibold text-[#111827]">Redirection vers le paiement sécurisé</h3>
+          <p className="mt-2 text-sm text-slate-500 text-center max-w-md">
+            Vous allez être redirigé vers notre partenaire de paiement pour finaliser votre commande.
+          </p>
+          <div className="mt-6 flex items-center gap-2 text-xs text-slate-400">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Préparation en cours...
+          </div>
+        </div>
+      );
+    }
+
     if (isGenerating) return <LoadingGeneration strategyType="complete" />;
     
     if (showSummary) {
@@ -365,6 +413,19 @@ export default function GeneratePage() {
   };
 
   const showSpinner = !initialLoadDone && !creditsLoaded;
+
+  // ✅ Si on est en train de rediriger vers Chariow, on affiche UNIQUEMENT l'écran de redirection
+  if (isRedirectingToCheckout) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            {renderStep()}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -413,7 +474,6 @@ export default function GeneratePage() {
           )}
         </div>
 
-        {/* ✅ MESSAGE DE BIENVENUE POUR LES NOUVEAUX UTILISATEURS EN PLAN FREE */}
         {isNewFreeUser && (
           <div className="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5">
             <Gift className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
@@ -428,7 +488,6 @@ export default function GeneratePage() {
           </div>
         )}
 
-        {/* ✅ MESSAGE D'ALERTE UNIQUEMENT POUR LES UTILISATEURS AYANT ÉPUISÉ LEURS CRÉDITS APRÈS UTILISATION */}
         {hasExhaustedCredits && (
           <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-3.5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
@@ -446,7 +505,6 @@ export default function GeneratePage() {
           </div>
         )}
 
-        {/* ✅ MESSAGE D'ALERTE POUR LES CRÉDITS FAIBLES (PLAN PAYANT) */}
         {isAuthenticated && creditsLoaded && !isGenerating && !showSummary && alertLevel !== 'normal' && !hasExhaustedCredits && currentPlan !== 'free' && (
           <div className={`mb-5 flex items-start gap-3 rounded-xl border p-3.5 ${alertLevel === 'critical' ? 'border-red-200 bg-red-50/70' : 'border-amber-200 bg-amber-50/70'}`}>
             {alertLevel === 'attention' ? (
@@ -545,7 +603,6 @@ export default function GeneratePage() {
             )}
           </div>
 
-          {/* ✅ PANNEAU MIA AVEC LA PROP isGenerating AJOUTÉE */}
           <div className="lg:col-span-4">
             <MiaAssistantPanel 
               currentStep={currentStep} 
