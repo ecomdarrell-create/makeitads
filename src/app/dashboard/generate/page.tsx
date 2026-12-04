@@ -160,22 +160,30 @@ export default function GeneratePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // ✅ CORRECTION : Gestion intelligente de la reprise automatique
   useEffect(() => {
     if (isAuthenticated && creditsLoaded && !autoGenerateTriggered.current) {
       const pending = localStorage.getItem(PENDING_STRATEGY_KEY);
       
-      if (pending && safeBalance >= generationCost) {
-        autoGenerateTriggered.current = true;
-        try {
-          const parsed = JSON.parse(pending);
-          setFormData(parsed);
-          setIsGenerating(true);
-          
-          setTimeout(() => {
-            executeGeneration(parsed);
-          }, 500);
-        } catch (e) {
-          localStorage.removeItem(PENDING_STRATEGY_KEY);
+      if (pending) {
+        if (safeBalance >= generationCost) {
+          // ✅ Assez de crédits : on génère automatiquement
+          autoGenerateTriggered.current = true;
+          try {
+            const parsed = JSON.parse(pending);
+            setFormData(parsed);
+            setIsGenerating(true);
+            
+            setTimeout(() => {
+              executeGeneration(parsed);
+            }, 500);
+          } catch (e) {
+            localStorage.removeItem(PENDING_STRATEGY_KEY);
+          }
+        } else {
+          // ❌ Pas assez de crédits : on ouvre directement la modale de déblocage
+          // pour que l'utilisateur puisse payer immédiatement sans confusion.
+          setShowUnlockModal(true);
         }
       }
     }
