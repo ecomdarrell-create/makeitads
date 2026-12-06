@@ -1,12 +1,13 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Crown, Zap, Diamond, ArrowRight, Sparkles, Check } from 'lucide-react';
+import { X, Crown, Zap, Diamond, ArrowRight, Sparkles, Check, Coins } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface ConversionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  isAuthenticated: boolean; // ✅ NOUVEAU : Pour savoir vers où rediriger
 }
 
 const plans = [
@@ -40,7 +41,7 @@ const plans = [
   },
 ];
 
-export function ConversionModal({ isOpen, onClose }: ConversionModalProps) {
+export function ConversionModal({ isOpen, onClose, isAuthenticated }: ConversionModalProps) {
   const router = useRouter();
 
   if (!isOpen) return null;
@@ -49,7 +50,23 @@ export function ConversionModal({ isOpen, onClose }: ConversionModalProps) {
     // ✅ On enregistre le plan choisi + l'URL Chariow correspondante
     localStorage.setItem('makeitads_pending_checkout', planId);
     localStorage.setItem('makeitads_pending_checkout_url', chariowUrl);
-    router.push('/signup?redirect=/dashboard/generate');
+    
+    // ✅ Si déjà connecté, on va sur generate (qui redirigera immédiatement vers Chariow)
+    // Sinon, on va sur signup pour créer le compte
+    if (isAuthenticated) {
+      router.push('/dashboard/generate');
+    } else {
+      router.push('/signup?redirect=/dashboard/generate');
+    }
+  };
+
+  const handleCreditsClick = () => {
+    localStorage.setItem('makeitads_pending_checkout', 'credits');
+    if (isAuthenticated) {
+      router.push('/dashboard/credits/recharge');
+    } else {
+      router.push('/signup?redirect=/dashboard/credits/recharge');
+    }
   };
 
   return (
@@ -91,7 +108,7 @@ export function ConversionModal({ isOpen, onClose }: ConversionModalProps) {
               Votre stratégie est prête à prendre forme.
             </h2>
             <p className="text-sm text-[#475569] leading-relaxed max-w-lg mx-auto">
-              Choisissez la formule qui correspond à vos besoins. Vous serez redirigé vers le paiement sécurisé après la connexion.
+              Choisissez la formule qui correspond à vos besoins. Vous serez redirigé vers le paiement sécurisé.
             </p>
           </div>
 
@@ -149,6 +166,18 @@ export function ConversionModal({ isOpen, onClose }: ConversionModalProps) {
                 </button>
               );
             })}
+
+            {/* Option Crédits à l'unité */}
+            <div className="pt-2">
+              <button
+                onClick={handleCreditsClick}
+                className="group w-full flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium text-slate-700 transition-all hover:border-[#6366F1]/30 hover:bg-[#6366F1]/5 hover:text-[#6366F1]"
+              >
+                <Coins className="h-4 w-4" />
+                Ou acheter des crédits à l'unité
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
           </div>
 
           {/* Footer */}

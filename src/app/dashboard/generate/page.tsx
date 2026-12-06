@@ -160,7 +160,7 @@ export default function GeneratePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ CORRECTION : Redirection directe vers Chariow avec écran de chargement élégant
+  // ✅ GESTION DE LA REDIRECTION VERS CHARIOW APRÈS AUTHENTIFICATION
   useEffect(() => {
     if (isAuthenticated && creditsLoaded && !autoGenerateTriggered.current) {
       const pending = localStorage.getItem(PENDING_STRATEGY_KEY);
@@ -169,21 +169,21 @@ export default function GeneratePage() {
 
       if (pending) {
         if (safeBalance >= generationCost) {
-          // ✅ Assez de crédits : on génère automatiquement
           autoGenerateTriggered.current = true;
           try {
             const parsed = JSON.parse(pending);
             setFormData(parsed);
             setIsGenerating(true);
-            
             setTimeout(() => {
               executeGeneration(parsed);
             }, 500);
           } catch (e) {
             localStorage.removeItem(PENDING_STRATEGY_KEY);
           }
+        } else if (pendingCheckout === 'credits') {
+          localStorage.removeItem('makeitads_pending_checkout');
+          router.push('/dashboard/credits/recharge');
         } else if (pendingCheckout && pendingCheckoutUrl) {
-          // ✅ Pas de crédits + plan choisi = Redirection DIRECTE vers Chariow
           localStorage.removeItem('makeitads_pending_checkout');
           localStorage.removeItem('makeitads_pending_checkout_url');
           
@@ -195,9 +195,7 @@ export default function GeneratePage() {
                 const url = new URL(pendingCheckoutUrl);
                 url.searchParams.set('userId', user.id);
                 if (user.email) url.searchParams.set('email', user.email);
-                // ✅ Affiche l'écran de redirection élégant
                 setIsRedirectingToCheckout(true);
-                // Petit délai pour que l'utilisateur voie l'écran de transition
                 setTimeout(() => {
                   window.location.replace(url.toString());
                 }, 800);
@@ -208,7 +206,6 @@ export default function GeneratePage() {
           };
           redirectToChariow();
         } else {
-          // Fallback : aucune intention enregistrée
           setShowUnlockModal(true);
         }
       }
@@ -276,15 +273,12 @@ export default function GeneratePage() {
     else if (currentStep > 1) setCurrentStep(currentStep - 1);
   };
 
+  // ✅ CORRECTION MAJEURE : Redirection vers Pricing au lieu du popup
   const handleOpenPreGeneration = () => {
-    if (!isAuthenticated) {
-      localStorage.setItem(PENDING_STRATEGY_KEY, JSON.stringify(formData));
-      setShowConversionModal(true);
-      return;
-    }
+    localStorage.setItem(PENDING_STRATEGY_KEY, JSON.stringify(formData));
 
-    if (safeBalance < generationCost) {
-      setShowUnlockModal(true);
+    if (!isAuthenticated || safeBalance < generationCost) {
+      router.push('/dashboard/pricing');
       return;
     }
     
@@ -357,7 +351,6 @@ export default function GeneratePage() {
     setFormData((prev) => ({ ...prev, ...updates }));
 
   const renderStep = () => {
-    // ✅ Écran de redirection vers Chariow
     if (isRedirectingToCheckout) {
       return (
         <div className="flex min-h-[400px] flex-col items-center justify-center px-4">
@@ -414,7 +407,6 @@ export default function GeneratePage() {
 
   const showSpinner = !initialLoadDone && !creditsLoaded;
 
-  // ✅ Si on est en train de rediriger vers Chariow, on affiche UNIQUEMENT l'écran de redirection
   if (isRedirectingToCheckout) {
     return (
       <div className="min-h-screen bg-white">
@@ -545,10 +537,7 @@ export default function GeneratePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           <div className="lg:col-span-8">
-            <MiaMobileBubble 
-              currentStep={currentStep} 
-              formData={formData as unknown as Record<string, string>} 
-            />
+            <MiaMobileBubble currentStep={currentStep} formData={formData as unknown as Record<string, string>} />
 
             {!showSummary && !isGenerating && (
               <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
@@ -604,33 +593,14 @@ export default function GeneratePage() {
           </div>
 
           <div className="lg:col-span-4">
-            <MiaAssistantPanel 
-              currentStep={currentStep} 
-              formData={formData as unknown as Record<string, string>} 
-              isGenerating={isGenerating}
-            />
+            <MiaAssistantPanel currentStep={currentStep} formData={formData as unknown as Record<string, string>} isGenerating={isGenerating} />
           </div>
         </div>
       </div>
 
-      <PreGenerationModal
-        isOpen={showPreGeneration}
-        onClose={() => setShowPreGeneration(false)}
-        onContinue={handleConfirmPreGeneration}
-        plan={currentPlan}
-        strategyType="complete"
-        creditsBalance={safeBalance}
-      />
-
-      <UnlockStrategyModal 
-        isOpen={showUnlockModal} 
-        onClose={() => setShowUnlockModal(false)} 
-      />
-
-      <ConversionModal
-        isOpen={showConversionModal}
-        onClose={() => setShowConversionModal(false)}
-      />
+      <PreGenerationModal isOpen={showPreGeneration} onClose={() => setShowPreGeneration(false)} onContinue={handleConfirmPreGeneration} plan={currentPlan} strategyType="complete" creditsBalance={safeBalance} />
+      <UnlockStrategyModal isOpen={showUnlockModal} onClose={() => setShowUnlockModal(false)} />
+      <ConversionModal isOpen={showConversionModal} onClose={() => setShowConversionModal(false)} isAuthenticated={isAuthenticated === true} />
 
       {showServiceError && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 px-4 backdrop-blur-sm">

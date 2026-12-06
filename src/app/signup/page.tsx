@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { Mail, Headset, Gift, CheckCircle2, X } from 'lucide-react';
 import { AuthPasswordField } from '@/components/auth/AuthPasswordField';
 import { CurrencyCombobox } from '@/components/ui/CurrencyCombobox';
+import { CountryCombobox } from '@/components/ui/CountryCombobox'; // ✅ AJOUTÉ
 
 function InfoBadge({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
@@ -20,7 +21,8 @@ function InfoBadge({ text }: { text: string }) {
 }
 
 function SignupForm() {
-  const [formData, setFormData] = useState({ firstName: '', lastName: '', email: '', password: '', currency: '' });
+  // ✅ AJOUT DE 'country' au state
+  const [formData, setFormData] = useState({ firstName: '', lastName: '', email: '', password: '', currency: '', country: '' });
   const [manualReferralCode, setManualReferralCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -30,7 +32,6 @@ function SignupForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  // ✅ GESTION DE LA REDIRECTION APRÈS INSCRIPTION
   const rawRedirect = searchParams.get('redirect') || '/dashboard/pricing';
   const redirectTo = rawRedirect.startsWith('plan-') ? '/dashboard/pricing' : rawRedirect;
   
@@ -42,7 +43,6 @@ function SignupForm() {
       const supabase = createClient();
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        // Utilisateur déjà connecté → redirection directe vers la page de destination
         window.location.href = redirectTo;
         return;
       }
@@ -61,6 +61,8 @@ function SignupForm() {
     if (formData.password.length < 6) { setError('Le mot de passe doit contenir au moins 6 caractères'); setLoading(false); return; }
     if (formData.password !== confirmPassword) { setError('Les deux mots de passe ne correspondent pas.'); setLoading(false); return; }
     if (!formData.currency) { setError('Merci de sélectionner votre devise.'); setLoading(false); return; }
+    // ✅ VALIDATION OBLIGATOIRE DU PAYS
+    if (!formData.country) { setError('Merci de sélectionner votre pays de résidence.'); setLoading(false); return; }
 
     const cleanFirstName = formData.firstName.trim();
     const cleanLastName = formData.lastName.trim();
@@ -77,6 +79,7 @@ function SignupForm() {
             first_name: cleanFirstName,
             last_name: cleanLastName,
             currency: formData.currency,
+            country: formData.country, // ✅ AJOUTÉ AUX METADONNÉES
             plan_type: 'free',
             referral_code: cleanReferralCode || null,
           },
@@ -105,19 +108,27 @@ function SignupForm() {
 
       if (data.user?.id) {
         try {
-          await fetch('/api/profile/bootstrap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: data.user.id, firstName: cleanFirstName, lastName: cleanLastName, currency: formData.currency }) });
+          // ✅ ENVOI DU PAYS À L'API BOOTSTRAP
+          await fetch('/api/profile/bootstrap', { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' }, 
+            body: JSON.stringify({ 
+              userId: data.user.id, 
+              firstName: cleanFirstName, 
+              lastName: cleanLastName, 
+              currency: formData.currency,
+              country: formData.country 
+            }) 
+          });
         } catch (profileError) { console.warn('Erreur enregistrement profil:', profileError); }
       }
 
-      // ✅ VÉRIFICATION DE LA SESSION ET REDIRECTION
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        // Session établie → redirection directe vers la page de destination
         window.location.href = redirectTo;
         return;
       }
 
-      // Sinon, afficher le message de confirmation par email
       setEmailSent(true);
       setLoading(false);
     } catch {
@@ -157,7 +168,7 @@ function SignupForm() {
               Cliquez sur le lien pour activer votre compte et accéder à votre stratégie.
             </p>
             <p className="mb-5 text-[10px] text-slate-500 sm:text-[11px]">Vous ne recevez rien ? Vérifiez vos spams ou réessayez dans 2 minutes.</p>
-            <Link href="/login" className="inline-flex items-center justify-center rounded-full bg-[#6366F1] px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-[#6366f1]/20 transition-all hover:bg-[#5558e6] sm:text-sm">Aller à la connexion</Link>
+            <Link href={`/login?redirect=${encodeURIComponent(redirectTo)}`} className="inline-flex items-center justify-center rounded-full bg-[#6366F1] px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-[#6366f1]/20 transition-all hover:bg-[#5558e6] sm:text-sm">Aller à la connexion</Link>
           </motion.div>
         </div>
       </div>
@@ -216,10 +227,19 @@ function SignupForm() {
 
             <div>
               <label htmlFor="currency" className="mb-1 flex items-center text-[11px] font-medium text-gray-700 sm:text-xs">
-                En quelle devise souhaitez-vous voir le SaaS ?
-                <InfoBadge text="Tous les prix de la plateforme s'afficheront dans cette devise. Vous pourrez la modifier plus tard dans vos paramètres." />
+                En quelle devise souhaitez-vous voir le SaaS ? *
+                <InfoBadge text="Tous les prix de la plateforme s'afficheront dans cette devise." />
               </label>
               <CurrencyCombobox value={formData.currency} onChange={(currency) => setFormData((prev) => ({ ...prev, currency }))} placeholder="Sélectionnez votre devise…" />
+            </div>
+
+            {/* ✅ NOUVEAU CHAMP PAYS DE RÉSIDENCE */}
+            <div>
+              <label htmlFor="country" className="mb-1 flex items-center text-[11px] font-medium text-gray-700 sm:text-xs">
+                Pays de résidence *
+                <InfoBadge text="Nous utilisons cette information pour adapter certaines fonctionnalités et connaître la répartition de notre communauté." />
+              </label>
+              <CountryCombobox value={formData.country} onChange={(country) => setFormData((prev) => ({ ...prev, country }))} placeholder="Sélectionnez votre pays…" />
             </div>
 
             <div>
@@ -234,9 +254,6 @@ function SignupForm() {
                 )}
                 {urlReferralCode && <CheckCircle2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500" />}
               </div>
-              <p className="mt-1 text-[10px] leading-relaxed text-slate-500 sm:text-[11px]">
-                {urlReferralCode ? 'Un code parrain a été détecté depuis votre lien d\'invitation.' : 'Si un proche vous a invité, saisissez son code pour lui permettre de recevoir ses crédits bonus.'}
-              </p>
             </div>
 
             <button type="submit" disabled={loading} className="w-full rounded-full bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm">
@@ -252,7 +269,7 @@ function SignupForm() {
           <div className="mt-5 text-center">
             <p className="text-xs text-gray-600 sm:text-sm">
               Vous avez déjà un compte ?{' '}
-              <Link href="/login" className="font-medium text-[#6366F1] hover:text-[#5558e6]">Se connecter</Link>
+              <Link href={`/login?redirect=${encodeURIComponent(redirectTo)}`} className="font-medium text-[#6366F1] hover:text-[#5558e6]">Se connecter</Link>
             </p>
           </div>
         </div>

@@ -30,7 +30,6 @@ export default function LoginPage() {
   const router = useRouter();
   const emailRef = useRef<HTMLInputElement>(null);
 
-  // Prompt Passkey post-login classique
   const [setupOpen, setSetupOpen] = useState(false);
   const [setupLoading, setSetupLoading] = useState(false);
   const [setupError, setSetupError] = useState('');
@@ -40,7 +39,6 @@ export default function LoginPage() {
   });
   const [pendingRedirect, setPendingRedirect] = useState<string | null>(null);
 
-  // ✅ Lit le param `redirect`
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -51,7 +49,6 @@ export default function LoginPage() {
     }
   }, []);
 
-  // ✅ Vérifie la session au mount
   useEffect(() => {
     let cancelled = false;
     const checkSession = async () => {
@@ -71,13 +68,11 @@ export default function LoginPage() {
     };
   }, [router, redirectTo]);
 
-  /** Redirige vers la destination (avec refresh serveur préalable). */
   const goToDestination = (destination: string) => {
     router.refresh();
     window.location.href = destination;
   };
 
-  /** Vérifie si l'on doit proposer l'enregistrement d'une passkey après login. */
   const shouldPromptPasskeySetup = async (): Promise<boolean> => {
     try {
       if (typeof window === 'undefined') return false;
@@ -95,7 +90,6 @@ export default function LoginPage() {
       setPasskeyLabel(getPasskeyLabel());
       return true;
     } catch {
-      // En cas d'erreur de lecture, on ne dérange pas l'utilisateur
       return false;
     }
   };
@@ -115,11 +109,9 @@ export default function LoginPage() {
         return;
       }
 
-      // ✅ Si une stratégie est en attente, on la reprend
       const pending = localStorage.getItem('makeitads_pending_strategy');
       const finalRedirect = pending ? '/dashboard/generate' : redirectTo;
 
-      // ✅ Proposer la passkey après login classique réussi
       const prompt = await shouldPromptPasskeySetup();
       if (prompt) {
         setPendingRedirect(finalRedirect);
@@ -165,7 +157,6 @@ export default function LoginPage() {
   };
 
   const handleUsePassword = () => {
-    // Focus sur le champ email pour reprendre la connexion classique
     setTimeout(() => emailRef.current?.focus(), 50);
   };
 
@@ -225,10 +216,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label
-                htmlFor="email"
-                className="mb-1 block text-[11px] font-medium text-gray-700 sm:text-xs"
-              >
+              <label htmlFor="email" className="mb-1 block text-[11px] font-medium text-gray-700 sm:text-xs">
                 Email
               </label>
               <input
@@ -271,7 +259,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* ✅ Connexion biométrique (affichée uniquement si supportée) */}
           <PasskeyLoginButton
             onSuccess={handlePasskeySuccess}
             onUsePassword={handleUsePassword}
@@ -288,7 +275,8 @@ export default function LoginPage() {
           <div className="mt-5 text-center">
             <p className="text-xs text-gray-600 sm:text-sm">
               Vous n&apos;avez pas encore de compte ?{' '}
-              <Link href="/signup" className="font-medium text-[#6366F1] hover:text-[#5558e6]">
+              {/* ✅ CORRECTION : Transmission du paramètre redirect */}
+              <Link href={`/signup?redirect=${encodeURIComponent(redirectTo)}`} className="font-medium text-[#6366F1] hover:text-[#5558e6]">
                 Créer un compte
               </Link>
             </p>

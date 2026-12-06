@@ -8,7 +8,6 @@ export async function POST(req: Request) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    // ✅ Cas 1 : Utilisateur authentifié (depuis le dashboard)
     if (user) {
       const profile = await ensureUserProfile(user);
       return NextResponse.json({
@@ -19,10 +18,9 @@ export async function POST(req: Request) {
       });
     }
 
-    // ✅ Cas 2 : Pas de session (post-signUp, avant confirmation email)
-    // On utilise le userId fourni dans le body + createAdminClient (bypass RLS)
     const body = await req.json();
-    const { userId, firstName, lastName, currency } = body;
+    // ✅ AJOUT DE 'country' à la déstructuration
+    const { userId, firstName, lastName, currency, country } = body;
 
     if (!userId) {
       return NextResponse.json({ error: 'userId ou session requis.' }, { status: 401 });
@@ -36,6 +34,7 @@ export async function POST(req: Request) {
         first_name: firstName || null,
         last_name: lastName || null,
         currency: currency || 'XOF',
+        country: country || null, // ✅ ENREGISTREMENT DU PAYS
       })
       .eq('id', userId);
 

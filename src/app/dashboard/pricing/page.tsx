@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Fragment } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation'; // ✅ AJOUTÉ
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, ChevronDown, Tag, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -94,6 +95,7 @@ function buildCheckoutUrl(baseUrl: string, userId: string | null, userEmail: str
 }
 
 function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId: string | null, userEmail: string | null, currency: Currency }) {
+  const router = useRouter(); // ✅ AJOUTÉ
   const isWide = plan.id === 'elite';
   const isExternal = !plan.isInternal;
   const finalHref = isExternal ? buildCheckoutUrl(plan.link, userId, userEmail) : plan.link;
@@ -107,9 +109,14 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
   }[plan.id as 'pro' | 'premium' | 'elite'] || 0;
   
   const originalDisplayPrice = formatAmountFromXOF(originalPrice, currency);
-
-  // ✅ VÉRIFICATION D'AUTHENTIFICATION POUR LE FLUX VISITEUR
   const isAuthenticated = !!userId;
+
+  // ✅ NOUVELLE FONCTION POUR LES VISITEURS
+  const handleVisitorClick = () => {
+    localStorage.setItem('makeitads_pending_checkout', plan.id);
+    localStorage.setItem('makeitads_pending_checkout_url', plan.link);
+    router.push('/signup?redirect=/dashboard/generate');
+  };
 
   return (
     <motion.div
@@ -154,14 +161,14 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
           </span>
         )}
 
-        {/* ✅ BOUTON PRINCIPAL CONDITIONNEL */}
+        {/* ✅ BOUTON PRINCIPAL CONDITIONNEL CORRIGÉ */}
         {!isAuthenticated ? (
-          <Link
-            href="/signup?redirect=/dashboard/pricing"
-            className={`block w-full mt-4 rounded-full py-2.5 text-center text-[11px] md:text-xs font-bold transition-all duration-200 ${plan.ctaBg} ${plan.ctaHover} ${plan.ctaTextCol} shadow-sm flex items-center justify-center min-h-[38px]`}
+          <button
+            onClick={handleVisitorClick}
+            className={`block w-full mt-4 rounded-full py-2.5 text-center text-[11px] md:text-xs font-bold transition-all duration-200 ${plan.ctaBg} ${plan.ctaHover} ${plan.ctaTextCol} shadow-sm flex items-center justify-center min-h-[38px] cursor-pointer`}
           >
             {plan.ctaText}
-          </Link>
+          </button>
         ) : (
           <a
             href={finalHref}
@@ -173,19 +180,22 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
           </a>
         )}
 
-        {/* ✅ LIEN CRÉDITS CONDITIONNEL */}
+        {/* ✅ LIEN CRÉDITS CONDITIONNEL CORRIGÉ */}
         <div className="mt-4 pt-4 border-t border-dashed border-slate-200 flex flex-col items-center text-center">
           <p className="text-[10px] md:text-[11px] text-slate-600 font-semibold mb-2.5">
             Vous préférez tester avec un petit budget ?
           </p>
           {!isAuthenticated ? (
-            <Link
-              href="/signup?redirect=/dashboard/credits/recharge"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#6366F1]/30 bg-[#6366F1]/5 px-4 py-2.5 text-[10px] md:text-[11px] font-semibold text-[#6366F1] transition-all hover:bg-[#6366F1]/10 hover:border-[#6366F1]/50 min-h-[38px]"
+            <button
+              onClick={() => {
+                localStorage.setItem('makeitads_pending_checkout', 'credits');
+                router.push('/signup?redirect=/dashboard/credits/recharge');
+              }}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#6366F1]/30 bg-[#6366F1]/5 px-4 py-2.5 text-[10px] md:text-[11px] font-semibold text-[#6366F1] transition-all hover:bg-[#6366F1]/10 hover:border-[#6366F1]/50 min-h-[38px] cursor-pointer"
             >
               Obtenez des crédits à l'unité
               <ArrowRight className="h-3 w-3" />
-            </Link>
+            </button>
           ) : (
             <Link
               href="/dashboard/credits/recharge"
