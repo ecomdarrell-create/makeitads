@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "cross-env NODE_OPTIONS=\"--max-old-space-size=8192\" next dev",
-    "build": "cross-env NODE_OPTIONS=\"--max-old-space-size=8192\" next build",
+    "dev": "cross-env NODE_OPTIONS=\"--max-old-space-size=6144\" next dev",
+    "build": "cross-env NODE_OPTIONS=\"--max-old-space-size=6144\" next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
