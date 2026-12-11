@@ -17,7 +17,7 @@ export function StatRing({
   max,
   label,
   unit,
-  color = '#6366F1',
+  color = 'var(--ml-navy)', // ✅ Défaut : bleu nuit (au lieu d'indigo)
   size = 88,
   strokeWidth = 7,
 }: StatRingProps) {
@@ -41,7 +41,7 @@ export function StatRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#F1F5F9"
+            stroke="var(--ml-border)" // ✅ Bordure lavande pâle
             strokeWidth={strokeWidth}
           />
           {/* Cercle de progression */}
@@ -50,7 +50,7 @@ export function StatRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke={color}
+            stroke={color} // ✅ Utilise la couleur passée en prop (ex: var(--ml-orange))
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={circumference}
@@ -62,18 +62,18 @@ export function StatRing({
 
         {/* Contenu au centre */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-lg font-bold leading-none text-[#18181B] sm:text-xl">
+          <span className="text-lg font-bold leading-none sm:text-xl" style={{ color: "var(--ml-navy)" }}>
             {value}
           </span>
           {unit && (
-            <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-wider text-slate-400">
+            <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-wider" style={{ color: "var(--ml-navy-60)" }}>
               {unit}
             </span>
           )}
         </div>
       </div>
 
-      <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
+      <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]" style={{ color: "var(--ml-navy-60)" }}>
         {label}
       </p>
     </div>

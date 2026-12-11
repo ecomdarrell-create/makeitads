@@ -34,26 +34,30 @@ export function CreditCenter({
   const isEmpty = balance === 0;
   const isLow = balance < CREDIT_COSTS.STRATEGIE_COMPLETE * 2;
 
+  // ✅ Couleurs d'état cohérentes avec la charte
+  // Rouge = urgence critique (0 crédit), Orange = bas, Bleu nuit = normal
+  const stateColor = isEmpty 
+    ? { bg: '#FEE2E2', text: '#DC2626', ring: '#EF4444' }
+    : isLow 
+      ? { bg: '#FFF2EF', text: '#D93A10', ring: '#FF4920' }
+      : { bg: '#FFF2EF', text: '#D93A10', ring: '#D93A10' };
+
   return (
     <div
       data-tour="credit-center"
-      className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+      className="rounded-[var(--ml-radius-md)] border p-4 shadow-[0_2px_8px_rgba(0,9,74,0.04)] transition-colors hover:border-[var(--ml-navy)]"
+      style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}
     >
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div
-            className={`flex h-7 w-7 items-center justify-center rounded-lg ${
-              isEmpty
-                ? 'bg-red-50 text-red-600'
-                : isLow
-                  ? 'bg-amber-50 text-amber-600'
-                  : 'bg-[#6366F1]/10 text-[#6366F1]'
-            }`}
+            className="flex h-7 w-7 items-center justify-center rounded-lg"
+            style={{ backgroundColor: stateColor.bg, color: stateColor.text }}
           >
             <Wallet className="h-3.5 w-3.5" />
           </div>
-          <h3 className="text-xs font-semibold text-[#18181B]">Crédits</h3>
+          <h3 className="text-xs font-semibold" style={{ color: "var(--ml-navy)" }}>Crédits</h3>
         </div>
       </div>
 
@@ -64,15 +68,15 @@ export function CreditCenter({
           max={maxCap}
           label="Crédits disponibles"
           unit={`/ ${maxCap}`}
-          color={isEmpty ? '#EF4444' : isLow ? '#F59E0B' : '#6366F1'}
+          color={stateColor.ring}
           size={100}
           strokeWidth={8}
         />
-        <p className="mt-3 text-center text-[11px] text-gray-500">
+        <p className="mt-3 text-center text-[11px]" style={{ color: "var(--ml-navy-60)" }}>
           {remainingGenerations > 0 ? (
             <>
               Soit{' '}
-              <strong className="text-[#18181B]">{remainingGenerations}</strong>{' '}
+              <strong style={{ color: "var(--ml-navy)" }}>{remainingGenerations}</strong>{' '}
               stratégie{remainingGenerations > 1 ? 's' : ''} complète
               {remainingGenerations > 1 ? 's' : ''}
             </>
@@ -83,39 +87,52 @@ export function CreditCenter({
       </div>
 
       {/* Détails */}
-      <div className="mb-3 space-y-1.5 rounded-lg border border-gray-100 bg-gray-50/50 p-2.5">
+      <div 
+        className="mb-3 space-y-1.5 rounded-lg border p-2.5" 
+        style={{ backgroundColor: "var(--ml-bg)", borderColor: "var(--ml-border)" }}
+      >
         <div className="flex items-center justify-between text-[11px]">
-          <span className="flex items-center gap-1.5 text-gray-600">
+          <span className="flex items-center gap-1.5" style={{ color: "var(--ml-navy-60)" }}>
             <Flash className="h-3 w-3 text-emerald-500" />
             Diagnostics Flash
           </span>
-          <span className="font-medium text-[#18181B]">
+          <span className="font-medium" style={{ color: "var(--ml-navy)" }}>
             {flashCount} × {CREDIT_COSTS.DIAGNOSTIC_FLASH}c = {flashCredits}
           </span>
         </div>
         <div className="flex items-center justify-between text-[11px]">
-          <span className="flex items-center gap-1.5 text-gray-600">
-            <FileText className="h-3 w-3 text-[#6366F1]" />
+          <span className="flex items-center gap-1.5" style={{ color: "var(--ml-navy-60)" }}>
+            <FileText className="h-3 w-3" style={{ color: "var(--ml-orange)" }} />
             Stratégies Complètes
           </span>
-          <span className="font-medium text-[#18181B]">
+          <span className="font-medium" style={{ color: "var(--ml-navy)" }}>
             {completeCount} × {CREDIT_COSTS.STRATEGIE_COMPLETE}c = {completeCredits}
           </span>
         </div>
-        <div className="flex items-center justify-between border-t border-gray-100 pt-1.5 text-[11px]">
-          <span className="flex items-center gap-1.5 font-medium text-gray-700">
+        <div 
+          className="flex items-center justify-between border-t pt-1.5 text-[11px]" 
+          style={{ borderColor: "var(--ml-border)" }}
+        >
+          <span className="flex items-center gap-1.5 font-medium" style={{ color: "var(--ml-navy-60)" }}>
             <TrendingDown className="h-3 w-3" />
             Total consommé
           </span>
-          <span className="font-bold text-[#18181B]">{totalSpent} crédits</span>
+          <span className="font-bold" style={{ color: "var(--ml-navy)" }}>{totalSpent} crédits</span>
         </div>
       </div>
 
-      {/* ✅ CTA EN PILULE */}
+      {/* ✅ CTA EN PILULE — bordure navy + texte navy + hover lavande */}
       <Link
         href="/dashboard/credits"
         prefetch={true}
-        className="flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 h-[42px]"
+        className="flex w-full items-center justify-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors h-[42px]"
+        style={{ 
+          borderColor: "var(--ml-navy)", 
+          backgroundColor: "var(--ml-surface)",
+          color: "var(--ml-navy)" 
+        }}
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-blue-soft)")}
+        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-surface)")}
       >
         <Zap className="h-3.5 w-3.5" />
         Gérer mes crédits

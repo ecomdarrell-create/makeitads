@@ -74,13 +74,17 @@ export function PlanFeatures({ currentPlan, currency }: PlanFeaturesProps) {
   const planFeatures = featuresConfig[normalizedPlan] || featuresConfig.free;
 
   return (
-    <div data-tour="plan-features" className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+    <div 
+      data-tour="plan-features" 
+      className="rounded-[var(--ml-radius-md)] border p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,9,74,0.04)] transition-colors hover:border-[var(--ml-navy)]"
+      style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}
+    >
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-xs sm:text-sm font-semibold text-[#111827]">
+          <h3 className="text-xs sm:text-sm font-semibold" style={{ color: "var(--ml-navy)" }}>
             Votre plan
           </h3>
-          <p className="text-[10px] sm:text-xs text-gray-500 mt-0.5 font-medium">
+          <p className="text-[10px] sm:text-xs mt-0.5 font-medium" style={{ color: "var(--ml-navy-60)" }}>
             {planName} {!isFree && `— ${dynamicPrice}`}
           </p>
         </div>
@@ -89,7 +93,13 @@ export function PlanFeatures({ currentPlan, currency }: PlanFeaturesProps) {
           <Link
             href="/dashboard/pricing"
             prefetch={true}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#6366F1] px-4 py-1.5 text-[11px] sm:text-xs font-semibold text-white shadow-sm shadow-[#6366F1]/20 transition-all hover:bg-[#5558e6] h-[36px]"
+            className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] sm:text-xs font-bold text-white shadow-md transition-all hover:scale-[1.02] h-[36px]"
+            style={{ 
+              backgroundColor: "var(--ml-orange-btn)",
+              boxShadow: "0 6px 15px -3px rgba(217,58,16,0.3)",
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#b8300d")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-orange-btn)")}
           >
             <Crown className="h-3.5 w-3.5" />
             Souscrire
@@ -102,14 +112,14 @@ export function PlanFeatures({ currentPlan, currency }: PlanFeaturesProps) {
         {planFeatures.map((feature, index) => (
           <div key={index} className={`flex items-start gap-2.5 ${!feature.available ? 'opacity-50' : ''}`}>
             {feature.available ? (
-              <Check className="w-4 h-4 text-[#16A34A] flex-shrink-0 mt-0.5" />
+              <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
             ) : (
-              <Lock className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" />
+              <Lock className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "var(--ml-navy-60)" }} />
             )}
-            <span className="text-[11px] sm:text-xs text-gray-700 flex-1 leading-relaxed">
+            <span className="text-[11px] sm:text-xs flex-1 leading-relaxed" style={{ color: "var(--ml-navy)" }}>
               {feature.name}
               {!feature.available && feature.required && (
-                <span className="block text-[10px] text-gray-500 mt-0.5">
+                <span className="block text-[10px] mt-0.5" style={{ color: "var(--ml-navy-60)" }}>
                   Disponible avec le plan{' '}
                   {feature.required === 'enterprise' ? 'Élite' : feature.required.charAt(0).toUpperCase() + feature.required.slice(1)}
                 </span>

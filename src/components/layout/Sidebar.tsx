@@ -31,42 +31,87 @@ export function Sidebar() {
   if (isAuthPage) return null;
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-[calc(100vh-3.5rem)] fixed left-0 top-14 bg-white z-30">
+    <aside 
+      className="hidden md:flex flex-col w-64 h-[calc(100vh-3.5rem)] fixed left-0 top-14 z-30"
+      style={{ 
+        backgroundColor: "var(--ml-surface)",
+        borderRight: "1px solid var(--ml-border)"
+      }}
+    >
+      {/* ═══ LOGO ═══ */}
       <div className="h-16 flex items-center px-6">
         <Link href="/" className="text-lg font-semibold tracking-tight">
-          <span className="text-[#111827]">MakeIt</span>
-          <span className="text-[#6366F1]">Ads</span>
+          <span style={{ color: "var(--ml-navy)" }}>MakeIt</span>
+          <span style={{ color: "var(--ml-orange)" }}>Ads</span>
         </Link>
       </div>
 
+      {/* ═══ NAVIGATION PRINCIPALE ═══ */}
       <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto overscroll-y-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
         {navItems.map((item) => {
           const isActive = item.href === '/' ? pathname === '/' : pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
           return (
-            <Link key={item.name} href={item.href} className="relative flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium rounded-lg touch-manipulation">
+            <Link 
+              key={item.name} 
+              href={item.href} 
+              className="relative flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium rounded-lg touch-manipulation transition-colors"
+            >
               {isActive && (
-                <motion.div layoutId="active-halo-desktop" className="absolute inset-0 rounded-lg bg-indigo-50" transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }} />
+                <motion.div 
+                  layoutId="active-halo-desktop" 
+                  className="absolute inset-0 rounded-lg" 
+                  style={{ backgroundColor: "var(--ml-orange-tint)" }}
+                  transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }} 
+                />
               )}
-              <item.icon className={`relative z-10 w-4 h-4 transition-colors duration-150 ${isActive ? 'text-[#6366F1]' : 'text-gray-400'}`} />
-              <span className="relative z-10">{item.name}</span>
+              <item.icon 
+                className="relative z-10 w-4 h-4 transition-colors duration-150"
+                style={{ color: isActive ? "var(--ml-orange-btn)" : "var(--ml-navy-60)" }}
+              />
+              <span 
+                className="relative z-10"
+                style={{ color: isActive ? "var(--ml-orange-btn)" : "var(--ml-navy)" }}
+              >
+                {item.name}
+              </span>
             </Link>
           );
         })}
 
+        {/* ═══ SECTION ADMIN ═══ */}
         {isAdmin && (
           <>
             <div className="pt-4 pb-2 px-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Admin</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: "var(--ml-orange)" }}>
+                Admin
+              </p>
             </div>
             {adminItems.map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href);
               return (
-                <Link key={item.name} href={item.href} className="relative flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium rounded-lg touch-manipulation">
+                <Link 
+                  key={item.name} 
+                  href={item.href} 
+                  className="relative flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium rounded-lg touch-manipulation transition-colors"
+                >
                   {isActive && (
-                    <motion.div layoutId="active-halo-admin" className="absolute inset-0 rounded-lg bg-amber-50" transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }} />
+                    <motion.div 
+                      layoutId="active-halo-admin" 
+                      className="absolute inset-0 rounded-lg" 
+                      style={{ backgroundColor: "var(--ml-orange-tint)" }}
+                      transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }} 
+                    />
                   )}
-                  <item.icon className={`relative z-10 w-4 h-4 transition-colors duration-150 ${isActive ? 'text-amber-600' : 'text-gray-400'}`} />
-                  <span className="relative z-10">{item.name}</span>
+                  <item.icon 
+                    className="relative z-10 w-4 h-4 transition-colors duration-150"
+                    style={{ color: isActive ? "var(--ml-orange-btn)" : "var(--ml-navy-60)" }}
+                  />
+                  <span 
+                    className="relative z-10"
+                    style={{ color: isActive ? "var(--ml-orange-btn)" : "var(--ml-navy)" }}
+                  >
+                    {item.name}
+                  </span>
                 </Link>
               );
             })}
@@ -74,11 +119,26 @@ export function Sidebar() {
         )}
       </nav>
 
+      {/* ═══ BLOC "BESOIN D'AIDE" ═══ */}
       <div className="p-4">
-        <div className="bg-[#F9FAFB] rounded-lg p-3 border border-gray-200">
-          <p className="text-[11px] font-medium text-gray-900">Besoin d&apos;aide ?</p>
-          <p className="text-[11px] text-gray-500 mt-1 mb-2">Consultez nos ressources ou contactez le support.</p>
-          <a href="mailto:support@makeitads.pro" className="inline-flex items-center text-[11px] font-medium text-[#6366F1] hover:text-[#5558e6] transition-colors duration-150">
+        <div 
+          className="rounded-lg p-3 border"
+          style={{ 
+            backgroundColor: "var(--ml-bg)",
+            borderColor: "var(--ml-border)"
+          }}
+        >
+          <p className="text-[11px] font-medium" style={{ color: "var(--ml-navy)" }}>
+            Besoin d&apos;aide ?
+          </p>
+          <p className="text-[11px] mt-1 mb-2" style={{ color: "var(--ml-navy-60)" }}>
+            Consultez nos ressources ou contactez le support.
+          </p>
+          <a 
+            href="mailto:support@makeitads.pro" 
+            className="inline-flex items-center text-[11px] font-medium transition-colors duration-150 hover:underline"
+            style={{ color: "var(--ml-orange-btn)" }}
+          >
             Contacter le support
           </a>
         </div>

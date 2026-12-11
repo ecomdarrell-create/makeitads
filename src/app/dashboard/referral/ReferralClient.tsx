@@ -35,7 +35,6 @@ export function ReferralClient({ referralCode, partnerStatus, firstName, userEma
   const commissionPerClient = PLAN_PRICES[selectedPlan] * COMMISSION_RATE;
   const totalEstimated = clients * commissionPerClient;
 
-  // ✅ Unification des deux boutons vers la même action mailto
   const mailtoBody = `Bonjour l'équipe MakeItAds,
 
 Je souhaite rejoindre le programme partenaire MakeItAds afin de recommander votre plateforme à mon réseau.
@@ -66,27 +65,32 @@ ${firstName || '[Votre nom]'}`;
 
   return (
     <div className="space-y-8">
-      {/* 1. HERO CLAIR (Plus de fond sombre) */}
-      <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 sm:p-10 shadow-sm">
-        <div className="absolute top-0 right-0 h-64 w-64 rounded-full bg-[#6366F1]/5 blur-3xl" />
-        <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-[#8B5CF6]/5 blur-3xl" />
+      {/* 1. HERO CLAIR */}
+      <div className="relative overflow-hidden rounded-[var(--ml-radius-lg)] border p-6 sm:p-10 shadow-sm" style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}>
+        <div className="absolute top-0 right-0 h-64 w-64 rounded-full blur-3xl opacity-40" style={{ backgroundColor: "var(--ml-blue-soft)" }} />
+        <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full blur-3xl opacity-30" style={{ backgroundColor: "var(--ml-orange-tint)" }} />
         
         <div className="relative z-10">
-          <span className="inline-block rounded-full bg-[#6366F1]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#6366F1] mb-4">
+          <span className="inline-block rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest mb-4" style={{ backgroundColor: "var(--ml-orange-tint)", color: "var(--ml-orange-btn)" }}>
             Programme Partenaire MakeItAds
           </span>
-          <h1 className="text-2xl sm:text-4xl font-bold leading-tight mb-4 text-[#111827]">
+          <h1 className="text-2xl sm:text-4xl font-bold leading-tight mb-4" style={{ color: "var(--ml-navy)" }}>
             Faites grandir votre réseau.<br />
-            <span className="text-[#6366F1]">Gagnez grâce à vos recommandations.</span>
+            <span style={{ color: "var(--ml-orange)" }}>Gagnez grâce à vos recommandations.</span>
           </h1>
-          <p className="text-sm sm:text-base text-gray-600 max-w-2xl mb-6 leading-relaxed">
+          <p className="text-sm sm:text-base max-w-2xl mb-6 leading-relaxed" style={{ color: "var(--ml-navy-60)" }}>
             Recommandez MakeItAds aux entrepreneurs. Chaque souscription payante éligible générée via votre lien vous rapporte une commission récurrente de 20 %.
           </p>
           
-          {/* ✅ Bouton unifié (Devenir partenaire = Soumettre candidature) */}
           <a 
             href={mailtoLink} 
-            className="inline-flex items-center gap-2 rounded-full bg-[#6366F1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#5558E6] transition-colors shadow-sm shadow-[#6366F1]/20"
+            className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white transition-all hover:scale-[1.02] shadow-md"
+            style={{ 
+              backgroundColor: "var(--ml-orange-btn)",
+              boxShadow: "0 4px 12px rgba(217,58,16,0.3)"
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#b8300d")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-orange-btn)")}
           >
             <Mail className="h-4 w-4" />
             Soumettre ma candidature
@@ -96,63 +100,66 @@ ${firstName || '[Votre nom]'}`;
 
       {/* 2. ÉCRAN DE VISUALISATION DES GAINS (Dashboard Partenaire) */}
       {partnerStatus === 'approved' && referralCode && (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-[var(--ml-radius-lg)] border p-6 shadow-sm" style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}>
           <div className="flex items-center gap-2 mb-6">
-            <TrendingUp className="h-5 w-5 text-[#6366F1]" />
-            <h2 className="text-lg font-bold text-[#111827]">Suivi de vos revenus en temps réel</h2>
+            <TrendingUp className="h-5 w-5" style={{ color: "var(--ml-orange)" }} />
+            <h2 className="text-lg font-bold" style={{ color: "var(--ml-navy)" }}>Suivi de vos revenus en temps réel</h2>
           </div>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: 'Filleuls inscrits', value: stats.totalReferees, icon: Users, color: 'text-gray-600' },
-              { label: 'Commissions en attente', value: `${stats.pending.toLocaleString('fr-FR')} FCFA`, icon: TrendingUp, color: 'text-amber-600' },
-              { label: 'Disponible au versement', value: `${stats.available.toLocaleString('fr-FR')} FCFA`, icon: ShieldCheck, color: 'text-emerald-600' },
-              { label: 'Total déjà payé', value: `${stats.paid.toLocaleString('fr-FR')} FCFA`, icon: Check, color: 'text-[#6366F1]' },
+              { label: 'Filleuls inscrits', value: stats.totalReferees, icon: Users, color: 'var(--ml-navy)' },
+              { label: 'Commissions en attente', value: `${stats.pending.toLocaleString('fr-FR')} FCFA`, icon: TrendingUp, color: 'var(--ml-orange)' },
+              { label: 'Disponible au versement', value: `${stats.available.toLocaleString('fr-FR')} FCFA`, icon: ShieldCheck, color: '#10B981' }, // Vert universel pour l'argent disponible
+              { label: 'Total déjà payé', value: `${stats.paid.toLocaleString('fr-FR')} FCFA`, icon: Check, color: 'var(--ml-navy)' },
             ].map((stat, i) => (
-              <div key={i} className="rounded-xl border border-gray-100 bg-[#F8FAFC] p-4">
-                <stat.icon className={`h-5 w-5 mb-2 ${stat.color}`} />
-                <p className="text-xl sm:text-2xl font-bold text-[#111827]">{stat.value}</p>
-                <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
+              <div key={i} className="rounded-[var(--ml-radius-md)] border p-4" style={{ backgroundColor: "var(--ml-bg)", borderColor: "var(--ml-border)" }}>
+                <stat.icon className="h-5 w-5 mb-2" style={{ color: stat.color as any }} />
+                <p className="text-xl sm:text-2xl font-bold" style={{ color: "var(--ml-navy)" }}>{stat.value}</p>
+                <p className="text-xs mt-1" style={{ color: "var(--ml-navy-60)" }}>{stat.label}</p>
               </div>
             ))}
           </div>
 
           {/* Zone du lien unique */}
-          <div className="mt-6 p-4 rounded-xl bg-[#EEF2FF] border border-[#6366F1]/20">
-            <p className="text-xs font-semibold text-[#6366F1] mb-2 flex items-center gap-1.5">
+          <div className="mt-6 p-4 rounded-[var(--ml-radius-md)] border" style={{ backgroundColor: "var(--ml-orange-tint)", borderColor: "var(--ml-orange)" }}>
+            <p className="text-xs font-semibold mb-2 flex items-center gap-1.5" style={{ color: "var(--ml-orange-btn)" }}>
               <LinkIcon className="h-3.5 w-3.5" />
               Votre lien de parrainage unique
             </p>
-            <div className="flex items-center gap-2 bg-white rounded-lg border border-[#6366F1]/20 px-3 py-2.5">
-              <span className="text-xs sm:text-sm font-mono text-gray-700 truncate flex-1">{referralLink}</span>
+            <div className="flex items-center gap-2 rounded-lg border px-3 py-2.5" style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}>
+              <span className="text-xs sm:text-sm font-mono truncate flex-1" style={{ color: "var(--ml-navy)" }}>{referralLink}</span>
               <button 
                 onClick={handleCopy} 
-                className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-[#6366F1] hover:text-[#5558E6] transition-colors"
+                className="shrink-0 flex items-center gap-1.5 text-xs font-semibold transition-colors"
+                style={{ color: "var(--ml-orange-btn)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Copié !' : 'Copier'}
               </button>
             </div>
-            <p className="text-[10px] text-gray-500 mt-2">
+            <p className="text-[10px] mt-2" style={{ color: "var(--ml-navy-60)" }}>
               Partagez ce lien. Lorsqu'un filleul s'inscrit et souscrit à un plan payant, le système le reconnaîtra automatiquement et créditera votre compte.
             </p>
           </div>
         </div>
       )}
 
-      {/* 3. SIMULATEUR DE REVENUS (Thème Clair) */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
+      {/* 3. SIMULATEUR DE REVENUS */}
+      <div className="rounded-[var(--ml-radius-lg)] border p-6 sm:p-8 shadow-sm" style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}>
         <div className="mb-6">
-          <h2 className="text-xl font-bold text-[#111827] mb-2">Simulez votre potentiel de revenus</h2>
-          <p className="text-sm text-gray-600">Ajustez le nombre de clients et découvrez le montant de vos commissions potentielles.</p>
+          <h2 className="text-xl font-bold mb-2" style={{ color: "var(--ml-navy)" }}>Simulez votre potentiel de revenus</h2>
+          <p className="text-sm" style={{ color: "var(--ml-navy-60)" }}>Ajustez le nombre de clients et découvrez le montant de vos commissions potentielles.</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           <div className="space-y-6">
             <div>
               <div className="flex justify-between mb-2">
-                <span className="text-sm font-medium text-gray-700">Nombre de clients payants</span>
-                <span className="text-lg font-bold text-[#6366F1]">{clients}</span>
+                <span className="text-sm font-medium" style={{ color: "var(--ml-navy)" }}>Nombre de clients payants</span>
+                <span className="text-lg font-bold" style={{ color: "var(--ml-orange)" }}>{clients}</span>
               </div>
               <input
                 type="range"
@@ -161,9 +168,10 @@ ${firstName || '[Votre nom]'}`;
                 step="1"
                 value={clients}
                 onChange={(e) => setClients(parseInt(e.target.value))}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#6366F1]"
+                className="w-full h-2 rounded-lg appearance-none cursor-pointer"
+                style={{ backgroundColor: "var(--ml-border)", accentColor: "var(--ml-orange-btn)" }}
               />
-              <div className="flex justify-between text-[10px] text-gray-400 mt-1">
+              <div className="flex justify-between text-[10px] mt-1" style={{ color: "var(--ml-navy-60)" }}>
                 <span>0</span>
                 <span>250</span>
                 <span>500</span>
@@ -171,17 +179,27 @@ ${firstName || '[Votre nom]'}`;
             </div>
 
             <div>
-              <span className="text-sm font-medium text-gray-700 block mb-3">Formule recommandée</span>
+              <span className="text-sm font-medium block mb-3" style={{ color: "var(--ml-navy)" }}>Formule recommandée</span>
               <div className="grid grid-cols-3 gap-2">
                 {(['pro', 'premium', 'elite'] as const).map((plan) => (
                   <button
                     key={plan}
                     onClick={() => setSelectedPlan(plan)}
-                    className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
-                      selectedPlan === plan
-                        ? 'border-[#6366F1] bg-[#6366F1]/5 text-[#6366F1]'
-                        : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                    }`}
+                    className="py-2.5 px-3 rounded-[var(--ml-radius-sm)] text-xs sm:text-sm font-semibold border transition-all"
+                    style={selectedPlan === plan ? {
+                      borderColor: "var(--ml-orange)",
+                      backgroundColor: "var(--ml-orange-tint)",
+                      color: "var(--ml-orange-btn)"
+                    } : {
+                      borderColor: "var(--ml-border)",
+                      color: "var(--ml-navy-60)"
+                    }}
+                    onMouseEnter={(e) => {
+                      if (selectedPlan !== plan) e.currentTarget.style.borderColor = "var(--ml-navy)";
+                    }}
+                    onMouseLeave={(e) => {
+                      if (selectedPlan !== plan) e.currentTarget.style.borderColor = "var(--ml-border)";
+                    }}
                   >
                     {plan === 'pro' ? 'Pro' : plan === 'premium' ? 'Premium' : 'Élite'}
                   </button>
@@ -190,35 +208,35 @@ ${firstName || '[Votre nom]'}`;
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#F8FAFC] border border-gray-200 p-6">
+          <div className="rounded-[var(--ml-radius-md)] border p-6" style={{ backgroundColor: "var(--ml-bg)", borderColor: "var(--ml-border)" }}>
             <div className="space-y-4">
-              <div className="flex justify-between items-center pb-4 border-b border-gray-200">
-                <span className="text-sm text-gray-600">Tarif annuel</span>
-                <span className="font-semibold text-[#111827]">{PLAN_PRICES[selectedPlan].toLocaleString('fr-FR')} FCFA</span>
+              <div className="flex justify-between items-center pb-4 border-b" style={{ borderColor: "var(--ml-border)" }}>
+                <span className="text-sm" style={{ color: "var(--ml-navy-60)" }}>Tarif annuel</span>
+                <span className="font-semibold" style={{ color: "var(--ml-navy)" }}>{PLAN_PRICES[selectedPlan].toLocaleString('fr-FR')} FCFA</span>
               </div>
-              <div className="flex justify-between items-center pb-4 border-b border-gray-200">
-                <span className="text-sm text-gray-600">Taux de commission</span>
-                <span className="font-semibold text-[#6366F1]">20 %</span>
+              <div className="flex justify-between items-center pb-4 border-b" style={{ borderColor: "var(--ml-border)" }}>
+                <span className="text-sm" style={{ color: "var(--ml-navy-60)" }}>Taux de commission</span>
+                <span className="font-semibold" style={{ color: "var(--ml-orange)" }}>20 %</span>
               </div>
-              <div className="flex justify-between items-center pb-4 border-b border-gray-200">
-                <span className="text-sm text-gray-600">Commission / client</span>
-                <span className="font-semibold text-[#111827]">{commissionPerClient.toLocaleString('fr-FR')} FCFA</span>
+              <div className="flex justify-between items-center pb-4 border-b" style={{ borderColor: "var(--ml-border)" }}>
+                <span className="text-sm" style={{ color: "var(--ml-navy-60)" }}>Commission / client</span>
+                <span className="font-semibold" style={{ color: "var(--ml-navy)" }}>{commissionPerClient.toLocaleString('fr-FR')} FCFA</span>
               </div>
               <div className="flex justify-between items-center pt-2">
-                <span className="text-base font-medium text-[#111827]">Total estimé</span>
-                <span className="text-2xl font-bold text-[#6366F1]">{totalEstimated.toLocaleString('fr-FR')} FCFA</span>
+                <span className="text-base font-medium" style={{ color: "var(--ml-navy)" }}>Total estimé</span>
+                <span className="text-2xl font-bold" style={{ color: "var(--ml-orange-btn)" }}>{totalEstimated.toLocaleString('fr-FR')} FCFA</span>
               </div>
             </div>
-            <p className="text-[10px] text-gray-500 mt-4 leading-relaxed">
+            <p className="text-[10px] mt-4 leading-relaxed" style={{ color: "var(--ml-navy-60)" }}>
               * Simulation indicative. Vos commissions se renouvellent chaque année lorsque vos filleuls reconduisent leur abonnement et que leur paiement est confirmé.
             </p>
           </div>
         </div>
       </div>
 
-      {/* 4. À QUI S'ADRESSE LE PROGRAMME ? (Nouvelle section) */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
-        <h2 className="text-xl font-bold text-[#111827] mb-6 text-center">À qui s'adresse le programme partenaire ?</h2>
+      {/* 4. À QUI S'ADRESSE LE PROGRAMME ? */}
+      <div className="rounded-[var(--ml-radius-lg)] border p-6 sm:p-8 shadow-sm" style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}>
+        <h2 className="text-xl font-bold mb-6 text-center" style={{ color: "var(--ml-navy)" }}>À qui s'adresse le programme partenaire ?</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { title: "Créateurs de contenu", desc: "Vous avez une audience engagée sur les réseaux sociaux ou un blog." },
@@ -226,37 +244,43 @@ ${firstName || '[Votre nom]'}`;
             { title: "Entrepreneurs", desc: "Vous connaissez d'autres chefs d'entreprise qui luttent avec leur acquisition client." },
             { title: "Formateurs & Communautés", desc: "Vous animez des groupes d'entrepreneurs et souhaitez leur apporter de la valeur." }
           ].map((item, i) => (
-            <div key={i} className="p-4 rounded-xl bg-[#F8FAFC] border border-gray-100 hover:border-[#6366F1]/30 transition-colors">
-              <h3 className="text-sm font-bold text-[#111827] mb-2">{item.title}</h3>
-              <p className="text-xs text-gray-600 leading-relaxed">{item.desc}</p>
+            <div key={i} className="p-4 rounded-[var(--ml-radius-md)] border transition-colors" style={{ backgroundColor: "var(--ml-bg)", borderColor: "var(--ml-border)" }}
+              onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--ml-navy)")}
+              onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--ml-border)")}
+            >
+              <h3 className="text-sm font-bold mb-2" style={{ color: "var(--ml-navy)" }}>{item.title}</h3>
+              <p className="text-xs leading-relaxed" style={{ color: "var(--ml-navy-60)" }}>{item.desc}</p>
             </div>
           ))}
         </div>
-        <p className="text-center text-sm text-gray-500 mt-6 max-w-2xl mx-auto">
+        <p className="text-center text-sm mt-6 max-w-2xl mx-auto" style={{ color: "var(--ml-navy-60)" }}>
           Aucun besoin d'être une agence ou un expert technique pour candidater. Ce qui compte, c'est votre capacité à recommander MakeItAds de manière pertinente et transparente.
         </p>
       </div>
 
       {/* 5. FAQ */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h3 className="text-lg font-bold text-[#111827] mb-4">Questions fréquentes</h3>
+      <div className="rounded-[var(--ml-radius-lg)] border p-6 shadow-sm" style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}>
+        <h3 className="text-lg font-bold mb-4" style={{ color: "var(--ml-navy)" }}>Questions fréquentes</h3>
         <div className="space-y-3">
           {faqData.map((faq, index) => (
-            <div key={index} className="rounded-xl border border-gray-100 overflow-hidden">
+            <div key={index} className="rounded-[var(--ml-radius-md)] border overflow-hidden" style={{ borderColor: "var(--ml-border)" }}>
               <button
                 onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50/50 transition-colors"
+                className="w-full flex items-center justify-between p-4 text-left transition-colors"
+                style={{ backgroundColor: "var(--ml-bg)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-surface)")}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-bg)")}
               >
-                <span className="text-sm font-semibold text-[#111827] pr-4">{faq.q}</span>
+                <span className="text-sm font-semibold pr-4" style={{ color: "var(--ml-navy)" }}>{faq.q}</span>
                 <motion.div animate={{ rotate: openFaq === index ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                  <ChevronDown className="h-4 w-4 text-gray-400 shrink-0" />
+                  <ChevronDown className="h-4 w-4 shrink-0" style={{ color: "var(--ml-orange)" }} />
                 </motion.div>
               </button>
               <AnimatePresence initial={false}>
                 {openFaq === index && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-                    <div className="px-4 pb-4">
-                      <p className="text-sm text-gray-600 leading-relaxed">{faq.a}</p>
+                    <div className="px-4 pb-4" style={{ backgroundColor: "var(--ml-surface)" }}>
+                      <p className="text-sm leading-relaxed" style={{ color: "var(--ml-navy-60)" }}>{faq.a}</p>
                     </div>
                   </motion.div>
                 )}
@@ -266,15 +290,21 @@ ${firstName || '[Votre nom]'}`;
         </div>
       </div>
 
-      {/* 6. CTA FINAL (Unifié avec le haut de page) */}
-      <div className="rounded-2xl bg-[#EEF2FF] border border-[#6366F1]/20 p-8 text-center">
-        <h3 className="text-xl font-bold text-[#111827] mb-2">Votre réseau peut devenir une opportunité.</h3>
-        <p className="text-sm text-gray-600 mb-6 max-w-lg mx-auto">
+      {/* 6. CTA FINAL (Section sombre pour cohérence avec la landing page) */}
+      <div className="rounded-[var(--ml-radius-lg)] border p-8 text-center" style={{ backgroundColor: "var(--ml-navy-deep)", borderColor: "var(--ml-navy-deep)" }}>
+        <h3 className="text-xl font-bold mb-2 text-white">Votre réseau peut devenir une opportunité.</h3>
+        <p className="text-sm mb-6 max-w-lg mx-auto" style={{ color: "var(--ml-on-dark-muted)" }}>
           Faites découvrir MakeItAds aux entrepreneurs qui en ont besoin. Rejoignez notre programme partenaire dès aujourd'hui.
         </p>
         <a 
           href={mailtoLink}
-          className="inline-flex items-center gap-2 rounded-full bg-[#6366F1] px-6 py-3 text-sm font-semibold text-white hover:bg-[#5558E6] transition-colors shadow-sm shadow-[#6366F1]/20"
+          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white transition-all hover:scale-[1.02] shadow-md"
+          style={{ 
+            backgroundColor: "var(--ml-orange-btn)",
+            boxShadow: "0 4px 12px rgba(217,58,16,0.4)"
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#b8300d")}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-orange-btn)")}
         >
           <Mail className="h-4 w-4" />
           Soumettre ma candidature

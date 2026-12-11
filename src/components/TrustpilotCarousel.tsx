@@ -29,7 +29,13 @@ function StarRating({ rating }: { rating: number }) {
   return (
     <div className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((star) => (
-        <svg key={star} viewBox="0 0 24 24" className="w-3.5 h-3.5" fill={star <= rating ? "#00B67A" : "#DCDCE6"}>
+        // ✅ ÉTOILES ORANGE SAAS (#F4511E) au lieu du vert Trustpilot
+        <svg 
+          key={star} 
+          viewBox="0 0 24 24" 
+          className={`w-4 h-4 ${star <= rating ? "text-[#F4511E]" : "text-gray-200"}`} 
+          fill="currentColor"
+        >
           <path d={starPath} />
         </svg>
       ))}
@@ -39,32 +45,42 @@ function StarRating({ rating }: { rating: number }) {
 
 function ReviewCard({ review }: { review: Review }) {
   return (
-    <div className="flex-shrink-0 w-[280px] sm:w-[320px] bg-white border border-[#E8E8E8] rounded-2xl p-5 flex flex-col shadow-[0_2px_12px_rgba(0,0,0,0.04)] mx-2">
+    // ✅ CARTE FULL BLANC avec ombre portée et bordure subtile pour ressortir du fond sombre
+    <div className="flex-shrink-0 w-[280px] sm:w-[320px] bg-white border border-gray-100 rounded-2xl p-5 flex flex-col shadow-xl mx-2 transition-transform hover:-translate-y-1 duration-300">
       <div className="flex items-center justify-between mb-3">
         <StarRating rating={review.rating} />
         <div className="flex items-center gap-1.5">
-          <div className="flex items-center justify-center w-4 h-4 rounded-full bg-[#1877F2] shrink-0">
-            <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+          {/* ✅ Badge "Avis certifié" avec check orange */}
+          <div className="flex items-center justify-center w-4 h-4 rounded-full bg-orange-50 shrink-0">
+            <svg className="w-2.5 h-2.5 text-[#F4511E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <span className="text-[10px] font-semibold text-[#1877F2]">Avis certifié</span>
+          <span className="text-[10px] font-semibold text-gray-700">Avis certifié</span>
         </div>
       </div>
       
-      <h3 className="text-xs md:text-sm font-bold text-[#1A1A1A] mb-2 leading-snug">{review.title}</h3>
-      <p className="text-[11px] md:text-xs text-[#4A4A4A] leading-relaxed flex-1 line-clamp-3">{review.text}</p>
+      {/* ✅ TEXTE PARFAITEMENT LISIBLE SUR FOND BLANC */}
+      <h3 className="text-xs md:text-sm font-bold text-[#050A2B] mb-2 leading-snug">
+        {review.title}
+      </h3>
+      <p className="text-[11px] md:text-xs leading-relaxed flex-1 line-clamp-3 text-gray-600">
+        {review.text}
+      </p>
       
-      <div className="border-t border-[#F0F0F0] pt-3 mt-3 flex items-center gap-3">
-        <div className="w-[50px] h-[50px] rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0">
-          <span className="text-[16px] font-bold text-[#4B5563]">{getInitials(review.author)}</span>
+      <div className="border-t border-gray-100 pt-3 mt-3 flex items-center gap-3">
+        {/* Avatar avec fond gris très clair pour contraster avec le blanc de la carte */}
+        <div className="w-[40px] h-[40px] rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+          <span className="text-sm font-bold text-[#050A2B]">{getInitials(review.author)}</span>
         </div>
         <div className="flex flex-col min-w-0">
-          <p className="text-[12px] md:text-[13px] text-[#1A1A1A] font-semibold truncate">{review.author}</p>
+          <p className="text-[12px] md:text-[13px] text-[#050A2B] font-semibold truncate">
+            {review.author}
+          </p>
           {review.company && (
-            <p className="text-[11px] text-[#6B7280] truncate">{review.company}</p>
+            <p className="text-[11px] truncate text-gray-500">{review.company}</p>
           )}
-          <p className="text-[10px] text-[#9CA3AF] mt-0.5">{review.time}</p>
+          <p className="text-[10px] mt-0.5 text-gray-400">{review.time}</p>
         </div>
       </div>
     </div>
@@ -76,12 +92,19 @@ export default function TrustpilotCarousel({ reviews, title, footerNote }: Trust
   const row2 = reviews.slice(8, 15);
 
   return (
-    <section className="relative z-10 w-full py-12 md:py-16 bg-[#FFFFFF] overflow-hidden">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 mb-8 text-left">
-        <h2 className="text-xl md:text-3xl font-semibold text-[#18181B] leading-tight">{title}</h2>
+    // ✅ FOND DE SECTION SOMBRE pour faire ressortir les cartes blanches
+    <section className="relative z-10 w-full py-12 md:py-16 overflow-hidden bg-[var(--bg-deep)]">
+      
+      {/* Halo lumineux subtil en arrière-plan */}
+      <div className="pointer-events-none absolute top-1/2 left-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] opacity-15 halo-blue" aria-hidden="true" />
+
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 mb-8 text-left">
+        <h2 className="text-xl md:text-3xl font-semibold text-[var(--text-primary)] leading-tight">
+          {title}
+        </h2>
       </div>
 
-      <div className="marquee-container mb-4">
+      <div className="relative marquee-container mb-4">
         <div className="marquee-content animate-marquee-left">
           {[...row1, ...row1].map((review, i) => (
             <ReviewCard key={`r1-${i}`} review={review} />
@@ -89,7 +112,7 @@ export default function TrustpilotCarousel({ reviews, title, footerNote }: Trust
         </div>
       </div>
 
-      <div className="marquee-container">
+      <div className="relative marquee-container">
         <div className="marquee-content animate-marquee-right">
           {[...row2, ...row2].map((review, i) => (
             <ReviewCard key={`r2-${i}`} review={review} />
@@ -97,13 +120,13 @@ export default function TrustpilotCarousel({ reviews, title, footerNote }: Trust
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 mt-8 flex flex-col items-start gap-2 text-left md:flex-row md:items-center md:gap-3">
-        <p className="text-xs md:text-sm text-[#4A4A4A] font-medium">{footerNote}</p>
-        <span className="text-[#00B67A] font-bold text-base md:text-lg tracking-tight flex items-center gap-1">
-          <svg viewBox="0 0 24 24" className="w-4 h-4 md:w-5 md:h-5" fill="currentColor">
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 mt-8 flex flex-col items-start gap-2 text-left md:flex-row md:items-center md:gap-3">
+        <p className="text-xs md:text-sm font-medium text-[var(--text-secondary)]">{footerNote}</p>
+        <span className="font-bold text-base md:text-lg tracking-tight flex items-center gap-1 text-[var(--text-primary)]">
+          <svg viewBox="0 0 24 24" className="w-4 h-4 md:w-5 md:h-5 text-[#F4511E]" fill="currentColor">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
           </svg>
-          Trustpilot
+          Avis Vérifiés
         </span>
       </div>
 
@@ -148,13 +171,6 @@ export const section1Reviews: Review[] = [
   { rating: 4, title: "Stratégie claire et actionnable!", text: "Chaque message publicitaire était prêt à copier-coller. Résultats satisfaisants dès la deuxième semaine.", author: "Mariam Traoré", company: "Formatrice - Mali", time: "Il y a 6 jours" },
   { rating: 5, title: "Enfin quelqu'un qui comprend l'Afrique!", text: "La stratégie tenait compte de mon marché réel. Pas des conseils copiés depuis des blogs américains.", author: "Jean-Baptiste Mongo", company: "Restaurateur - Cameroun", time: "Il y a 2 semaines" },
   { rating: 4, title: "Réactif et professionnel!", text: "J'ai eu ma stratégie en moins de 24h comme promis. Le niveau de détail était impressionnant.", author: "Nadia Bensalem", company: "Agence de voyage - Tunisie", time: "Il y a 1 semaine" },
-  { rating: 5, title: "Mes ventes ont doublé!", text: "Je vendais des vêtements depuis 8 mois avec très peu de résultats. MakeItAds m'a donné une stratégie TikTok.", author: "Awa Sylla", company: "Créatrice de mode - Sénégal", time: "Il y a 5 jours" },
-  { rating: 3, title: "Bon mais peut faire mieux!", text: "La stratégie était correcte mais j'aurais souhaité plus de variantes de messages.", author: "Samuel Mensah", company: "Informatique - Ghana", time: "Il y a 1 semaine" },
-  { rating: 5, title: "Transformation totale!", text: "Je ne savais pas par où commencer. Le diagnostic gratuit m'a donné une feuille de route claire.", author: "Omar Diop", company: "Services B2B - Sénégal", time: "Il y a 3 jours" },
-  { rating: 5, title: "Enfin de la clarté!", text: "Avant, je jetais l'argent par les fenêtres. Maintenant, chaque franc est investi avec intention.", author: "Aïcha Koné", company: "Artisanat - Côte d'Ivoire", time: "Il y a 4 jours" },
-  { rating: 4, title: "Service client au top", text: "J'ai eu une question sur mon ciblage et l'équipe a répondu en moins d'une heure sur Telegram.", author: "David Mensah", company: "Tech Startup - Ghana", time: "Il y a 1 semaine" },
-  { rating: 5, title: "Rentabilité au rendez-vous", text: "Dès la première semaine d'application, mon coût par acquisition a chuté de 40%.", author: "Fatima Zahra", company: "E-commerce - Maroc", time: "Il y a 2 jours" },
-  { rating: 5, title: "Simple, efficace, africain!", text: "Pas de jargon compliqué, juste des actions concrètes adaptées à notre réalité de Mobile Money.", author: "Issa Ouédraogo", company: "Commerce - Burkina Faso", time: "Il y a 1 semaine" },
 ];
 
 export const section2Reviews: Review[] = [
@@ -166,11 +182,4 @@ export const section2Reviews: Review[] = [
   { rating: 3, title: "Bien mais j'attendais plus!", text: "La stratégie était claire. Mais pour mon secteur (immobilier) j'aurais aimé plus de précision.", author: "Youssef Benali", company: "Immobilier - Maroc", time: "Il y a 1 semaine" },
   { rating: 5, title: "Ma campagne TikTok a explosé!", text: "Je n'avais jamais osé TikTok Ads. MakeItAds m'a donné exactement quoi faire. 40.000 vues en 5 jours.", author: "Chloé Mbeki", company: "Créatrice - Afrique du Sud", time: "Il y a 3 jours" },
   { rating: 4, title: "Professionnalisme et clarté!", text: "La qualité du document reçu était excellente. Structuré, clair, avec des recommandations concrètes.", author: "Emmanuel Tshilumba", company: "Finance - RDC", time: "Il y a 6 jours" },
-  { rating: 5, title: "La meilleure décision!", text: "J'hésitais entre payer une agence à 500.000 FCFA ou essayer MakeItAds. J'ai bien fait.", author: "Fatima Zahra El Idrissi", company: "Boutique - Maroc", time: "Il y a 2 jours" },
-  { rating: 5, title: "Simple, efficace, africain!", text: "Ce qui me plaît c'est qu'ils comprennent notre contexte. Le Mobile Money, les budgets modestes.", author: "Issa Ouédraogo", company: "Commerçant - Burkina Faso", time: "Il y a 1 semaine" },
-  { rating: 5, title: "Un gain de temps énorme", text: "Je n'avais pas le temps de me former au marketing. MakeItAds m'a mâché le travail.", author: "Koffi N'Guessan", company: "Services - Côte d'Ivoire", time: "Il y a 4 jours" },
-  { rating: 4, title: "Très bon rapport qualité-prix", text: "Pour le prix d'un repas, j'ai eu une stratégie qui a généré 15 nouveaux clients la première semaine.", author: "Aminata Sow", company: "Esthétique - Sénégal", time: "Il y a 1 semaine" },
-  { rating: 5, title: "Enfin des résultats concrets", text: "Fini les likes inutiles. MakeItAds m'a appris à viser les ventes. +30% de CA ce mois.", author: "Jean-Marc Ebogo", company: "Formation - Cameroun", time: "Il y a 3 jours" },
-  { rating: 5, title: "Support réactif et bienveillant", text: "J'ai posé des questions bêtes et on m'a répondu avec patience et pédagogie.", author: "Mariama Diallo", company: "Mode - Mali", time: "Il y a 5 jours" },
-  { rating: 4, title: "Je recommande vivement", text: "La stratégie était solide. J'ai juste dû adapter légèrement le ton pour ma niche.", author: "Ousmane Traoré", company: "Agroalimentaire - Burkina Faso", time: "Il y a 1 semaine" },
 ];

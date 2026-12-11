@@ -14,7 +14,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen" style={{ backgroundColor: "var(--ml-bg)" }}>
       <Navbar />
       <Sidebar />
       <main className="md:pl-64 pt-16 pb-28 md:pb-0 min-h-screen">

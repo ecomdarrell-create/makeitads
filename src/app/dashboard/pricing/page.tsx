@@ -2,11 +2,11 @@
 
 import { useState, useEffect, Fragment } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation'; // ✅ AJOUTÉ
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, ChevronDown, Tag, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { formatPlanPrice, formatPlanSavings, formatAmountFromXOF } from '@/config/pricing.config';
+import { formatPlanPrice, formatAmountFromXOF } from '@/config/pricing.config';
 import { normalizeCurrency, type Currency } from '@/lib/currency';
 
 const pricingPlans = [
@@ -19,12 +19,6 @@ const pricingPlans = [
     ctaText: 'Choisir le Plan Pro',
     link: 'https://makeitads.mychariow.com/plan-pro/checkout',
     isInternal: false,
-    checkColor: 'text-[#6366F1]',
-    ctaBg: 'bg-[#6366F1]',
-    ctaHover: 'hover:bg-[#5558e6]',
-    ctaTextCol: 'text-white',
-    bgCard: 'bg-white',
-    badgeBg: 'bg-[#6366F1]',
   },
   {
     id: 'premium',
@@ -35,12 +29,6 @@ const pricingPlans = [
     ctaText: 'Choisir le Plan Premium',
     link: 'https://makeitads.mychariow.com/plan-prem/checkout',
     isInternal: false,
-    checkColor: 'text-rose-500',
-    ctaBg: 'bg-rose-500',
-    ctaHover: 'hover:bg-rose-600',
-    ctaTextCol: 'text-white',
-    bgCard: 'bg-white',
-    badgeBg: 'bg-rose-500',
   },
   {
     id: 'elite',
@@ -51,12 +39,6 @@ const pricingPlans = [
     ctaText: 'Choisir le Plan Élite',
     link: 'https://makeitads.mychariow.com/plan-elit/checkout',
     isInternal: false,
-    checkColor: 'text-amber-500',
-    ctaBg: 'bg-amber-500',
-    ctaHover: 'hover:bg-amber-600',
-    ctaTextCol: 'text-white',
-    bgCard: 'bg-white',
-    badgeBg: 'bg-amber-500',
   },
 ];
 
@@ -94,28 +76,31 @@ function buildCheckoutUrl(baseUrl: string, userId: string | null, userEmail: str
   }
 }
 
+// ✅ COMPOSANT PRICINGCARD PREMIUM HARMONISÉ (Dashboard)
 function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId: string | null, userEmail: string | null, currency: Currency }) {
-  const router = useRouter(); // ✅ AJOUTÉ
+  const router = useRouter();
   const isWide = plan.id === 'elite';
   const isExternal = !plan.isInternal;
   const finalHref = isExternal ? buildCheckoutUrl(plan.link, userId, userEmail) : plan.link;
   const displayPrice = formatPlanPrice(plan.id as 'pro' | 'premium' | 'enterprise', currency, '/an');
-  const savings = formatPlanSavings(plan.id as 'pro' | 'premium' | 'enterprise', currency);
-
-  const originalPrice = {
-    pro: 15000,
-    premium: 40000,
-    elite: 250000
-  }[plan.id as 'pro' | 'premium' | 'elite'] || 0;
-  
+  const originalPrice = { pro: 15000, premium: 40000, elite: 250000 }[plan.id as 'pro' | 'premium' | 'elite'] || 0;
   const originalDisplayPrice = formatAmountFromXOF(originalPrice, currency);
-  const isAuthenticated = !!userId;
+  const isPopular = plan.popular;
 
-  // ✅ NOUVELLE FONCTION POUR LES VISITEURS
-  const handleVisitorClick = () => {
-    localStorage.setItem('makeitads_pending_checkout', plan.id);
-    localStorage.setItem('makeitads_pending_checkout_url', plan.link);
-    router.push('/signup?redirect=/dashboard/generate');
+  const handlePlanClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!userId) {
+      router.push(`/signup?redirect=plan-${plan.id}`);
+    } else {
+      let url = plan.link;
+      try {
+        const parsedUrl = new URL(url);
+        parsedUrl.searchParams.set('userId', userId);
+        if (userEmail) parsedUrl.searchParams.set('email', userEmail);
+        url = parsedUrl.toString();
+      } catch {}
+      window.location.href = url;
+    }
   };
 
   return (
@@ -124,96 +109,74 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
-      className={`relative group rounded-2xl border border-slate-200 p-4 md:p-5 flex flex-col transition-all duration-300 h-full ${plan.bgCard} ${
-        plan.popular ? 'border-rose-200 shadow-[0_8px_30px_-12px_rgba(244,63,94,0.25)]' : 'shadow-sm'
-      } ${isWide ? 'md:flex-row md:items-center md:gap-6' : ''}`}
+      className={`relative group flex flex-col h-full bg-white rounded-2xl transition-all duration-300 ${
+        isPopular 
+          ? 'border-2 border-[#F4511E] shadow-xl shadow-orange-500/10' 
+          : 'border border-gray-200 shadow-md hover:shadow-lg hover:border-gray-300'
+      } ${isWide ? 'md:flex-row md:items-center md:gap-8' : 'p-6 md:p-8'}`}
     >
-      {plan.popular && (
-        <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[9px] md:text-[10px] font-bold text-white uppercase tracking-wider shadow-sm bg-rose-500 whitespace-nowrap z-10">
+      {isPopular && (
+        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full px-4 py-1 text-[10px] md:text-[11px] font-bold text-white uppercase tracking-wider shadow-md flex items-center gap-1.5 z-10 bg-[#F4511E]">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+          </span>
           Le plus choisi
         </div>
       )}
 
-      <div className={`${isWide ? 'md:w-1/3 md:border-r md:border-slate-100 md:pr-5 mb-3 md:mb-0' : 'mb-3'}`}>
-        <h3 className="text-sm md:text-base font-bold text-[#18181B] mb-1.5 leading-tight">{plan.name}</h3>
+      <div className={`${isWide ? 'md:w-1/3 md:border-r md:border-gray-100 md:pr-8 mb-6 md:mb-0' : 'mb-6'}`}>
+        <h3 className="text-lg md:text-xl font-bold text-[#080808] mb-2 leading-tight">{plan.name}</h3>
         
-        <div className="flex flex-col gap-1.5 mb-2">
+        <div className="flex flex-col gap-2 mb-4">
           <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-lg md:text-2xl font-bold text-[#18181B] leading-none">{displayPrice}</span>
-            {savings && (
-              <span className="text-xs md:text-sm text-slate-400 line-through decoration-slate-400/70 font-medium">
-                {originalDisplayPrice}/an
-              </span>
-            )}
+            <span className="text-3xl md:text-4xl font-bold text-[#080808] leading-none">{displayPrice}</span>
+            <span className="text-sm text-gray-400 line-through font-medium">{originalDisplayPrice}/an</span>
           </div>
 
-          {savings && (
-            <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[9px] md:text-[10px] font-bold text-white shadow-sm ${plan.badgeBg}`}>
-              <Tag className="h-2.5 w-2.5" />
-              Économisez {savings}
+          {plan.id === 'elite' ? (
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[10px] md:text-[11px] font-bold text-white shadow-sm bg-[#080808]">
+              <Tag className="h-3 w-3" /> Économisez 50 000 FCFA
+            </span>
+          ) : (
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[10px] md:text-[11px] font-bold text-gray-600 bg-gray-100">
+              <Tag className="h-3 w-3" /> Offre annuelle
             </span>
           )}
         </div>
 
         {plan.durationNote && (
-          <span className="inline-block mt-1 px-2.5 py-1 rounded-full text-[10px] md:text-[11px] font-bold text-white bg-gray-800 whitespace-nowrap">
+          <span className="inline-block mb-6 px-3 py-1 rounded-full text-[10px] md:text-[11px] font-semibold text-gray-500 bg-gray-50 border border-gray-200 whitespace-nowrap">
             {plan.durationNote}
           </span>
         )}
 
-        {/* ✅ BOUTON PRINCIPAL CONDITIONNEL CORRIGÉ */}
-        {!isAuthenticated ? (
-          <button
-            onClick={handleVisitorClick}
-            className={`block w-full mt-4 rounded-full py-2.5 text-center text-[11px] md:text-xs font-bold transition-all duration-200 ${plan.ctaBg} ${plan.ctaHover} ${plan.ctaTextCol} shadow-sm flex items-center justify-center min-h-[38px] cursor-pointer`}
-          >
-            {plan.ctaText}
-          </button>
-        ) : (
-          <a
-            href={finalHref}
-            target={isExternal ? '_blank' : undefined}
-            rel={isExternal ? 'noopener noreferrer' : undefined}
-            className={`block w-full mt-4 rounded-full py-2.5 text-center text-[11px] md:text-xs font-bold transition-all duration-200 ${plan.ctaBg} ${plan.ctaHover} ${plan.ctaTextCol} shadow-sm flex items-center justify-center min-h-[38px]`}
-          >
-            {plan.ctaText}
-          </a>
-        )}
+        <button 
+          onClick={handlePlanClick} 
+          className="block w-full rounded-full py-3.5 text-center text-sm font-semibold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg flex items-center justify-center min-h-[48px] bg-[#F4511E] hover:bg-[#D93A10]"
+        >
+          {plan.ctaText}
+        </button>
 
-        {/* ✅ LIEN CRÉDITS CONDITIONNEL CORRIGÉ */}
-        <div className="mt-4 pt-4 border-t border-dashed border-slate-200 flex flex-col items-center text-center">
-          <p className="text-[10px] md:text-[11px] text-slate-600 font-semibold mb-2.5">
-            Vous préférez tester avec un petit budget ?
-          </p>
-          {!isAuthenticated ? (
-            <button
-              onClick={() => {
-                localStorage.setItem('makeitads_pending_checkout', 'credits');
-                router.push('/signup?redirect=/dashboard/credits/recharge');
-              }}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#6366F1]/30 bg-[#6366F1]/5 px-4 py-2.5 text-[10px] md:text-[11px] font-semibold text-[#6366F1] transition-all hover:bg-[#6366F1]/10 hover:border-[#6366F1]/50 min-h-[38px] cursor-pointer"
-            >
-              Obtenez des crédits à l'unité
-              <ArrowRight className="h-3 w-3" />
-            </button>
-          ) : (
-            <Link
-              href="/dashboard/credits/recharge"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#6366F1]/30 bg-[#6366F1]/5 px-4 py-2.5 text-[10px] md:text-[11px] font-semibold text-[#6366F1] transition-all hover:bg-[#6366F1]/10 hover:border-[#6366F1]/50 min-h-[38px]"
-            >
-              Obtenez des crédits à l'unité
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          )}
+        <div className="mt-5 pt-5 border-t border-dashed border-gray-200 flex flex-col items-center text-center">
+          <p className="text-[11px] md:text-xs text-gray-500 font-medium mb-3">Vous préférez tester avec un petit budget ?</p>
+          <Link 
+            href="/dashboard/credits/recharge" 
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#080808] px-4 py-3 text-xs font-semibold text-white transition-all hover:bg-[#1A1A1A] min-h-[44px]"
+          >
+            Obtenez des crédits à l'unité <ArrowRight className="h-3.5 w-3.5 text-white" />
+          </Link>
         </div>
       </div>
 
-      <div className={`flex-1 ${isWide ? 'md:w-2/3' : ''}`}>
-        <ul className="grid grid-cols-1 gap-x-3 gap-y-2">
+      <div className={`flex-1 ${isWide ? 'md:w-2/3 md:pl-8' : ''}`}>
+        <ul className="grid grid-cols-1 gap-y-3">
           {plan.features.map((feature: string, i: number) => (
-            <li key={i} className="flex items-start gap-1.5 text-[11px] md:text-xs text-[#475569] leading-snug">
-              <Check className={`mt-0.5 flex-shrink-0 h-3.5 w-3.5 ${plan.checkColor}`} strokeWidth={3} />
-              <span>{feature}</span>
+            <li key={i} className="flex items-start gap-3 text-sm leading-snug">
+              <span className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full mt-0.5 bg-orange-50 text-[#F4511E]">
+                <Check className="h-3 w-3" strokeWidth={3} />
+              </span>
+              <span className="font-medium text-gray-700">{feature}</span>
             </li>
           ))}
         </ul>
@@ -224,18 +187,18 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
 
 function FaqItem({ question, answer, isOpen, onClick }: { question: string; answer: string; isOpen: boolean; onClick: () => void }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-      <button onClick={onClick} className="w-full flex items-center justify-between p-4 md:p-5 text-left hover:bg-slate-50/50 transition-colors">
-        <span className="text-xs md:text-sm font-semibold text-[#18181B] pr-4 leading-snug">{question}</span>
+    <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] overflow-hidden bg-[var(--surface-card)]">
+      <button onClick={onClick} className="w-full flex items-center justify-between p-4 md:p-5 text-left hover:bg-[var(--surface-secondary)] transition-colors">
+        <span className="text-xs md:text-sm font-semibold text-[var(--text-primary)] pr-4 leading-snug">{question}</span>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.3, ease: 'easeInOut' }}>
-          <ChevronDown className="h-4 w-4 md:h-5 md:w-5 text-[#6366F1] flex-shrink-0" />
+          <ChevronDown className="h-4 w-4 md:h-5 md:w-5 flex-shrink-0 text-[var(--accent-primary)]" />
         </motion.div>
       </button>
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: 'easeInOut' }} className="overflow-hidden">
             <div className="px-4 md:px-5 pb-4 md:pb-5">
-              <p className="text-xs md:text-sm text-[#71717A] leading-relaxed">{answer}</p>
+              <p className="text-xs md:text-sm text-[var(--text-secondary)] leading-relaxed">{answer}</p>
             </div>
           </motion.div>
         )}
@@ -266,14 +229,14 @@ export default function PricingPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-[var(--bg-deep)]">
       <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-left mb-6 md:mb-10">
-            <h1 className="text-xl md:text-3xl font-semibold leading-tight text-[#18181B] mb-2">
-              Investissez dans votre <span className="text-[#6366F1]">croissance</span>
+            <h1 className="text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] mb-2">
+              Investissez dans votre <span className="text-[var(--accent-primary)]">croissance</span>
             </h1>
-            <p className="text-xs md:text-sm leading-relaxed text-[#71717A] max-w-xl">
+            <p className="text-xs md:text-sm leading-relaxed text-[var(--text-secondary)] max-w-xl">
               Des formules annuelles avec crédits mensuels, conçues pour scaler.
             </p>
           </motion.div>
@@ -288,37 +251,37 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-white">
+      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-[var(--bg-deep)]">
         <div className="max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-6 md:mb-10">
-            <h2 className="text-xl md:text-3xl font-semibold leading-tight text-[#18181B] mb-2">
-              Comparez les <span className="text-[#6366F1]">formules</span>
+            <h2 className="text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] mb-2">
+              Comparez les <span className="text-[var(--accent-primary)]">formules</span>
             </h2>
-            <p className="text-xs md:text-sm leading-relaxed text-[#71717A]">
+            <p className="text-xs md:text-sm leading-relaxed text-[var(--text-secondary)]">
               Comprenez rapidement ce que chaque niveau débloque.
             </p>
           </motion.div>
 
           <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
-            <div className="min-w-[640px] md:min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-              <div className="grid grid-cols-4 bg-[#F8FAFC] border-b border-slate-200">
-                <div className="p-4 md:p-5 border-r border-slate-100"><span className="text-xs md:text-sm font-bold text-[#18181B]">Fonctionnalités</span></div>
-                <div className="p-4 md:p-5 border-r border-slate-100 text-center"><span className="text-xs md:text-sm font-bold text-gray-600">Pro</span></div>
-                <div className="p-4 md:p-5 border-r border-slate-100 bg-[#6366F1]/5 text-center"><span className="text-xs md:text-sm font-bold text-[#6366F1]">Premium</span></div>
-                <div className="p-4 md:p-5 text-center"><span className="text-xs md:text-sm font-bold text-amber-500">Élite</span></div>
+            <div className="min-w-[640px] md:min-w-0 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm overflow-hidden">
+              <div className="grid grid-cols-4 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)]">
+                <div className="p-4 md:p-5 border-r border-[var(--border-subtle)]"><span className="text-xs md:text-sm font-bold text-[var(--text-primary)]">Fonctionnalités</span></div>
+                <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] text-center"><span className="text-xs md:text-sm font-bold text-[var(--text-secondary)]">Pro</span></div>
+                <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] bg-orange-500/5 text-center"><span className="text-xs md:text-sm font-bold text-[#F4511E]">Premium</span></div>
+                <div className="p-4 md:p-5 text-center"><span className="text-xs md:text-sm font-bold text-[var(--text-primary)]">Élite</span></div>
               </div>
               {comparisonRows.map((row, i) => (
                 <Fragment key={i}>
-                  <div className={`grid grid-cols-4 ${i < comparisonRows.length - 1 ? 'border-b border-slate-100' : ''}`}>
-                    <div className="p-4 md:p-5 border-r border-slate-100 flex items-center"><span className="text-xs md:text-sm font-medium text-[#18181B]">{row.feature}</span></div>
-                    <div className="p-4 md:p-5 border-r border-slate-100 flex items-center justify-center">
-                      {typeof row.pro === 'boolean' ? (row.pro ? <Check className="w-4 h-4 text-[#6366F1]" /> : <span className="text-gray-300">—</span>) : <span className="text-xs md:text-sm text-[#475569] font-medium text-center">{row.pro}</span>}
+                  <div className={`grid grid-cols-4 ${i < comparisonRows.length - 1 ? 'border-b border-[var(--border-subtle)]' : ''}`}>
+                    <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] flex items-center"><span className="text-xs md:text-sm font-medium text-[var(--text-primary)]">{row.feature}</span></div>
+                    <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] flex items-center justify-center">
+                      {typeof row.pro === 'boolean' ? (row.pro ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-[var(--text-muted)] opacity-30">—</span>) : <span className="text-xs md:text-sm text-[var(--text-primary)] font-medium text-center">{row.pro}</span>}
                     </div>
-                    <div className="p-4 md:p-5 border-r border-[#6366F1]/10 bg-[#6366F1]/5 flex items-center justify-center">
-                      {typeof row.premium === 'boolean' ? (row.premium ? <Check className="w-4 h-4 text-[#6366F1]" /> : <span className="text-gray-300">—</span>) : <span className="text-xs md:text-sm font-semibold text-[#6366F1] text-center">{row.premium}</span>}
+                    <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] bg-orange-500/5 flex items-center justify-center">
+                      {typeof row.premium === 'boolean' ? (row.premium ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-[var(--text-muted)] opacity-30">—</span>) : <span className="text-xs md:text-sm font-semibold text-[#F4511E] text-center">{row.premium}</span>}
                     </div>
                     <div className="p-4 md:p-5 flex items-center justify-center">
-                      {typeof row.enterprise === 'boolean' ? (row.enterprise ? <Check className="w-4 h-4 text-amber-500" /> : <span className="text-gray-300">—</span>) : <span className="text-xs md:text-sm font-semibold text-amber-600 text-center">{row.enterprise}</span>}
+                      {typeof row.enterprise === 'boolean' ? (row.enterprise ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-[var(--text-muted)] opacity-30">—</span>) : <span className="text-xs md:text-sm font-semibold text-[var(--text-primary)] text-center">{row.enterprise}</span>}
                     </div>
                   </div>
                 </Fragment>
@@ -328,13 +291,13 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-white">
+      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-[var(--bg-deep)]">
         <div className="max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-6 md:mb-10">
-            <h2 className="text-lg md:text-2xl font-semibold leading-tight text-[#18181B] mb-2">
-              Questions sur les <span className="text-[#6366F1]">formules</span>
+            <h2 className="text-lg md:text-2xl font-semibold leading-tight text-[var(--text-primary)] mb-2">
+              Questions sur les <span className="text-[var(--accent-primary)]">formules</span>
             </h2>
-            <p className="text-xs md:text-sm leading-relaxed text-[#71717A]">
+            <p className="text-xs md:text-sm leading-relaxed text-[var(--text-secondary)]">
               Tout ce que vous devez savoir avant de commencer.
             </p>
           </motion.div>

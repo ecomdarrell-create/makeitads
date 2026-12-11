@@ -51,7 +51,8 @@ export default async function ReferralPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    // ✅ Correction : Fond lavande pâle pour cohérence avec le Dashboard
+    <div className="min-h-screen" style={{ backgroundColor: "var(--ml-bg)" }}>
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <BackButton href="/dashboard" label="Retour au dashboard" />
         <ReferralClient 

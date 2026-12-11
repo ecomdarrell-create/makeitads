@@ -139,10 +139,11 @@ export default function MiaProcessInteractive() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1, duration: 0.4 }}
+              // ✅ CHANGEMENT : Dégradé orange pâle et bordure orange pour l'état actif
               className={`relative rounded-2xl border transition-all duration-300 cursor-pointer ${
                 isActive 
-                  ? 'border-[#6366F1]/30 bg-gradient-to-br from-[#EEF2FF] to-[#F5F3FF] shadow-md' 
-                  : 'border-[#E2E8F0] bg-white hover:border-[#6366F1]/20 hover:shadow-sm'
+                  ? 'border-[#F4511E]/30 bg-gradient-to-br from-[#FFF7ED] to-[#FFEDD5] shadow-md' 
+                  : 'border-[#E2E8F0] bg-white hover:border-[#F4511E]/20 hover:shadow-sm'
               }`}
               onClick={() => handleStepClick(index)}
             >
@@ -157,7 +158,8 @@ export default function MiaProcessInteractive() {
                         cy="32"
                         r={radius}
                         fill="none"
-                        stroke={isActive ? '#E0E7FF' : '#F1F5F9'}
+                        // ✅ CHANGEMENT : Fond du cercle en orange très pâle quand actif
+                        stroke={isActive ? '#FFEDD5' : '#F1F5F9'}
                         strokeWidth="3"
                       />
                     </svg>
@@ -166,9 +168,10 @@ export default function MiaProcessInteractive() {
                     {isActive && (
                       <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 64 64">
                         <defs>
+                          {/* ✅ CHANGEMENT : Dégradé Orange Principal -> Orange Secondaire */}
                           <linearGradient id={`gradient-${index}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#6366F1" />
-                            <stop offset="100%" stopColor="#8B5CF6" />
+                            <stop offset="0%" stopColor="#F4511E" />
+                            <stop offset="100%" stopColor="#FF693B" />
                           </linearGradient>
                         </defs>
                         <circle
@@ -188,7 +191,8 @@ export default function MiaProcessInteractive() {
                     
                     {/* Numéro */}
                     <div className={`absolute inset-0 flex items-center justify-center font-bold text-sm md:text-base ${
-                      isActive ? 'text-[#6366F1]' : 'text-[#64748B]'
+                      // ✅ CHANGEMENT : Texte du numéro en orange quand actif
+                      isActive ? 'text-[#F4511E]' : 'text-[#64748B]'
                     }`}>
                       {step.num}
                     </div>

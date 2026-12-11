@@ -26,7 +26,7 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
   let message = 'Cet indice mesure les informations disponibles dans votre compte, pas les performances de vos campagnes.';
 
   if (score >= 50) {
-    ringColor = '#f59e0b';
+    ringColor = '#FF4920'; // ✅ Orange au lieu d'ambre
     message = 'Votre profil ou votre historique contient des éléments utiles. Les résultats de campagne ne sont pas mesurés ici.';
   }
 
@@ -36,10 +36,16 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 shadow-sm">
+    <div 
+      className="rounded-[var(--ml-radius-md)] border p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,9,74,0.04)] transition-colors hover:border-[var(--ml-navy)]"
+      style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}
+    >
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-xs sm:text-sm font-semibold text-[#111827]">Indice de préparation</h3>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#6366F1]/10 px-2.5 py-1 text-[10px] font-semibold text-[#6366F1]">
+        <h3 className="text-xs sm:text-sm font-semibold" style={{ color: "var(--ml-navy)" }}>Indice de préparation</h3>
+        <span 
+          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold"
+          style={{ backgroundColor: "var(--ml-orange-tint)", color: "var(--ml-orange-btn)" }}
+        >
           <Sparkles className="h-3 w-3" />
           Données du compte
         </span>
@@ -48,7 +54,7 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
       <div className="flex items-center gap-4 mb-4">
         <div className="relative h-20 w-20 shrink-0">
           <svg className="h-20 w-20 -rotate-90" viewBox="0 0 120 120" aria-label={`Indice de préparation ${score} sur 100`}>
-            <circle cx="60" cy="60" r={radius} stroke="#E5E7EB" strokeWidth="10" fill="none" />
+            <circle cx="60" cy="60" r={radius} stroke="var(--ml-border)" strokeWidth="10" fill="none" />
             <circle
               cx="60"
               cy="60"
@@ -62,20 +68,27 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-lg font-bold text-[#111827]">{score}</span>
-            <span className="text-[9px] text-gray-500">/100</span>
+            <span className="text-lg font-bold" style={{ color: "var(--ml-navy)" }}>{score}</span>
+            <span className="text-[9px]" style={{ color: "var(--ml-navy-60)" }}>/100</span>
           </div>
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] leading-relaxed text-gray-600">{message}</p>
+          <p className="text-[11px] leading-relaxed" style={{ color: "var(--ml-navy-60)" }}>{message}</p>
         </div>
       </div>
 
       <button
         type="button"
         onClick={() => setIsExpanded((value) => !value)}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 h-[42px]"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors h-[42px]"
+        style={{ 
+          borderColor: "var(--ml-navy)", 
+          backgroundColor: "var(--ml-surface)",
+          color: "var(--ml-navy)" 
+        }}
+        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-blue-soft)")}
+        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-surface)")}
       >
         {isExpanded ? 'Masquer les recommandations' : 'Voir les recommandations'}
         <ArrowRight className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
@@ -84,12 +97,20 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
       {isExpanded && (
         <div className="mt-4 space-y-3">
           {recommendations.map((recommendation, index) => (
-              <div key={recommendation.title} className="rounded-lg border border-gray-200 bg-[#F9FAFB] p-3">
+              <div 
+                key={recommendation.title} 
+                className="rounded-lg border p-3"
+                style={{ backgroundColor: "var(--ml-bg)", borderColor: "var(--ml-border)" }}
+              >
               <div className="mb-1 flex items-center gap-2">
-                {index === 0 ? <Target className="h-3.5 w-3.5 text-[#6366F1]" /> : <TrendingUp className="h-3.5 w-3.5 text-[#6366F1]" />}
-                <p className="text-[11px] font-semibold text-[#111827]">{recommendation.title}</p>
+                {index === 0 ? (
+                  <Target className="h-3.5 w-3.5" style={{ color: "var(--ml-orange)" }} />
+                ) : (
+                  <TrendingUp className="h-3.5 w-3.5" style={{ color: "var(--ml-orange)" }} />
+                )}
+                <p className="text-[11px] font-semibold" style={{ color: "var(--ml-navy)" }}>{recommendation.title}</p>
               </div>
-              <p className="text-[10px] leading-relaxed text-gray-600">{recommendation.detail}</p>
+              <p className="text-[10px] leading-relaxed" style={{ color: "var(--ml-navy-60)" }}>{recommendation.detail}</p>
             </div>
           ))}
         </div>

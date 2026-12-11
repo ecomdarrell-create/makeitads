@@ -162,14 +162,14 @@ export default function LoginPage() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,_#eef2ff,_#f8fafc_52%,_#ffffff)] px-4 py-6">
+      <div className="flex min-h-screen items-center justify-center px-4 py-6" style={{ backgroundColor: "var(--ml-bg)" }}>
         <div className="w-full max-w-[400px]">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-6">
+          <div className="rounded-[var(--ml-radius-lg)] border p-4 shadow-sm sm:p-6" style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}>
             <div className="animate-pulse space-y-3">
-              <div className="h-5 w-3/4 rounded bg-slate-100" />
-              <div className="h-3 w-1/2 rounded bg-slate-100" />
-              <div className="h-10 rounded-xl bg-slate-100" />
-              <div className="h-10 rounded-xl bg-slate-100" />
+              <div className="h-5 w-3/4 rounded" style={{ backgroundColor: "var(--ml-blue-soft)" }} />
+              <div className="h-3 w-1/2 rounded" style={{ backgroundColor: "var(--ml-blue-soft)" }} />
+              <div className="h-10 rounded-xl" style={{ backgroundColor: "var(--ml-blue-soft)" }} />
+              <div className="h-10 rounded-xl" style={{ backgroundColor: "var(--ml-blue-soft)" }} />
             </div>
           </div>
         </div>
@@ -178,34 +178,35 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,_#eef2ff,_#f8fafc_52%,_#ffffff)] px-4 py-6">
+    <div className="flex min-h-screen items-center justify-center px-4 py-6" style={{ backgroundColor: "var(--ml-bg)" }}>
       <div className="w-full max-w-[400px]">
         <div className="mb-4 text-center">
           <h1 className="text-base font-semibold tracking-tight sm:text-lg">
-            <span className="text-[#111827]">MakeIt</span>
-            <span className="text-[#6366F1]">Ads</span>
+            <span style={{ color: "var(--ml-navy)" }}>MakeIt</span>
+            <span style={{ color: "var(--ml-orange)" }}>Ads</span>
           </h1>
-          <p className="mx-auto mt-1.5 max-w-xs text-[11px] leading-relaxed text-slate-500 sm:text-xs">
+          <p className="mx-auto mt-1.5 max-w-xs text-[11px] leading-relaxed sm:text-xs" style={{ color: "var(--ml-navy-60)" }}>
             La plateforme N°1 pour automatiser votre acquisition client en Afrique.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-6">
+        <div className="rounded-[var(--ml-radius-lg)] border p-4 shadow-sm sm:p-6" style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)", boxShadow: "0 20px 60px rgba(0,9,74,0.04)" }}>
           <div className="mb-4">
-            <h2 className="mb-0.5 text-lg font-semibold text-slate-900 sm:text-xl">
-              Bienvenue sur <span className="text-[#111827]">MakeIt</span>
-              <span className="text-[#6366F1]">Ads</span>
+            <h2 className="mb-0.5 text-lg font-semibold sm:text-xl" style={{ color: "var(--ml-navy)" }}>
+              Bienvenue sur <span style={{ color: "var(--ml-navy)" }}>MakeIt</span>
+              <span style={{ color: "var(--ml-orange)" }}>Ads</span>
             </h2>
-            <p className="text-[11px] text-slate-600 sm:text-xs">
+            <p className="text-[11px] sm:text-xs" style={{ color: "var(--ml-navy-60)" }}>
               Connectez-vous à votre espace marketing.
             </p>
           </div>
 
           <AuthProviderButtons />
-          <div className="my-3.5 flex items-center gap-3 text-[9px] text-slate-400 sm:text-[10px]">
-            <span className="h-px flex-1 bg-slate-100" />
+          
+          <div className="my-3.5 flex items-center gap-3 text-[9px] sm:text-[10px]" style={{ color: "var(--ml-navy-60)" }}>
+            <span className="h-px flex-1" style={{ backgroundColor: "var(--ml-border)" }} />
             OU AVEC VOTRE EMAIL
-            <span className="h-px flex-1 bg-slate-100" />
+            <span className="h-px flex-1" style={{ backgroundColor: "var(--ml-border)" }} />
           </div>
 
           {error && (
@@ -216,7 +217,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label htmlFor="email" className="mb-1 block text-[11px] font-medium text-gray-700 sm:text-xs">
+              <label htmlFor="email" className="mb-1 block text-[11px] font-medium sm:text-xs" style={{ color: "var(--ml-navy)" }}>
                 Email
               </label>
               <input
@@ -226,8 +227,17 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="min-h-10 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs outline-none transition-colors focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:min-h-11 sm:text-sm"
+                className="min-h-10 w-full rounded-xl border px-3 py-2.5 text-xs outline-none transition-colors sm:min-h-11 sm:text-sm"
+                style={{ borderColor: "var(--ml-border)", backgroundColor: "var(--ml-surface)", color: "var(--ml-navy)" }}
                 placeholder="vous@exemple.com"
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = "var(--ml-navy)";
+                  e.currentTarget.style.boxShadow = "0 0 0 2px var(--ml-blue-soft)";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = "var(--ml-border)";
+                  e.currentTarget.style.boxShadow = "none";
+                }}
               />
             </div>
 
@@ -244,7 +254,10 @@ export default function LoginPage() {
             <div className="text-right">
               <Link
                 href="/forgot-password"
-                className="text-[11px] text-gray-600 hover:text-[#6366F1] sm:text-xs"
+                className="text-[11px] sm:text-xs transition-colors hover:underline"
+                style={{ color: "var(--ml-navy-60)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--ml-orange)")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--ml-navy-60)")}
               >
                 Mot de passe oublié ?
               </Link>
@@ -253,7 +266,13 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+              className="w-full rounded-full px-4 py-2.5 text-xs font-bold text-white transition-all disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+              style={{ 
+                backgroundColor: "var(--ml-orange-btn)",
+                boxShadow: "0 4px 12px rgba(217,58,16,0.3)"
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#b8300d")}
+              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "var(--ml-orange-btn)")}
             >
               {loading ? 'Connexion...' : 'Se connecter'}
             </button>
@@ -266,17 +285,33 @@ export default function LoginPage() {
 
           <Link
             href="mailto:support@makeitads.pro"
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700 transition-all hover:border-[#6366F1] hover:bg-[#6366F1]/5 hover:text-[#6366F1] sm:text-sm"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm"
+            style={{ borderColor: "var(--ml-border)", backgroundColor: "var(--ml-bg)", color: "var(--ml-navy)" }}
+            onMouseEnter={(e) => { 
+              e.currentTarget.style.borderColor = "var(--ml-orange)"; 
+              e.currentTarget.style.backgroundColor = "var(--ml-orange-tint)"; 
+              e.currentTarget.style.color = "var(--ml-orange-btn)"; 
+            }}
+            onMouseLeave={(e) => { 
+              e.currentTarget.style.borderColor = "var(--ml-border)"; 
+              e.currentTarget.style.backgroundColor = "var(--ml-bg)"; 
+              e.currentTarget.style.color = "var(--ml-navy)"; 
+            }}
           >
             <Headset className="h-4 w-4" />
             Contacter le support
           </Link>
 
           <div className="mt-5 text-center">
-            <p className="text-xs text-gray-600 sm:text-sm">
+            <p className="text-xs sm:text-sm" style={{ color: "var(--ml-navy-60)" }}>
               Vous n&apos;avez pas encore de compte ?{' '}
-              {/* ✅ CORRECTION : Transmission du paramètre redirect */}
-              <Link href={`/signup?redirect=${encodeURIComponent(redirectTo)}`} className="font-medium text-[#6366F1] hover:text-[#5558e6]">
+              <Link 
+                href={`/signup?redirect=${encodeURIComponent(redirectTo)}`} 
+                className="font-medium transition-colors hover:underline"
+                style={{ color: "var(--ml-orange-btn)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#b8300d")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--ml-orange-btn)")}
+              >
                 Créer un compte
               </Link>
             </p>
