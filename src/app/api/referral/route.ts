@@ -1,14 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
-
-// ✅ Récompense progressive selon le plan payé par le filleul
-// (utilisé aussi par le webhook Chariow)
-export const REFERRAL_REWARDS: Record<string, number> = {
-  pro: 10,
-  premium: 25,
-  enterprise: 50,
-};
+import { REFERRAL_REWARDS } from '@/lib/referral-config';
 
 function getSupabaseAdmin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

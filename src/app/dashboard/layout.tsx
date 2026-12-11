@@ -3,6 +3,9 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import Navbar from '@/components/shared/GlobalNavbar';
 import GlobalFooter from '@/components/shared/GlobalFooter';
 
+// ✅ LA LIGNE MAGIQUE : Empêche Next.js de compiler le dashboard au build
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Dashboard | MakeItAds',
   robots: { index: false, follow: false },

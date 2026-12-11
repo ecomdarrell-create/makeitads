@@ -12,5 +12,10 @@
       "path": "/api/cron/check-expired",
       "schedule": "0 3 * * *"
     }
-  ]
+  ],
+  "build": {
+    "env": {
+      "NODE_OPTIONS": "--max-old-space-size=6144"
+    }
+  }
 }
