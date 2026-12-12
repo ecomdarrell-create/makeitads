@@ -3,6 +3,7 @@ import { Poppins, Inter, Caveat } from "next/font/google";
 import "./globals.css";
 import { MobileNav } from "@/components/layout/MobileNav";
 import CommunityWidget from "@/components/shared/CommunityWidget";
+import AmbientBackground from "@/components/shared/AmbientBackground";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -68,8 +69,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#050A2B", // ✅ Modifié pour le thème sombre
-  colorScheme: "dark",   // ✅ Modifié pour le thème sombre
+  themeColor: "#050A2B",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -77,14 +78,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="fr"
       className={`${poppins.variable} ${inter.variable} ${caveat.variable} antialiased`}
-      style={{ colorScheme: "dark" }} // ✅ Modifié pour le thème sombre
+      style={{ colorScheme: "dark" }}
       suppressHydrationWarning
     >
       <body
-        className={`${poppins.className} bg-[var(--bg-deep)] text-white min-h-screen overflow-x-hidden antialiased`} // ✅ Modifié
+        className={`${poppins.className} bg-[var(--bg-deep)] text-white min-h-screen overflow-x-hidden antialiased`}
         suppressHydrationWarning
       >
-        <div id="app-root" className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[var(--bg-deep)]"> {/* ✅ Modifié */}
+        <div id="app-root" className="relative min-h-screen w-full max-w-full overflow-x-hidden">
+          <AmbientBackground />
           <div className="relative z-10 flex flex-col min-h-screen">
             {children}
           </div>

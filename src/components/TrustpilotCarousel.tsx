@@ -29,11 +29,10 @@ function StarRating({ rating }: { rating: number }) {
   return (
     <div className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((star) => (
-        // ✅ ÉTOILES ORANGE SAAS (#F4511E) au lieu du vert Trustpilot
         <svg 
           key={star} 
           viewBox="0 0 24 24" 
-          className={`w-4 h-4 ${star <= rating ? "text-[#F4511E]" : "text-gray-200"}`} 
+          className={`w-4 h-4 md:w-5 md:h-5 ${star <= rating ? "text-[#F4511E]" : "text-gray-200"}`} 
           fill="currentColor"
         >
           <path d={starPath} />
@@ -45,42 +44,38 @@ function StarRating({ rating }: { rating: number }) {
 
 function ReviewCard({ review }: { review: Review }) {
   return (
-    // ✅ CARTE FULL BLANC avec ombre portée et bordure subtile pour ressortir du fond sombre
-    <div className="flex-shrink-0 w-[280px] sm:w-[320px] bg-white border border-gray-100 rounded-2xl p-5 flex flex-col shadow-xl mx-2 transition-transform hover:-translate-y-1 duration-300">
-      <div className="flex items-center justify-between mb-3">
+    <div className="flex-shrink-0 w-[280px] sm:w-[320px] md:w-[360px] bg-white border border-gray-100 rounded-2xl p-5 md:p-6 flex flex-col shadow-xl mx-2 transition-transform hover:-translate-y-1 duration-300">
+      <div className="flex items-center justify-between mb-3 md:mb-4">
         <StarRating rating={review.rating} />
         <div className="flex items-center gap-1.5">
-          {/* ✅ Badge "Avis certifié" avec check orange */}
-          <div className="flex items-center justify-center w-4 h-4 rounded-full bg-orange-50 shrink-0">
-            <svg className="w-2.5 h-2.5 text-[#F4511E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+          <div className="flex items-center justify-center w-4 h-4 md:w-5 md:h-5 rounded-full bg-orange-50 shrink-0">
+            <svg className="w-2.5 h-2.5 md:w-3 md:h-3 text-[#F4511E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <span className="text-[10px] font-semibold text-gray-700">Avis certifié</span>
+          <span className="text-[10px] md:text-xs font-semibold text-gray-700">Avis certifié</span>
         </div>
       </div>
       
-      {/* ✅ TEXTE PARFAITEMENT LISIBLE SUR FOND BLANC */}
-      <h3 className="text-xs md:text-sm font-bold text-[#050A2B] mb-2 leading-snug">
+      <h3 className="text-xs md:text-sm lg:text-base font-bold text-[#050A2B] mb-2 leading-snug">
         {review.title}
       </h3>
-      <p className="text-[11px] md:text-xs leading-relaxed flex-1 line-clamp-3 text-gray-600">
+      <p className="text-[11px] md:text-xs lg:text-sm leading-relaxed flex-1 line-clamp-3 text-gray-600">
         {review.text}
       </p>
       
-      <div className="border-t border-gray-100 pt-3 mt-3 flex items-center gap-3">
-        {/* Avatar avec fond gris très clair pour contraster avec le blanc de la carte */}
-        <div className="w-[40px] h-[40px] rounded-full bg-gray-100 flex items-center justify-center shrink-0">
-          <span className="text-sm font-bold text-[#050A2B]">{getInitials(review.author)}</span>
+      <div className="border-t border-gray-100 pt-3 md:pt-4 mt-3 md:mt-4 flex items-center gap-3">
+        <div className="w-[40px] h-[40px] md:w-[48px] md:h-[48px] rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+          <span className="text-sm md:text-base font-bold text-[#050A2B]">{getInitials(review.author)}</span>
         </div>
         <div className="flex flex-col min-w-0">
-          <p className="text-[12px] md:text-[13px] text-[#050A2B] font-semibold truncate">
+          <p className="text-[12px] md:text-[13px] lg:text-sm text-[#050A2B] font-semibold truncate">
             {review.author}
           </p>
           {review.company && (
-            <p className="text-[11px] truncate text-gray-500">{review.company}</p>
+            <p className="text-[11px] md:text-xs truncate text-gray-500">{review.company}</p>
           )}
-          <p className="text-[10px] mt-0.5 text-gray-400">{review.time}</p>
+          <p className="text-[10px] md:text-[11px] mt-0.5 text-gray-400">{review.time}</p>
         </div>
       </div>
     </div>
@@ -92,19 +87,15 @@ export default function TrustpilotCarousel({ reviews, title, footerNote }: Trust
   const row2 = reviews.slice(8, 15);
 
   return (
-    // ✅ FOND DE SECTION SOMBRE pour faire ressortir les cartes blanches
-    <section className="relative z-10 w-full py-12 md:py-16 overflow-hidden bg-[var(--bg-deep)]">
+    <section className="bg-sec-premium bg-testimonials relative z-10 w-full py-12 md:py-16 overflow-hidden">
       
-      {/* Halo lumineux subtil en arrière-plan */}
-      <div className="pointer-events-none absolute top-1/2 left-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] opacity-15 halo-blue" aria-hidden="true" />
-
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 mb-8 text-left">
-        <h2 className="text-xl md:text-3xl font-semibold text-[var(--text-primary)] leading-tight">
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 mb-8 text-left z-10">
+        <h2 className="text-xl md:text-3xl font-semibold text-[var(--text-primary)] leading-tight scale-pc-text">
           {title}
         </h2>
       </div>
 
-      <div className="relative marquee-container mb-4">
+      <div className="relative marquee-container mb-4 z-10">
         <div className="marquee-content animate-marquee-left">
           {[...row1, ...row1].map((review, i) => (
             <ReviewCard key={`r1-${i}`} review={review} />
@@ -112,7 +103,7 @@ export default function TrustpilotCarousel({ reviews, title, footerNote }: Trust
         </div>
       </div>
 
-      <div className="relative marquee-container">
+      <div className="relative marquee-container z-10">
         <div className="marquee-content animate-marquee-right">
           {[...row2, ...row2].map((review, i) => (
             <ReviewCard key={`r2-${i}`} review={review} />
@@ -120,7 +111,7 @@ export default function TrustpilotCarousel({ reviews, title, footerNote }: Trust
         </div>
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 mt-8 flex flex-col items-start gap-2 text-left md:flex-row md:items-center md:gap-3">
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 mt-8 flex flex-col items-start gap-2 text-left md:flex-row md:items-center md:gap-3 z-10 scale-pc-text">
         <p className="text-xs md:text-sm font-medium text-[var(--text-secondary)]">{footerNote}</p>
         <span className="font-bold text-base md:text-lg tracking-tight flex items-center gap-1 text-[var(--text-primary)]">
           <svg viewBox="0 0 24 24" className="w-4 h-4 md:w-5 md:h-5 text-[#F4511E]" fill="currentColor">

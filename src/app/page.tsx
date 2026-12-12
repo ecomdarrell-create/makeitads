@@ -5,11 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUp, Check, MoveRight, Plus } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import {
-  SiMeta, SiGoogle, SiTiktok, SiInstagram, SiWhatsapp,
-  SiTelegram, SiYoutube, SiX, SiPinterest,
-} from "react-icons/si";
-import { FaLinkedin } from "react-icons/fa";
 
 import GlobalNavbar from "@/components/shared/GlobalNavbar";
 import GlobalFooter from "@/components/shared/GlobalFooter";
@@ -21,19 +16,6 @@ import { AcademyCarousel } from "@/components/academy/AcademyCarousel";
 import { createClient } from "@/lib/supabase/client";
 import { formatPlanPrice, formatAmountFromXOF } from "@/config/pricing.config";
 import { normalizeCurrency, type Currency } from "@/lib/currency";
-
-const partnerLogos = [
-  { name: "Meta", icon: SiMeta, color: "#0866FF" },
-  { name: "Google", icon: SiGoogle, color: "#4285F4" },
-  { name: "TikTok", icon: SiTiktok, color: "#FFFFFF" },
-  { name: "Instagram", icon: SiInstagram, color: "#E1306C" },
-  { name: "WhatsApp", icon: SiWhatsapp, color: "#25D366" },
-  { name: "Telegram", icon: SiTelegram, color: "#0088CC" },
-  { name: "LinkedIn", icon: FaLinkedin, color: "#0A66C2" },
-  { name: "YouTube", icon: SiYoutube, color: "#FF0000" },
-  { name: "X", icon: SiX, color: "#FFFFFF" },
-  { name: "Pinterest", icon: SiPinterest, color: "#E60023" },
-];
 
 const mediaLogos = [
   { name: "TechCrunch", src: "https://upload.wikimedia.org/wikipedia/commons/b/b9/TechCrunch_logo.svg" },
@@ -58,32 +40,32 @@ const faqData = [
 
 const pricingPlans = [
   {
-    id: "pro", 
-    name: "MakeItAds Pro", 
-    subtitle: "Pour découvrir l’IA et lancer vos premières stratégies publicitaires.",
+    id: "pro",
+    name: "MakeItAds Pro",
+    subtitle: "Pour découvrir MakeItAds et lancer vos premières stratégies publicitaires.",
     savings: "5 000 FCFA",
     durationNote: "12 mois d'accès",
     features: ["50 crédits renouvelés chaque mois", "5 Stratégies Complètes / mois", "12 sections détaillées", "Scripts WhatsApp prêts à l'emploi", "Allocation budgétaire sur 7 jours", "Ciblage précis par ville", "Guide créatif", "Support email (48h)"],
     ctaText: "Je choisis le plan Pro", link: "https://makeitads.mychariow.com/plan-pro/checkout", isExternal: true,
   },
   {
-    id: "premium", 
-    name: "MakeItAds Premium", 
+    id: "premium",
+    name: "MakeItAds Premium",
     subtitle: "Pour affiner vos campagnes et accélérer vos performances.",
     savings: "15.000 FCFA",
     durationNote: "12 mois d'accès",
     features: ["150 crédits renouvelés chaque mois", "15 Stratégies Complètes / mois", "Analyse concurrentielle", "5 variantes de hooks", "Analyse d'audience avancée", "Stratégie de croissance 3 mois", "Support prioritaire (12h)", "Rapports avancés"],
-    popular: true, 
+    popular: true,
     ctaText: "Je choisis le plan Premium", link: "https://makeitads.mychariow.com/plan-prem/checkout", isExternal: true,
   },
   {
-    id: "elite", 
-    name: "MakeItAds Élite", 
+    id: "elite",
+    name: "MakeItAds Élite",
     subtitle: "Pour piloter intensivement votre acquisition et développer votre activité.",
     savings: "50.000 FCFA",
     durationNote: "12 mois d'accès",
     features: ["500 crédits renouvelés chaque mois", "50 Stratégies Complètes / mois", "Consulting stratégique mensuel", "Formation personnalisée", "Accompagnement avancé", "Rapports white-label", "Support prioritaire 24/7", "Accès API"],
-    popular: false, 
+    popular: false,
     ctaText: "Je choisis le plan Élite", link: "https://makeitads.mychariow.com/plan-elit/checkout", isExternal: true,
   },
 ];
@@ -92,7 +74,6 @@ function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.5 });
   const [display, setDisplay] = useState(0);
-
   useEffect(() => {
     if (!isInView) return;
     const duration = 2000;
@@ -107,7 +88,6 @@ function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
     };
     requestAnimationFrame(tick);
   }, [isInView, value]);
-
   return <span ref={ref}>{display.toLocaleString("fr-FR")}{suffix}</span>;
 }
 
@@ -121,7 +101,7 @@ function PricingCard({ plan, currency, currentUser, router }: { plan: any, curre
   const displayPrice = formatPlanPrice(plan.id as "pro" | "premium" | "enterprise", currency, "/an");
   const originalPrice = { pro: 15000, premium: 40000, elite: 250000 }[plan.id as "pro" | "premium" | "elite"] || 0;
   const originalDisplayPrice = formatAmountFromXOF(originalPrice, currency);
-  
+
   const isPopular = plan.id === "premium";
   const isElite = plan.id === "elite";
 
@@ -157,26 +137,26 @@ function PricingCard({ plan, currency, currentUser, router }: { plan: any, curre
       viewport={{ once: true }}
       transition={{ duration: 0.4 }}
       style={{ fontFamily: "'Poppins', sans-serif" }}
-      className={`relative flex flex-col h-full rounded-2xl overflow-hidden border transition-all duration-300 bg-white ${
+      className={`scale-pc-card relative flex flex-col h-full rounded-2xl overflow-hidden border transition-all duration-300 bg-white ${
         isElite ? 'border-blue-600/30 shadow-md' :
         isPopular ? 'border-[#F4511E]/30 shadow-lg' :
         'border-gray-200 shadow-sm'
       }`}
     >
-      {isElite && <div className={`${theme.banner} text-[10px] font-bold py-1.5 px-4 capitalize tracking-wider text-left`}>Meilleur choix</div>}
-      {isPopular && <div className={`${theme.banner} text-[10px] font-bold py-1.5 px-4 capitalize tracking-wider text-left`}>Populaire</div>}
+      {isElite && <div className={`${theme.banner} text-[10px] md:text-xs font-bold py-1.5 px-4 capitalize tracking-wider text-left`}>Meilleur choix</div>}
+      {isPopular && <div className={`${theme.banner} text-[10px] md:text-xs font-bold py-1.5 px-4 capitalize tracking-wider text-left`}>Populaire</div>}
 
-      <div className="p-3 md:p-6 flex flex-col flex-1">
+      <div className="p-3 md:p-7 flex flex-col flex-1">
         <h3 className="text-base md:text-xl font-bold text-black mb-1">{plan.name}</h3>
         
-        <p className="text-[11px] md:text-[15px] text-black font-medium mb-3 h-10 md:h-14 leading-snug">
+        <p className="text-[11px] md:text-[15px] text-black font-medium mb-3 h-10 md:h-16 leading-snug">
           {plan.subtitle}
         </p>
 
         <div className="flex items-baseline gap-1.5 mb-1.5">
-          <span className="text-[10px] text-gray-400 line-through font-medium">{originalDisplayPrice}</span>
+          <span className="text-[11px] text-red-500 line-through font-semibold">{originalDisplayPrice}</span>
           <span className="text-2xl md:text-4xl font-bold text-black tracking-tight">{displayPrice.replace('/an', '')}</span>
-          <span className="text-[10px] md:text-sm text-gray-500 font-medium">/an</span>
+          <span className="text-[11px] md:text-sm text-black font-bold">/an</span>
         </div>
 
         <div className="mb-3">
@@ -186,7 +166,7 @@ function PricingCard({ plan, currency, currentUser, router }: { plan: any, curre
         </div>
 
         <div className="text-sm md:text-lg font-bold text-black mb-3 md:mb-5 border-b border-gray-100 pb-2 md:pb-4 flex items-baseline gap-1">
-          {creditsText} crédits <span className="text-[10px] md:text-sm font-normal text-gray-500">/ mois</span>
+          {creditsText} crédits <span className="text-[11px] md:text-sm text-black font-bold">/ mois</span>
         </div>
 
         <button
@@ -249,88 +229,62 @@ export default function LandingPage() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <main className="min-h-screen overflow-x-hidden selection:bg-[#F4511E]/20 bg-[var(--bg-deep)]">
-      
-      <div className="[&_header>div]:md:h-14 [&_header>div]:md:px-5">
-        <GlobalNavbar />
-      </div>
-      
-      <div className="
-        [&_a:last-of-type]:!bg-white [&_a:last-of-type]:!text-black [&_a:last-of-type]:hover:!bg-gray-100 
-        [&_button:last-of-type]:!bg-white [&_button:last-of-type]:!text-black [&_button:last-of-type]:hover:!bg-gray-100
-        [&_a]:!py-2.5 [&_a]:!text-sm md:[&_a]:!py-4 md:[&_a]:!text-base
-        [&_button]:!py-2.5 [&_button]:!text-sm md:[&_button]:!py-4 md:[&_button]:!text-base
-      ">
-        <HeroSection />
-      </div>
+    <main className="ambient-scope min-h-screen overflow-x-hidden selection:bg-[#F4511E]/20 bg-[var(--bg-deep)]">
+      <GlobalNavbar />
 
-      <section className="relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+      <HeroSection />
+
+      {/* ===== SECTION "ILS PARLENT DE NOUS" ===== */}
+      <section className="bg-sec-premium bg-testimonials py-16 md:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-left mb-8 md:mb-12"
+            className="text-left scale-pc-text"
           >
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white mb-4" style={{ fontFamily: "'Poppins', sans-serif" }}>
+            <h2 className="text-2xl md:text-4xl font-semibold leading-tight text-white mb-3" style={{ fontFamily: "'Poppins', sans-serif" }}>
               Ils <span className="text-[var(--accent-primary)]">parlent</span> de nous
             </h2>
-            <p className="text-base md:text-lg text-gray-300 max-w-2xl font-medium">
+            <p className="text-xs md:text-sm leading-relaxed text-[var(--text-secondary)] max-w-2xl">
               MakeItAds au cœur de l&apos;écosystème entrepreneurial, médiatique et digital.
             </p>
           </motion.div>
+        </div>
 
-          <div className="relative w-full bg-white rounded-2xl shadow-xl py-4 md:py-6 overflow-hidden">
-            
-            <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-12 md:w-24 bg-gradient-to-r from-white to-transparent" />
-            <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-12 md:w-24 bg-gradient-to-l from-white to-transparent" />
+        {/* Bande blanche 100% pleine largeur, sans coins arrondis */}
+        <div className="relative w-full bg-white py-4 md:py-6 overflow-hidden z-10">
+          <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-12 md:w-24 bg-gradient-to-r from-white to-transparent" />
+          <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-12 md:w-24 bg-gradient-to-l from-white to-transparent" />
 
-            <div 
-              className="flex w-max items-center gap-10 md:gap-16 animate-[marquee_40s_linear_infinite] hover:[animation-play-state:paused]"
-              style={{ animationDuration: '40s' }}
-            >
-              {[...mediaLogos, ...mediaLogos].map((media, index) => (
-                <div key={index} className="flex-shrink-0 flex items-center justify-center h-8 md:h-10">
-                  <img
-                    src={media.src}
-                    alt={`Logo ${media.name}`}
-                    className="max-h-5 md:max-h-6 w-auto object-contain transition-transform duration-300 hover:scale-105"
-                    loading="lazy"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.style.display = 'none';
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-
-            <style jsx>{`
-              @keyframes marquee {
-                0% { transform: translateX(0); }
-                100% { transform: translateX(-50%); }
-              }
-              @media (prefers-reduced-motion: reduce) {
-                .animate-\\[marquee_40s_linear_infinite\\] {
-                  animation: none !important;
-                  transform: none !important;
-                }
-              }
-            `}</style>
+          <div className="flex w-max items-center gap-10 md:gap-16 animate-[marquee_40s_linear_infinite] hover:[animation-play-state:paused]" style={{ animationDuration: '40s' }}>
+            {[...mediaLogos, ...mediaLogos].map((media, index) => (
+              <div key={index} className="flex-shrink-0 flex items-center justify-center h-8 md:h-10">
+                <img
+                  src={media.src}
+                  alt={`Logo ${media.name}`}
+                  className="max-h-5 md:max-h-6 w-auto object-contain transition-transform duration-300 hover:scale-105"
+                  loading="lazy"
+                  onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                />
+              </div>
+            ))}
           </div>
+          <style jsx>{`
+            @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+            @media (prefers-reduced-motion: reduce) { .animate-\\[marquee_40s_linear_infinite\\] { animation: none !important; transform: none !important; } }
+          `}</style>
         </div>
       </section>
 
-      <section id="avis" className="scroll-mt-24 bg-[var(--bg-deep)]">
-        <TrustpilotCarousel reviews={section1Reviews} title={<span className="block text-left text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)]">Ne nous croyez pas, <span className="text-[var(--accent-primary)]">Croyez-les</span></span>} footerNote="Note de 4.8/5 sur 312 avis." />
+      <section id="avis" className="scroll-mt-24 bg-sec-premium bg-testimonials">
+        <TrustpilotCarousel reviews={section1Reviews} title={<span className="block text-left text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] scale-pc-text">Ne nous croyez pas, <span className="text-[var(--accent-primary)]">Croyez-les</span></span>} footerNote="Note de 4.8/5 sur 312 avis." />
       </section>
 
-      <section className="relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)]">
-        <div className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full blur-3xl opacity-20 halo-blue" aria-hidden="true" />
+      <section className="relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)] bg-features">
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-10 md:mb-16">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-10 md:mb-16 scale-pc-text">
             <span className="block text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] mb-3 text-[var(--accent-primary)]">Nos chiffres</span>
             <h2 className="text-2xl md:text-4xl font-semibold leading-tight mb-3 max-w-3xl text-[var(--text-primary)]">Des résultats <span className="text-[var(--accent-primary)]">concrets</span>,<br />mesurés sur le terrain.</h2>
             <div className="h-0.5 w-16 mb-4 bg-[var(--accent-primary)]" />
@@ -345,7 +299,7 @@ export default function LandingPage() {
             ].map((stat, index) => {
               const borderClass = index === 1 ? "border-l border-[var(--border-subtle)]" : index === 2 ? "border-t md:border-t-0 md:border-l border-[var(--border-subtle)]" : index === 3 ? "border-l border-t md:border-t-0 border-[var(--border-subtle)]" : "";
               return (
-                <motion.div key={index} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: index * 0.1 }} className={`flex flex-col items-center justify-center px-3 sm:px-4 md:px-6 py-7 md:py-4 text-center ${borderClass}`}>
+                <motion.div key={index} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: index * 0.1 }} className={`flex flex-col items-center justify-center px-3 sm:px-4 md:px-6 py-7 md:py-4 text-center scale-pc-text ${borderClass}`}>
                   <p className="text-3xl sm:text-4xl md:text-6xl font-semibold leading-none tracking-tight text-[var(--text-primary)]"><AnimatedCounter value={stat.value} suffix={stat.suffix} /></p>
                   <p className="mt-2.5 md:mt-4 text-[10px] md:text-xs uppercase tracking-[0.15em] font-medium leading-snug text-[var(--text-muted)]">{stat.label}</p>
                 </motion.div>
@@ -355,18 +309,17 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <div className="relative overflow-hidden bg-[var(--bg-deep)]">
+      <div className="relative overflow-hidden bg-[var(--bg-deep)] bg-mia">
         <EntrepreneursCarousel />
       </div>
 
-      <section className="bg-[var(--bg-deep)]">
-        <TrustpilotCarousel reviews={section2Reviews} title={<span className="block text-left text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)]">Des résultats qui parlent <span className="text-[var(--accent-primary)]">d&apos;eux-mêmes</span></span>} footerNote="Note de 4.7/5 sur 289 avis." />
+      <section className="bg-sec-premium bg-testimonials">
+        <TrustpilotCarousel reviews={section2Reviews} title={<span className="block text-left text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] scale-pc-text">Des résultats qui parlent <span className="text-[var(--accent-primary)]">d&apos;eux-mêmes</span></span>} footerNote="Note de 4.7/5 sur 289 avis." />
       </section>
 
-      <section className="relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)]">
-        <div className="pointer-events-none absolute -top-32 left-1/2 h-[500px] w-[500px] -translate-x-1/2 rounded-full blur-[120px] opacity-15 halo-violet" aria-hidden="true" />
+      <section className="relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)] bg-testimonials">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-12 md:mb-20">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-12 md:mb-20 scale-pc-text">
             <p className="text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] mb-3 text-[var(--accent-primary)]">Qui sommes-nous</p>
             <h2 className="text-2xl md:text-4xl font-semibold leading-tight text-[var(--text-primary)] mb-3 max-w-3xl">Construire l&apos;infrastructure de<br /><span className="text-[var(--accent-primary)]">croissance de l&apos;Afrique</span></h2>
             <p className="text-xs md:text-sm leading-relaxed max-w-2xl text-[var(--text-secondary)]">Découvrez notre mission, notre vision et l&apos;engagement qui guide chaque ligne de code que nous écrivons.</p>
@@ -374,7 +327,7 @@ export default function LandingPage() {
           <div className="relative">
             {aboutBlocks.map((block, index) => (
               <div key={index} className="sticky" style={{ top: `${100 + index * 24}px` }}>
-                <motion.div initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.3 }} transition={{ duration: 0.6, ease: "easeOut" }} className="relative mb-8 overflow-hidden rounded-[var(--radius-lg)] border border-gray-100 bg-white p-6 md:p-10 shadow-xl transition-transform hover:-translate-y-1 duration-300">
+                <motion.div initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.3 }} transition={{ duration: 0.6, ease: "easeOut" }} className="relative mb-8 overflow-hidden rounded-[var(--radius-lg)] border border-gray-100 bg-white p-6 md:p-10 shadow-xl transition-transform hover:-translate-y-1 duration-300 scale-pc-card">
                   <span className="pointer-events-none absolute -top-4 right-2 select-none font-bold leading-none text-[#F4511E]/10" style={{ fontSize: "clamp(120px, 22vw, 220px)", fontWeight: 900, letterSpacing: "-0.05em" }} aria-hidden="true">{block.badge}</span>
                   <div className="relative text-left">
                     <h3 className="mb-3 text-lg md:text-2xl font-bold text-[#050A2B] leading-tight">{block.title}</h3>
@@ -387,10 +340,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="relative z-10 py-16 md:py-24 bg-[var(--bg-deep)] overflow-hidden">
-        <div className="pointer-events-none absolute bottom-0 left-0 h-[400px] w-[400px] rounded-full blur-[100px] opacity-10 halo-blue" aria-hidden="true" />
+      <section className="relative z-10 py-16 md:py-24 bg-[var(--bg-deep)] bg-testimonials overflow-hidden">
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-left">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="scale-pc-text">
             <p className="text-sm md:text-base font-serif italic mb-2 text-[var(--text-secondary)]">Une lettre de notre fondateur</p>
             <h2 className="text-3xl md:text-5xl font-serif text-[var(--text-primary)] leading-tight mb-8">L'exigence au service de <span className="text-[var(--accent-primary)]">l'Afrique</span></h2>
             <div className="space-y-5 text-left text-[15px] md:text-[16px] leading-relaxed text-[var(--text-secondary)]">
@@ -408,10 +360,9 @@ export default function LandingPage() {
       </section>
 
       {/* Section Pricing */}
-      <section id="pricing" className="relative z-10 py-12 md:py-20 px-4 sm:px-6 overflow-hidden bg-[var(--bg-deep)]">
-        <div className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full blur-3xl opacity-20 halo-violet" aria-hidden="true" />
+      <section id="pricing" className="relative z-10 py-12 md:py-20 px-4 sm:px-6 overflow-hidden bg-[var(--bg-deep)] bg-pricing">
         <div className="relative max-w-6xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10 md:mb-14">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10 md:mb-14 scale-pc-text">
             <h2 className="text-2xl md:text-4xl font-semibold leading-tight text-[var(--text-primary)] mb-3">
               Investissez dans votre <span className="text-[var(--accent-primary)]">croissance</span>
             </h2>
@@ -420,7 +371,7 @@ export default function LandingPage() {
             </p>
           </motion.div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 w-full items-stretch max-w-md mx-auto md:max-w-none">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 w-full items-stretch max-w-md mx-auto md:max-w-none relative z-10">
             <PricingCard plan={pricingPlans[0]} currency={currency} currentUser={currentUser} router={router} />
             <PricingCard plan={pricingPlans[1]} currency={currency} currentUser={currentUser} router={router} />
             <PricingCard plan={pricingPlans[2]} currency={currency} currentUser={currentUser} router={router} />
@@ -428,18 +379,23 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Section À la une (juste après Pricing) */}
+      <div className="bg-sec-premium bg-blog">
+        <AcademyCarousel />
+      </div>
+
       {/* Section FAQ */}
-      <section id="faq" className="relative z-10 py-12 md:py-20 px-4 sm:px-6 bg-[var(--bg-deep)]">
+      <section id="faq" className="relative z-10 py-12 md:py-20 px-4 sm:px-6 bg-[var(--bg-deep)] bg-testimonials">
         <div className="max-w-3xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-8 md:mb-12">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-8 md:mb-12 scale-pc-text">
             <h2 className="text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] mb-2">Questions <span className="text-[var(--accent-primary)]">fréquentes</span></h2>
             <p className="text-xs md:text-sm leading-relaxed text-[var(--text-secondary)]">Tout ce que vous devez savoir avant de commencer.</p>
           </motion.div>
           <div className="space-y-3">
             {faqData.map((faq, index) => (
-              <motion.div key={index} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl border border-gray-200 overflow-hidden bg-white shadow-sm">
-                <button onClick={() => setOpenFaq(openFaq === index ? null : index)} className="w-full flex items-center justify-between p-4 md:p-5 text-left hover:bg-gray-50 transition-colors">
-                  <span className="text-xs md:text-sm font-semibold text-black pr-4 leading-snug">{faq.question}</span>
+              <motion.div key={index} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl border border-gray-200 overflow-hidden bg-white shadow-sm scale-pc-card">
+                <button onClick={() => setOpenFaq(openFaq === index ? null : index)} className="w-full flex items-center justify-between p-4 md:p-6 text-left hover:bg-gray-50 transition-colors">
+                  <span className="text-xs md:text-base font-semibold text-black pr-4 leading-snug">{faq.question}</span>
                   <motion.div animate={{ rotate: openFaq === index ? 45 : 0 }} transition={{ duration: 0.3, ease: "easeInOut" }}>
                     <Plus className="h-4 w-4 md:h-5 md:w-5 flex-shrink-0 text-gray-500" strokeWidth={2} />
                   </motion.div>
@@ -447,7 +403,7 @@ export default function LandingPage() {
                 <AnimatePresence initial={false}>
                   {openFaq === index && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: "easeInOut" }} className="overflow-hidden">
-                      <div className="px-4 md:px-5 pb-4 md:pb-5"><p className="text-xs md:text-sm leading-relaxed text-left text-gray-600">{faq.answer}</p></div>
+                      <div className="px-4 md:px-6 pb-4 md:pb-6"><p className="text-xs md:text-sm leading-relaxed text-left text-gray-600">{faq.answer}</p></div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -458,18 +414,18 @@ export default function LandingPage() {
       </section>
 
       {/* Section "Prêt à préparer..." */}
-      <section className="relative z-10 py-16 md:py-20 px-4 sm:px-6 overflow-hidden bg-[var(--bg-deep)]">
-        <div className="max-w-3xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6 md:p-10 bg-[var(--surface-card)] shadow-[var(--shadow-card)]">
-            <div className="text-left mb-6">
-              <h2 className="text-xl md:text-3xl font-bold leading-tight mb-3 text-[var(--text-primary)]">Prêt à préparer votre <span className="text-[var(--accent-primary)]">prochaine campagne ?</span></h2>
+      <section className="relative z-10 py-16 md:py-24 px-4 sm:px-6 overflow-hidden bg-[var(--bg-deep)] bg-cta-final">
+        <div className="max-w-3xl mx-auto relative z-10">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6 md:p-12 bg-[var(--surface-card)] shadow-[var(--shadow-card)] scale-pc-text">
+            <div className="text-left mb-6 md:mb-8">
+              <h2 className="text-xl md:text-3xl lg:text-4xl font-bold leading-tight mb-3 text-[var(--text-primary)]">Prêt à préparer votre <span className="text-[var(--accent-primary)]">prochaine campagne ?</span></h2>
               <p className="text-sm md:text-base max-w-xl leading-relaxed text-[var(--text-secondary)]">Votre stratégie commence ici. Obtenez une intelligence marché et un plan d&apos;exécution complet.</p>
             </div>
-            <div className="flex flex-col gap-3">
-              <button onClick={scrollToPricing} className="group w-full inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-[22px] h-[40px] md:h-[48px] text-[13px] md:text-[15px] font-bold text-white shadow-[var(--shadow-glow-orange)] transition-all duration-200 hover:bg-[var(--accent-secondary)] hover:scale-[1.02]">
+            <div className="flex flex-col md:flex-row gap-3 md:gap-4">
+              <button onClick={scrollToPricing} className="group flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-[22px] h-[48px] md:h-[56px] text-[13px] md:text-base font-bold text-white shadow-[var(--shadow-glow-orange)] transition-all duration-200 hover:bg-[var(--accent-secondary)] hover:scale-[1.02]">
                 Voir les tarifs <MoveRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
               </button>
-              <Link href="/signup" className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-white px-[22px] h-[40px] md:h-[48px] text-[13px] md:text-[15px] font-semibold text-black transition-all duration-200 hover:bg-gray-100">
+              <Link href="/signup" className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-white px-[22px] h-[48px] md:h-[56px] text-[13px] md:text-base font-semibold text-black transition-all duration-200 hover:bg-gray-100">
                 Accéder au Dashboard
               </Link>
             </div>
@@ -477,49 +433,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ============================================================ */}
-      {/* SECTION "À LA UNE" DÉPLACÉE ICI, JUSTE AVANT LE FOOTER */}
-      {/* ============================================================ */}
-      <div className="bg-[var(--bg-deep)] relative academy-overrides">
-        <style jsx global>{`
-          .academy-overrides article, 
-          .academy-overrides .border, 
-          .academy-overrides [class*="rounded-"] {
-            border: none !important;
-            background: transparent !important;
-            box-shadow: none !important;
-          }
-          .academy-overrides button[aria-label*="Next"], 
-          .academy-overrides button[aria-label*="Prev"],
-          .academy-overrides .slick-arrow,
-          .academy-overrides .embla__button,
-          .academy-overrides button.absolute {
-            display: none !important;
-          }
-          .academy-overrides p,
-          .academy-overrides span,
-          .academy-overrides h3,
-          .academy-overrides h4 {
-            color: #ffffff !important;
-          }
-          .academy-overrides h2 {
-            color: #ffffff !important;
-          }
-          .academy-overrides h2 span {
-            color: var(--accent-primary) !important;
-          }
-          .academy-overrides a[href*="academy"],
-          .academy-overrides .cta-button,
-          .academy-overrides a.bg-primary {
-            background-color: var(--accent-primary) !important;
-            color: #ffffff !important;
-          }
-        `}</style>
-        <AcademyCarousel />
-      </div>
-
-      {/* Footer original */}
-      <div className="bg-[var(--bg-secondary)]">
+      {/* Footer */}
+      <div className="bg-[var(--bg-deep)] bg-footer">
         <GlobalFooter />
       </div>
 

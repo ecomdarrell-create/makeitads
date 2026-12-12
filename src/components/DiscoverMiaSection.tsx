@@ -31,18 +31,13 @@ const outputs = [
 
 export default function DiscoverMiaSection() {
   return (
-    // ✅ FOND SOMBRE pour cohérence avec les autres sections
-    <section id="decouvrir-mia" className="relative z-10 py-16 md:py-24 bg-[var(--bg-deep)] overflow-hidden">
+    <section id="decouvrir-mia" className="bg-sec-premium bg-mia py-16 md:py-24">
       
-      {/* Halos lumineux subtils en arrière-plan */}
-      <div className="pointer-events-none absolute -top-32 right-0 h-[500px] w-[500px] rounded-full blur-[120px] opacity-15 halo-violet" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-0 left-0 h-[400px] w-[400px] rounded-full blur-[100px] opacity-10 halo-blue" aria-hidden="true" />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
         
         {/* BLOC A : PRÉSENTATION DE MIA */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-center mb-16 md:mb-24">
-          <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="text-left">
+          <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="text-left scale-pc-text">
             <h2 className="text-2xl md:text-4xl font-bold text-[var(--text-primary)] leading-tight mb-3">
               Découvrez <span className="text-[var(--accent-primary)]">MIA</span>
             </h2>
@@ -52,8 +47,8 @@ export default function DiscoverMiaSection() {
             <p className="text-sm md:text-base text-[var(--text-secondary)] leading-relaxed mb-6">
               MIA est l'assistante intelligente intégrée à MakeItAds. Elle accompagne les entrepreneurs dans l'analyse de leur activité, la compréhension de leur marché et la préparation de stratégies publicitaires structurées, adaptées à leurs objectifs réels et au contexte local.
             </p>
-            <Link href="/dashboard/generate" className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition-all hover:bg-[var(--accent-secondary)] hover:scale-[1.02]">
-              Tester MIA <ArrowRight className="h-4 w-4" />
+            <Link href="/dashboard/generate" className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 md:px-8 md:py-4 text-sm md:text-base font-bold text-white shadow-lg shadow-orange-500/20 transition-all hover:bg-[var(--accent-secondary)] hover:scale-[1.02]">
+              Tester MIA <ArrowRight className="h-4 w-4 md:h-5 md:w-5" />
             </Link>
           </motion.div>
 
@@ -65,8 +60,7 @@ export default function DiscoverMiaSection() {
             className="relative flex justify-center lg:justify-end"
           >
             <div className="relative w-full max-w-[320px] md:max-w-[450px]">
-              {/* Halo lumineux derrière l'avatar MIA */}
-              <div className="absolute inset-0 rounded-full blur-3xl opacity-30 halo-orange" aria-hidden="true" />
+              <div className="absolute inset-0 rounded-full blur-3xl opacity-30 halo-orange animate-pulse-glow" aria-hidden="true" />
               <Image 
                 src="/images/mia-avatar.png" 
                 alt="MIA, assistante marketing MakeItAds" 
@@ -85,7 +79,7 @@ export default function DiscoverMiaSection() {
 
         {/* BLOC B : LES 6 CAPACITÉS DE MIA */}
         <div className="mb-16 md:mb-24">
-          <div className="text-left mb-8 md:mb-12">
+          <div className="text-left mb-8 md:mb-12 scale-pc-text">
             <h3 className="text-xl md:text-3xl font-bold text-[var(--text-primary)] mb-3">Ce que <span className="text-[var(--accent-primary)]">MIA</span> sait faire</h3>
             <p className="text-sm md:text-base text-[var(--text-secondary)] max-w-2xl">Une suite complète d'outils d'analyse pour transformer vos idées en plan d'action.</p>
           </div>
@@ -97,10 +91,9 @@ export default function DiscoverMiaSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1, duration: 0.5 }}
-                // ✅ CARTE BLANCHE avec ombre pour ressortir du fond sombre
-                className="group relative rounded-2xl border border-gray-100 bg-white p-4 md:p-6 shadow-xl transition-all duration-300 hover:-translate-y-1"
+                className="group relative rounded-2xl border border-gray-100 bg-white p-4 md:p-7 shadow-xl transition-all duration-300 hover:-translate-y-1 scale-pc-card"
               >
-                <h4 className="text-sm md:text-lg font-bold text-[#050A2B] mb-1.5 md:mb-2">{cap.title}</h4>
+                <h4 className="text-sm md:text-lg font-bold text-[#050A2B] mb-1.5 md:mb-3">{cap.title}</h4>
                 <p className="text-[11px] md:text-sm text-gray-600 leading-relaxed">{cap.desc}</p>
               </motion.div>
             ))}
@@ -108,7 +101,7 @@ export default function DiscoverMiaSection() {
         </div>
 
         {/* BLOC C : COMMENT FONCTIONNE MIA ? */}
-        <div className="mb-16 md:mb-24">
+        <div className="mb-16 md:mb-24 scale-pc-text">
           <div className="text-left mb-8 md:mb-12">
             <h3 className="text-xl md:text-3xl font-bold text-[var(--text-primary)] mb-3">Comment fonctionne <span className="text-[var(--accent-primary)]">MIA</span> ?</h3>
             <p className="text-sm md:text-base text-[var(--text-secondary)] max-w-2xl">Un processus simple en 4 étapes pour passer de l'idée à la stratégie.</p>
@@ -118,24 +111,21 @@ export default function DiscoverMiaSection() {
 
         {/* BLOC D & E : CE QUE MIA PRODUIT & BÉNÉFICES */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-12 mb-16 md:mb-24">
-          {/* ✅ Carte blanche */}
-          <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-2xl md:rounded-3xl border border-gray-100 bg-white p-5 md:p-8 shadow-xl">
+          <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-2xl md:rounded-3xl border border-gray-100 bg-white p-5 md:p-8 shadow-xl scale-pc-card">
             <h3 className="text-lg md:text-xl font-bold text-[#050A2B] mb-5 md:mb-6">Ce que vous recevez concrètement</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               {outputs.map((item, i) => (
                 <div key={i} className="flex items-start gap-2.5">
-                  {/* ✅ Check orange au lieu de vert */}
-                  <CheckCircle2 className="h-4 w-4 text-[var(--accent-primary)] mt-0.5 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5 text-[var(--accent-primary)] mt-0.5 shrink-0" />
                   <span className="text-[11px] md:text-sm font-medium text-gray-700">{item}</span>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* ✅ Carte blanche */}
-          <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-2xl md:rounded-3xl border border-gray-100 bg-white p-5 md:p-8 shadow-xl">
+          <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="rounded-2xl md:rounded-3xl border border-gray-100 bg-white p-5 md:p-8 shadow-xl scale-pc-card">
             <h3 className="text-lg md:text-xl font-bold text-[#050A2B] mb-5 md:mb-6">La différence MakeItAds</h3>
-            <div className="space-y-3 md:space-y-4">
+            <div className="space-y-3 md:space-y-5">
               {[
                 { title: "Plus de clarté", desc: "Fini le brouillard. Vous savez exactement où aller et comment y parvenir." },
                 { title: "Une meilleure préparation", desc: "Une stratégie structurée vaut mieux que 100 heures d'improvisation." },
