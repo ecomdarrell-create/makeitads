@@ -68,11 +68,11 @@ export function AcademyCarousel() {
     return (
       <section className="py-16 md:py-24" style={{ backgroundColor: "var(--ml-bg)" }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="h-4 w-32 rounded bg-white animate-pulse mb-3" />
-          <div className="h-8 w-72 rounded bg-white animate-pulse mb-8" />
+          <div className="h-4 w-32 rounded bg-[var(--ml-surface)] animate-pulse mb-3" />
+          <div className="h-8 w-72 rounded bg-[var(--ml-surface)] animate-pulse mb-8" />
           <div className="flex gap-4 overflow-hidden">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="flex-shrink-0 w-[260px] sm:w-[300px] h-[320px] rounded-[var(--ml-radius-md)] bg-white animate-pulse" />
+              <div key={i} className="flex-shrink-0 w-[260px] sm:w-[300px] h-[320px] rounded-[var(--ml-radius-md)] bg-[var(--ml-surface)] animate-pulse" />
             ))}
           </div>
         </div>
@@ -101,7 +101,7 @@ export function AcademyCarousel() {
               onClick={() => scroll('left')}
               disabled={!canScrollLeft}
               aria-label="Précédent"
-              className="flex h-9 w-9 items-center justify-center rounded-full border bg-white text-[var(--ml-navy)] transition-all hover:border-[var(--ml-navy)] hover:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex h-9 w-9 items-center justify-center rounded-full border bg-[var(--ml-surface)] text-[var(--ml-navy)] transition-all hover:border-[var(--ml-orange)] disabled:opacity-30 disabled:cursor-not-allowed"
               style={{ borderColor: "var(--ml-border)" }}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -110,7 +110,7 @@ export function AcademyCarousel() {
               onClick={() => scroll('right')}
               disabled={!canScrollRight}
               aria-label="Suivant"
-              className="flex h-9 w-9 items-center justify-center rounded-full border bg-white text-[var(--ml-navy)] transition-all hover:border-[var(--ml-navy)] hover:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed"
+              className="flex h-9 w-9 items-center justify-center rounded-full border bg-[var(--ml-surface)] text-[var(--ml-navy)] transition-all hover:border-[var(--ml-orange)] disabled:opacity-30 disabled:cursor-not-allowed"
               style={{ borderColor: "var(--ml-border)" }}
             >
               <ChevronRight className="h-4 w-4" />
@@ -124,11 +124,11 @@ export function AcademyCarousel() {
               key={post.id}
               href={`/insights/${post.slug}`}
               data-card
-              className="group flex-shrink-0 w-[260px] sm:w-[300px] snap-start flex flex-col overflow-hidden rounded-[var(--ml-radius-md)] border bg-[var(--ml-surface)] shadow-[0_2px_8px_rgba(0,9,74,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-[var(--ml-navy)] hover:shadow-md"
+              className="group flex-shrink-0 w-[260px] sm:w-[300px] snap-start flex flex-col overflow-hidden rounded-[var(--ml-radius-md)] border bg-[var(--ml-surface)] shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-1 hover:border-[var(--ml-orange)]"
               style={{ borderColor: "var(--ml-border)" }}
             >
               {post.cover_url && (
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--ml-blue-soft)]/30">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--ml-blue-soft)]">
                   <Image
                     src={post.cover_url}
                     alt={post.title}
@@ -175,8 +175,8 @@ export function AcademyCarousel() {
         <div className="mt-10 flex justify-center">
           <Link
             href="/insights"
-            className="group inline-flex items-center gap-2 rounded-full border bg-white px-5 py-2.5 text-sm font-semibold text-[var(--ml-navy)] shadow-sm transition-all hover:bg-[var(--ml-blue-soft)]"
-            style={{ borderColor: "var(--ml-navy)" }}
+            className="group inline-flex items-center gap-2 rounded-full border bg-[var(--ml-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ml-navy)] shadow-sm transition-all hover:border-[var(--ml-orange)]"
+            style={{ borderColor: "var(--ml-border)" }}
           >
             <BookOpen className="h-4 w-4" />
             Voir tous les articles

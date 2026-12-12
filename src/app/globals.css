@@ -50,6 +50,19 @@
   --z-drawer: 200; --z-modal: 300; --z-tooltip: 500; --z-max: 9999;
   --safe-area-top: env(safe-area-inset-top, 0px); --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-left: env(safe-area-inset-left, 0px); --safe-area-right: env(safe-area-inset-right, 0px);
+
+  /* ═══ Alias --ml-* → thème sombre (utilisés par GlobalFooter et AcademyCarousel) ═══ */
+  --ml-bg: var(--bg-secondary, #0A1140);
+  --ml-surface: var(--surface-card, #0F1850);
+  --ml-navy: var(--text-primary, #FFFFFF);
+  --ml-navy-60: var(--text-secondary, #A0A5C5);
+  --ml-orange: var(--accent-primary, #F4511E);
+  --ml-orange-btn: var(--accent-primary, #F4511E);
+  --ml-border: var(--border-subtle, rgba(255, 255, 255, 0.1));
+  --ml-blue-soft: var(--surface-secondary, #1A2260);
+  --ml-radius-sm: 12px;
+  --ml-radius-md: 20px;
+  --ml-radius-lg: 24px;
 }
 
 @layer base {

@@ -68,20 +68,23 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FFFFFF",
-  colorScheme: "light",
+  themeColor: "#050A2B", // ✅ Modifié pour le thème sombre
+  colorScheme: "dark",   // ✅ Modifié pour le thème sombre
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html 
-      lang="fr" 
-      className={`${poppins.variable} ${inter.variable} ${caveat.variable} antialiased`} 
-      style={{ colorScheme: "light" }} 
+    <html
+      lang="fr"
+      className={`${poppins.variable} ${inter.variable} ${caveat.variable} antialiased`}
+      style={{ colorScheme: "dark" }} // ✅ Modifié pour le thème sombre
       suppressHydrationWarning
     >
-      <body className={`${poppins.className} bg-white text-[#191936] min-h-screen overflow-x-hidden antialiased`} suppressHydrationWarning>
-        <div id="app-root" className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-white">
+      <body
+        className={`${poppins.className} bg-[var(--bg-deep)] text-white min-h-screen overflow-x-hidden antialiased`} // ✅ Modifié
+        suppressHydrationWarning
+      >
+        <div id="app-root" className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[var(--bg-deep)]"> {/* ✅ Modifié */}
           <div className="relative z-10 flex flex-col min-h-screen">
             {children}
           </div>

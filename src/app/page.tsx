@@ -251,8 +251,7 @@ export default function LandingPage() {
   return (
     <main className="min-h-screen overflow-x-hidden selection:bg-[#F4511E]/20 bg-[var(--bg-deep)]">
       
-      {/* Wrapper pour augmenter la hauteur de la navbar UNIQUEMENT sur desktop (md:) */}
-      <div className="[&_nav]:md:min-h-[76px] [&_nav]:md:py-2">
+      <div className="[&_header>div]:md:h-14 [&_header>div]:md:px-5">
         <GlobalNavbar />
       </div>
       
@@ -265,9 +264,7 @@ export default function LandingPage() {
         <HeroSection />
       </div>
 
-      {/* SECTION : ILS PARLENT DE NOUS */}
       <section className="relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)]">
-        {/* Conteneur identique à la navbar pour un alignement parfait */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <motion.div
@@ -285,7 +282,6 @@ export default function LandingPage() {
             </p>
           </motion.div>
 
-          {/* Bannière blanche alignée sur la navbar, padding vertical réduit */}
           <div className="relative w-full bg-white rounded-2xl shadow-xl py-4 md:py-6 overflow-hidden">
             
             <div className="pointer-events-none absolute left-0 top-0 z-10 h-full w-12 md:w-24 bg-gradient-to-r from-white to-transparent" />
@@ -300,7 +296,6 @@ export default function LandingPage() {
                   <img
                     src={media.src}
                     alt={`Logo ${media.name}`}
-                    // Taille réduite au maximum pour ne pas être coupé et rester discret
                     className="max-h-5 md:max-h-6 w-auto object-contain transition-transform duration-300 hover:scale-105"
                     loading="lazy"
                     onError={(e) => {
@@ -433,45 +428,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Section Articles (AcademyCarousel) */}
-      <div className="bg-[var(--bg-deep)] relative academy-overrides">
-        <style jsx global>{`
-          .academy-overrides article, 
-          .academy-overrides .border, 
-          .academy-overrides [class*="rounded-"] {
-            border: none !important;
-            background: transparent !important;
-            box-shadow: none !important;
-          }
-          .academy-overrides button[aria-label*="Next"], 
-          .academy-overrides button[aria-label*="Prev"],
-          .academy-overrides .slick-arrow,
-          .academy-overrides .embla__button,
-          .academy-overrides button.absolute {
-            display: none !important;
-          }
-          .academy-overrides p,
-          .academy-overrides span,
-          .academy-overrides h3,
-          .academy-overrides h4 {
-            color: #ffffff !important;
-          }
-          .academy-overrides h2 {
-            color: #ffffff !important;
-          }
-          .academy-overrides h2 span {
-            color: var(--accent-primary) !important;
-          }
-          .academy-overrides a[href*="academy"],
-          .academy-overrides .cta-button,
-          .academy-overrides a.bg-primary {
-            background-color: var(--accent-primary) !important;
-            color: #ffffff !important;
-          }
-        `}</style>
-        <AcademyCarousel />
-      </div>
-
       {/* Section FAQ */}
       <section id="faq" className="relative z-10 py-12 md:py-20 px-4 sm:px-6 bg-[var(--bg-deep)]">
         <div className="max-w-3xl mx-auto">
@@ -520,6 +476,47 @@ export default function LandingPage() {
           </motion.div>
         </div>
       </section>
+
+      {/* ============================================================ */}
+      {/* SECTION "À LA UNE" DÉPLACÉE ICI, JUSTE AVANT LE FOOTER */}
+      {/* ============================================================ */}
+      <div className="bg-[var(--bg-deep)] relative academy-overrides">
+        <style jsx global>{`
+          .academy-overrides article, 
+          .academy-overrides .border, 
+          .academy-overrides [class*="rounded-"] {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+          }
+          .academy-overrides button[aria-label*="Next"], 
+          .academy-overrides button[aria-label*="Prev"],
+          .academy-overrides .slick-arrow,
+          .academy-overrides .embla__button,
+          .academy-overrides button.absolute {
+            display: none !important;
+          }
+          .academy-overrides p,
+          .academy-overrides span,
+          .academy-overrides h3,
+          .academy-overrides h4 {
+            color: #ffffff !important;
+          }
+          .academy-overrides h2 {
+            color: #ffffff !important;
+          }
+          .academy-overrides h2 span {
+            color: var(--accent-primary) !important;
+          }
+          .academy-overrides a[href*="academy"],
+          .academy-overrides .cta-button,
+          .academy-overrides a.bg-primary {
+            background-color: var(--accent-primary) !important;
+            color: #ffffff !important;
+          }
+        `}</style>
+        <AcademyCarousel />
+      </div>
 
       {/* Footer original */}
       <div className="bg-[var(--bg-secondary)]">
