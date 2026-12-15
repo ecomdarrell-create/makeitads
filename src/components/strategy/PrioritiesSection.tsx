@@ -28,7 +28,7 @@ function renderRichText(text: string): React.ReactNode {
             const innerText = cleanMarkdown(part.slice(2, -2));
             if (!innerText) return null;
             return (
-              <strong key={i} className="font-bold text-[#8B5CF6]">
+              <strong key={i} className="font-bold text-[#F4511E]">
                 {innerText}
               </strong>
             );
@@ -64,16 +64,16 @@ const NIVEAU_STYLES: Record<
     dot: 'bg-red-500',
   },
   'À tester': {
-    badge: 'bg-amber-50 text-amber-700 border-amber-200',
-    dot: 'bg-amber-500',
+    badge: 'bg-orange-50 text-[#F4511E] border-orange-200',
+    dot: 'bg-[#F4511E]',
   },
   'À optimiser': {
-    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    dot: 'bg-indigo-500',
+    badge: 'bg-[#050A2B]/5 text-[#050A2B] border-[#050A2B]/10',
+    dot: 'bg-[#050A2B]',
   },
   'À surveiller': {
-    badge: 'bg-slate-50 text-slate-600 border-slate-200',
-    dot: 'bg-slate-400',
+    badge: 'bg-gray-50 text-[#475569] border-gray-200',
+    dot: 'bg-[#475569]',
   },
 };
 
@@ -81,10 +81,10 @@ export function PrioritiesSection({ priorities }: PrioritiesSectionProps) {
   if (!priorities || priorities.length === 0) return null;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
+    <section className="rounded-xl border border-gray-200 bg-white p-5 md:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
       <div className="mb-4 flex items-center gap-2">
-        <ListChecks className="h-4 w-4 text-[#6366F1]" />
-        <h2 className="text-sm font-semibold text-[#18181B]">
+        <ListChecks className="h-4 w-4 text-[#F4511E]" />
+        <h2 className="text-sm font-semibold text-[#050A2B]">
           Ce que vous devriez faire maintenant
         </h2>
       </div>
@@ -95,12 +95,12 @@ export function PrioritiesSection({ priorities }: PrioritiesSectionProps) {
           return (
             <div
               key={index}
-              className="rounded-lg border border-slate-100 bg-white p-4 shadow-sm"
+              className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
             >
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className={`h-2 w-2 rounded-full ${style.dot}`} />
-                  <span className="text-xs font-semibold text-[#18181B]">
+                  <span className="text-xs font-semibold text-[#050A2B]">
                     {String(index + 1).padStart(2, '0')} — {renderRichText(priority.titre)}
                   </span>
                 </div>
@@ -113,26 +113,26 @@ export function PrioritiesSection({ priorities }: PrioritiesSectionProps) {
 
               <div className="space-y-2">
                 <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
                     Pourquoi
                   </span>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#475569]">
                     {renderRichText(priority.pourquoi)}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
                     Action
                   </span>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#18181B]">
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#050A2B]">
                     {renderRichText(priority.action)}
                   </p>
                 </div>
-                <div className="border-t border-slate-100 pt-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="border-t border-gray-100 pt-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
                     Impact attendu
                   </span>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-700">
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#050A2B]">
                     {renderRichText(priority.impact_attendu)}
                   </p>
                 </div>

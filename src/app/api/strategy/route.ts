@@ -27,11 +27,15 @@ async function generateStrategy(description: string) {
   }
 
   const anthropic = new Anthropic({ apiKey });
+  
+  // ✅ AJOUT DE LA RÈGLE ANTI-TIRETS LONGS DANS LE SYSTÈME
+  const systemPrompt = 'Tu es le conseiller MakeItAds. Réponds en français, distingue les recommandations des résultats mesurés et n’invente aucun chiffre de performance. RÈGLE ABSOLUE : N\'utilise JAMAIS de tiret long (— ou –). Remplace-le par une virgule, un deux-points, un point ou des parenthèses. Pour les intervalles, utilise \'à\' (ex: 5 à 10).';
+
   const response = await anthropic.messages.create({
     model: DEFAULT_AI_CONFIG.model,
     max_tokens: 900,
     temperature: 0.5,
-    system: 'Tu es le conseiller MakeItAds. Réponds en français, distingue les recommandations des résultats mesurés et n’invente aucun chiffre de performance.',
+    system: systemPrompt,
     messages: [{ role: 'user', content: promptTemplate.replace("{description}", description) }],
   });
 

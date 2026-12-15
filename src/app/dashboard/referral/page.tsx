@@ -50,19 +50,48 @@ export default async function ReferralPage() {
     console.warn('Erreur lecture commissions:', e);
   }
 
+  const mailtoBody = `Bonjour l'équipe MakeItAds,
+
+Je souhaite rejoindre le programme partenaire MakeItAds afin de recommander votre plateforme à mon réseau.
+
+Voici quelques informations me concernant :
+- Prénom et nom : ${firstName || ''}
+- Adresse email associée à mon compte MakeItAds : ${userEmail || ''}
+- Pays :
+- Activité ou profession :
+- Audience ou réseau :
+- Canaux de recommandation envisagés :
+
+Je serais heureux de recevoir les informations concernant les conditions de participation.
+
+Cordialement,
+${firstName || '[Votre nom]'}`;
+
+  const mailtoLink = `mailto:support@makeitads.pro?subject=${encodeURIComponent('Candidature au programme partenaire MakeItAds')}&body=${encodeURIComponent(mailtoBody)}`;
+
   return (
-    // ✅ Correction : Fond lavande pâle pour cohérence avec le Dashboard
-    <div className="min-h-screen" style={{ backgroundColor: "var(--ml-bg)" }}>
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-        <BackButton href="/dashboard" label="Retour au dashboard" />
-        <ReferralClient 
-          referralCode={referralCode}
-          partnerStatus={partnerStatus}
-          firstName={firstName}
-          userEmail={userEmail}
-          stats={stats}
-        />
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <BackButton href="/dashboard" label="Retour au dashboard" />
+      
+      {/* ✅ 1. EN-TÊTE SUR LE FOND (Hors des cartes blanches) */}
+      <div className="mb-8 mt-2">
+        <h1 className="text-2xl sm:text-3xl font-bold leading-tight text-[var(--dash-title)]">
+          Faites grandir votre réseau.<br />
+          <span className="text-[#F4511E]">Gagnez grâce à vos recommandations.</span>
+        </h1>
+        <p className="mt-3 text-sm sm:text-base text-[var(--dash-muted)] max-w-2xl leading-relaxed">
+          Recommandez MakeItAds aux entrepreneurs. Chaque souscription payante éligible générée via votre lien vous rapporte une commission récurrente de 20 %.
+        </p>
       </div>
+
+      <ReferralClient 
+        referralCode={referralCode}
+        partnerStatus={partnerStatus}
+        firstName={firstName}
+        userEmail={userEmail}
+        stats={stats}
+        mailtoLink={mailtoLink}
+      />
     </div>
   );
 }

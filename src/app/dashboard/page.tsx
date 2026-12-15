@@ -1,12 +1,10 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 
 import { WelcomeHero } from '@/components/dashboard/WelcomeHero';
 import { MiaWelcomeCard } from '@/components/dashboard/MiaWelcomeCard';
 import { RecentStrategies } from '@/components/dashboard/RecentStrategies';
 import { CreditCenter } from '@/components/dashboard/CreditCenter';
-import { PlanFeatures } from '@/components/dashboard/PlanFeatures';
 import { HealthScore } from '@/components/dashboard/HealthScore';
 import { DashboardTour } from '@/components/dashboard/DashboardTour';
 import { BackButton } from '@/components/ui/BackButton';
@@ -40,7 +38,7 @@ export default async function DashboardPage() {
   const currentPlan = normalizePlanId(profile?.plan);
 
   return (
-    <div className="px-4 py-4 space-y-4 sm:px-6 sm:py-6 sm:space-y-6 max-w-7xl mx-auto">
+    <div className="px-4 py-6 space-y-6 sm:px-6 sm:py-8 sm:space-y-8 max-w-7xl mx-auto">
       <div className="hidden sm:block">
         <BackButton href="/" label="Retour à l'accueil" />
       </div>
@@ -54,14 +52,12 @@ export default async function DashboardPage() {
 
       <MiaWelcomeCard />
 
-      {/* ✅ LES 4 BLOCS KPI ONT ÉTÉ SUPPRIMÉS ICI COMME DEMANDÉ */}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <div className="lg:col-span-2 space-y-4 sm:space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="lg:col-span-2 space-y-6">
           <RecentStrategies strategies={recentStrategies} />
         </div>
 
-        <div className="space-y-4 sm:space-y-5">
+        <div className="space-y-6">
           <CreditCenter 
             balance={creditsBalance} 
             used={creditsUsed} 
@@ -70,7 +66,7 @@ export default async function DashboardPage() {
             currency={userCurrency} 
             plan={currentPlan} 
           />
-          <PlanFeatures currentPlan={currentPlan} currency={userCurrency} />
+          {/* ✅ PlanFeatures a été retiré ici */}
           <HealthScore 
             score={(profile?.first_name && profile?.currency ? 50 : 0) + (totalStrategies > 0 ? 50 : 0)} 
             profileComplete={Boolean(profile?.first_name && profile?.currency)} 

@@ -3,12 +3,13 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Loader2, CheckCircle2, AlertTriangle, Check } from 'lucide-react';
+import { X, Loader2, CheckCircle2, AlertTriangle, Check, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import Image from 'next/image';
 import { PhoneInput, isValidPhoneNumber } from '@/components/auth/PhoneInput';
 
 const NEW_USER_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
+const TELEGRAM_URL = process.env.NEXT_PUBLIC_TELEGRAM_INVITE_URL || '#';
 
 export default function CommunityWidget() {
   const pathname = usePathname();
@@ -37,11 +38,12 @@ export default function CommunityWidget() {
   const refreshStatus = useCallback(async () => {
     if (shouldHide) return;
 
+    // ✅ Vérification "Plus tard" (localStorage)
+    const dismissed = localStorage.getItem('makeitads_community_dismissed');
+    
     const supabase = getSupabase();
     const { data: { user } } = await supabase.auth.getUser();
 
-    // ✅ PAS DE WIDGET POUR LES ANONYMES
-    // On a besoin du prénom pour personnaliser → visiteur non connecté = pas de popup
     if (!user) {
       setIsAdmin(false);
       setFirstName(null);
@@ -50,20 +52,17 @@ export default function CommunityWidget() {
       return;
     }
 
-    // ✅ Détecter un nouvel inscrit → popup rapide
     const isNewUser = user.created_at
       ? new Date(user.created_at).getTime() > Date.now() - NEW_USER_WINDOW_MS
       : false;
     setWidgetDelay(isNewUser ? 0.3 : 2);
 
-    // Lecture du profil
     const { data: profile } = await supabase
       .from('profiles')
       .select('has_joined_telegram, first_name')
       .eq('id', user.id)
       .maybeSingle();
 
-    // ✅ FIX PRÉNOM : fallback sur user_metadata si le profil est vide
     const metaFirst =
       (user.user_metadata?.first_name as string | undefined) ||
       (user.user_metadata?.firstName as string | undefined) ||
@@ -76,6 +75,8 @@ export default function CommunityWidget() {
 
     if (admin) {
       setShowWidget(true);
+    } else if (dismissed === 'true') {
+      setShowWidget(false); // ✅ Mémorise le refus
     } else {
       setShowWidget(profile?.has_joined_telegram !== true);
     }
@@ -120,31 +121,25 @@ export default function CommunityWidget() {
         }),
       });
 
-      if (!response.ok) throw new Error("Erreur lors de l'envoi");
-
       const data = await response.json();
-      const serverConfirmed = data?.hasJoinedTelegram === true;
 
-      if (!serverConfirmed && !isAdmin) {
-        console.error('[CommunityWidget] API OK mais has_joined_telegram non persisté.');
-        setError(
-          "Ta demande a bien été enregistrée, mais la validation n'a pas pu être confirmée. Réessaie dans un instant."
-        );
-        setLoading(false);
-        return;
+      if (!response.ok) {
+        throw new Error(data.error || "Erreur lors de l'envoi");
       }
 
       setSuccess(true);
-      setTimeout(() => {
-        setIsOpen(false);
-        if (!isAdmin) setShowWidget(false);
-      }, 3000);
-    } catch (err) {
+    } catch (err: any) {
       console.error('🚨 handleSubmit error:', err);
-      setError('Une erreur est survenue. Réessayez.');
+      setError(err.message || 'Une erreur est survenue. Réessayez.');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleLater = () => {
+    localStorage.setItem('makeitads_community_dismissed', 'true');
+    setIsOpen(false);
+    setShowWidget(false);
   };
 
   if (shouldHide || !ready || !showWidget) return null;
@@ -158,7 +153,7 @@ export default function CommunityWidget() {
 
   return (
     <>
-      {/* BOUTON FLOTTANT — safe-area iPhone PWA + délai adaptatif */}
+      {/* BOUTON FLOTTANT */}
       <motion.button
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -168,7 +163,7 @@ export default function CommunityWidget() {
         style={{ bottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
         aria-label="Rejoindre la communauté MakeItAds"
       >
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full shadow-[0_8px_30px_rgba(99,102,241,0.25)] ring-1 ring-slate-200/50 bg-white">
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_8px_32px_rgba(0,0,0,0.12)] ring-1 ring-gray-200">
           <Image
             src="/logos/community-icon.png"
             alt="MakeItAds"
@@ -187,16 +182,16 @@ export default function CommunityWidget() {
       {/* POPUP */}
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 px-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#050A2B]/60 px-4 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-[370px] max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-2xl"
+              className="relative w-full max-w-[370px] max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-[0_8px_32px_rgba(0,0,0,0.12)]"
             >
               <button
                 onClick={() => setIsOpen(false)}
-                className="absolute right-3 top-3 z-10 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-3 z-10 rounded-full p-1.5 text-[#475569] transition-colors hover:bg-gray-100 hover:text-[#050A2B]"
                 aria-label="Fermer"
               >
                 <X className="h-5 w-5" />
@@ -207,94 +202,114 @@ export default function CommunityWidget() {
                   <Image src="/logos/community-icon.png" alt="Logo" width={48} height={48} className="object-contain" unoptimized />
                 </div>
 
-                {/* ✅ TITRE avec prénom réel (fallback metadata) */}
-                <h2 className="mb-2 text-[17px] font-bold text-[#0F172A] leading-tight">
-                  {firstName ? `${firstName}, rejoignez le ` : 'Rejoignez le '}
-                  <span className="text-black">MakeIt</span>
-                  <span className="text-[#7C3AED]">Ads</span> Business Club.
-                </h2>
+                {!success ? (
+                  <>
+                    <h2 className="mb-2 text-[17px] font-bold text-[#050A2B] leading-tight">
+                      {firstName ? `${firstName}, rejoignez le ` : 'Rejoignez le '}
+                      <span className="text-[#050A2B]">MakeIt</span>
+                      <span className="text-[#F4511E]">Ads</span> Business Club.
+                    </h2>
 
-                {/* ✅ Phrase d'accroche en violet fort */}
-                <p className="text-[13px] font-bold text-[#7C3AED] mb-2 leading-snug">
-                  Ne développez plus votre activité au hasard.
-                </p>
+                    <p className="text-[13px] font-bold text-[#F4511E] mb-2 leading-snug">
+                      Ne développez plus votre activité au hasard.
+                    </p>
 
-                {/* ✅ Mots-clés violet fort */}
-                <p className="text-[11px] text-slate-500 mb-4 leading-snug">
-                  Rejoignez{' '}
-                  <strong className="text-[#7C3AED] font-bold">gratuitement</strong>{' '}
-                  notre communauté{' '}
-                  <strong className="text-[#7C3AED] font-bold">Telegram</strong>{' '}
-                  et accédez à des ressources pour mieux comprendre la publicité,
-                  attirer des clients et faire grandir votre business.
-                </p>
+                    <p className="text-[11px] text-[#475569] mb-4 leading-snug">
+                      Rejoignez{' '}
+                      <strong className="text-[#F4511E] font-bold">gratuitement</strong>{' '}
+                      notre communauté{' '}
+                      <strong className="text-[#F4511E] font-bold">Telegram</strong>{' '}
+                      et accédez à des ressources pour mieux comprendre la publicité,
+                      attirer des clients et faire grandir votre business.
+                    </p>
 
-                {success ? (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 mt-2">
-                    <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500 mb-2" />
-                    <p className="text-sm font-semibold text-emerald-800">Demande envoyée !</p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-3 text-left">
-                    <div className="space-y-1.5 mb-2">
-                      {benefits.map((benefit, i) => (
-                        <div key={i} className="flex items-start gap-2">
-                          <Check className="h-3.5 w-3.5 text-[#6366F1] shrink-0 mt-0.5" />
-                          <span className="text-[10px] text-slate-600 leading-tight">{benefit}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label className="mb-1 block text-[11px] font-medium text-slate-700">
-                        Numéro WhatsApp *
-                      </label>
-                      <PhoneInput
-                        id="widget-phone"
-                        value={phone}
-                        onChange={setPhone}
-                        placeholder="237 XXXXXXXXX"
-                      />
-                    </div>
-
-                    <label className="flex cursor-pointer items-start gap-1.5 text-[10px] text-slate-500 leading-tight">
-                      <input
-                        type="checkbox"
-                        checked={consent}
-                        onChange={(e) => setConsent(e.target.checked)}
-                        className="mt-0.5 rounded border-slate-300 text-[#6366F1] focus:ring-[#6366F1]"
-                      />
-                      <span>J'accepte que MakeItAds utilise mon numéro pour me transmettre mon invitation.</span>
-                    </label>
-
-                    {error && (
-                      <div className="flex items-center gap-1.5 rounded-lg bg-red-50 p-1.5 text-[10px] text-red-600">
-                        <AlertTriangle className="h-3 w-3 shrink-0" /> {error}
+                    <form onSubmit={handleSubmit} className="space-y-3 text-left">
+                      <div className="space-y-1.5 mb-2">
+                        {benefits.map((benefit, i) => (
+                          <div key={i} className="flex items-start gap-2">
+                            <Check className="h-3.5 w-3.5 text-[#F4511E] shrink-0 mt-0.5" />
+                            <span className="text-[10px] text-[#475569] leading-tight">{benefit}</span>
+                          </div>
+                        ))}
                       </div>
-                    )}
 
-                    <div className="flex flex-col gap-2 pt-1">
-                      <button
-                        type="submit"
-                        disabled={loading}
-                        className="flex w-full items-center justify-center gap-2 rounded-full bg-[#6366F1] py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#5558e6] disabled:opacity-50 transition-colors sm:py-2.5 sm:text-[13px]"
-                      >
-                        {loading ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          'Recevoir mon invitation'
-                        )}
-                      </button>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-medium text-[#475569]">
+                          Numéro WhatsApp *
+                        </label>
+                        <PhoneInput
+                          id="widget-phone"
+                          value={phone}
+                          onChange={setPhone}
+                          placeholder="237 XXXXXXXXX"
+                        />
+                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setIsOpen(false)}
-                        className="w-full rounded-full border border-slate-200 bg-white py-1.5 text-[10.5px] font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors sm:py-2 sm:text-[11.5px]"
-                      >
-                        Plus tard
-                      </button>
+                      <label className="flex cursor-pointer items-start gap-1.5 text-[10px] text-[#475569] leading-tight">
+                        <input
+                          type="checkbox"
+                          checked={consent}
+                          onChange={(e) => setConsent(e.target.checked)}
+                          className="mt-0.5 rounded border-gray-300 text-[#F4511E] focus:ring-2 focus:ring-[#F4511E]/20"
+                        />
+                        <span>J'accepte que MakeItAds utilise mon numéro pour me transmettre mon invitation.</span>
+                      </label>
+
+                      {error && (
+                        <div className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 p-1.5 text-[10px] text-red-700">
+                          <AlertTriangle className="h-3 w-3 shrink-0" /> {error}
+                        </div>
+                      )}
+
+                      <div className="flex flex-col gap-2 pt-1">
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#F4511E] py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#d93a10] disabled:opacity-50 transition-colors sm:py-2.5 sm:text-[13px]"
+                        >
+                          {loading ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            'Recevoir mon invitation'
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleLater}
+                          className="w-full rounded-full bg-[#000000] py-1.5 text-[10.5px] font-semibold text-white hover:bg-[#1a1a1a] transition-colors sm:py-2 sm:text-[11.5px]"
+                        >
+                          Plus tard
+                        </button>
+                      </div>
+                    </form>
+                  </>
+                ) : (
+                  // ✅ NOUVEL ÉCRAN DE SUCCÈS
+                  <div className="text-center space-y-4 py-2">
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
+                      <CheckCircle2 className="h-8 w-8 text-green-600" />
                     </div>
-                  </form>
+                    <h3 className="text-lg font-bold text-[#050A2B]">Demande envoyée !</h3>
+                    <p className="text-sm text-[#475569] leading-relaxed">
+                      Le lien d'invitation vous a également été envoyé par email.
+                    </p>
+                    <a
+                      href={TELEGRAM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-full bg-[#F4511E] py-3 text-sm font-bold text-white transition-all hover:bg-[#d93a10] shadow-md shadow-[#F4511E]/20"
+                    >
+                      Rejoindre sur Telegram
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
+                    <button
+                      onClick={() => { setIsOpen(false); setShowWidget(false); }}
+                      className="text-xs text-[#475569] hover:text-[#050A2B] underline transition-colors"
+                    >
+                      Fermer cette fenêtre
+                    </button>
+                  </div>
                 )}
               </div>
             </motion.div>

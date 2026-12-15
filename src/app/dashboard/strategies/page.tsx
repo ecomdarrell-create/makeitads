@@ -20,10 +20,10 @@ export default async function StrategiesPage() {
       <BackButton href="/dashboard" label="Retour au dashboard" />
 
       <div className="mb-5">
-        <h1 className="mb-1 text-lg font-semibold text-[#111827] sm:text-xl">
+        <h1 className="mb-1 text-lg font-semibold text-[var(--dash-title)] sm:text-xl">
           Vos stratégies
         </h1>
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-[var(--dash-muted)]">
           Retrouvez, filtrez et gérez l&apos;ensemble de vos stratégies générées.
         </p>
       </div>

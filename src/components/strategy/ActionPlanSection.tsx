@@ -28,7 +28,7 @@ function renderRichText(text: string): React.ReactNode {
             const innerText = cleanMarkdown(part.slice(2, -2));
             if (!innerText) return null;
             return (
-              <strong key={i} className="font-bold text-[#8B5CF6]">
+              <strong key={i} className="font-bold text-[#F4511E]">
                 {innerText}
               </strong>
             );
@@ -61,10 +61,10 @@ export function ActionPlanSection({ plan }: ActionPlanSectionProps) {
   const phases: Phase[] = [plan.phase_1, plan.phase_2, plan.phase_3];
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
+    <section className="rounded-xl border border-gray-200 bg-white p-5 md:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
       <div className="mb-4 flex items-center gap-2">
-        <Calendar className="h-4 w-4 text-[#6366F1]" />
-        <h2 className="text-sm font-semibold text-[#18181B]">
+        <Calendar className="h-4 w-4 text-[#F4511E]" />
+        <h2 className="text-sm font-semibold text-[#050A2B]">
           Plan d&apos;exécution recommandé
         </h2>
       </div>
@@ -73,18 +73,18 @@ export function ActionPlanSection({ plan }: ActionPlanSectionProps) {
         {phases.map((phase, index) => (
           <div
             key={index}
-            className="rounded-lg border border-slate-100 bg-slate-50/40 p-4"
+            className="rounded-lg border border-gray-200 bg-gray-50 p-4"
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#6366F1] text-[10px] font-bold text-white">
+                <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#F4511E] text-[10px] font-bold text-white">
                   {index + 1}
                 </div>
-                <h3 className="text-xs font-semibold text-[#18181B]">
+                <h3 className="text-xs font-semibold text-[#050A2B]">
                   {renderRichText(phase.titre)}
                 </h3>
               </div>
-              <span className="shrink-0 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[9px] font-semibold text-slate-600">
+              <span className="shrink-0 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[9px] font-semibold text-[#475569]">
                 {phase.duree}
               </span>
             </div>
@@ -93,9 +93,9 @@ export function ActionPlanSection({ plan }: ActionPlanSectionProps) {
               {phase.actions.map((action, i) => (
                 <li
                   key={i}
-                  className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-700"
+                  className="flex items-start gap-2 text-[11px] leading-relaxed text-[#475569]"
                 >
-                  <ArrowRight className="mt-0.5 h-3 w-3 shrink-0 text-[#6366F1]" />
+                  <ArrowRight className="mt-0.5 h-3 w-3 shrink-0 text-[#F4511E]" />
                   <span>{renderRichText(action)}</span>
                 </li>
               ))}

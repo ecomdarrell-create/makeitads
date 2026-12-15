@@ -9,22 +9,22 @@ export function Step7Creative({ formData, updateFormData }: StepProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-base sm:text-lg font-semibold text-[#111827] mb-1">
+        <h2 className="text-base sm:text-lg font-semibold text-[#050A2B] mb-1">
           Comment voulez-vous parler à votre audience ?
         </h2>
-        <p className="text-xs sm:text-sm text-gray-600">
+        <p className="text-xs sm:text-sm text-[#475569]">
           Le ton et les visuels sont essentiels pour capter l'attention.
         </p>
       </div>
 
       <div>
-        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-xs sm:text-sm font-medium text-[#050A2B] mb-1.5">
           Ton de communication
         </label>
         <select
           value={formData.communicationTone}
           onChange={(e) => updateFormData({ communicationTone: e.target.value })}
-          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6366F1] focus:border-transparent outline-none transition-all bg-white"
+          className="w-full px-3 py-2 text-sm text-[#050A2B] border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#F4511E] focus:border-transparent outline-none transition-all bg-white"
         >
           <option value="">Sélectionnez...</option>
           <option value="professional">Professionnel</option>
@@ -38,13 +38,13 @@ export function Step7Creative({ formData, updateFormData }: StepProps) {
       </div>
 
       <div>
-        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-xs sm:text-sm font-medium text-[#050A2B] mb-1.5">
           Type de contenu disponible
         </label>
         <select
           value={formData.availableContent}
           onChange={(e) => updateFormData({ availableContent: e.target.value })}
-          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6366F1] focus:border-transparent outline-none transition-all bg-white"
+          className="w-full px-3 py-2 text-sm text-[#050A2B] border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#F4511E] focus:border-transparent outline-none transition-all bg-white"
         >
           <option value="">Sélectionnez...</option>
           <option value="photos">Photos</option>
@@ -58,13 +58,13 @@ export function Step7Creative({ formData, updateFormData }: StepProps) {
       </div>
 
       <div>
-        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-xs sm:text-sm font-medium text-[#050A2B] mb-1.5">
           Avez-vous une personne pouvant apparaître dans les publicités ?
         </label>
         <select
           value={formData.hasSpokesperson}
           onChange={(e) => updateFormData({ hasSpokesperson: e.target.value })}
-          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6366F1] focus:border-transparent outline-none transition-all bg-white"
+          className="w-full px-3 py-2 text-sm text-[#050A2B] border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#F4511E] focus:border-transparent outline-none transition-all bg-white"
         >
           <option value="">Sélectionnez...</option>
           <option value="yes">Oui</option>
@@ -73,7 +73,7 @@ export function Step7Creative({ formData, updateFormData }: StepProps) {
       </div>
 
       <div>
-        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-xs sm:text-sm font-medium text-[#050A2B] mb-1.5">
           Principaux arguments de vente
         </label>
         <textarea
@@ -81,7 +81,7 @@ export function Step7Creative({ formData, updateFormData }: StepProps) {
           onChange={(e) => updateFormData({ mainArguments: e.target.value })}
           placeholder="Listez vos 3-5 arguments principaux..."
           rows={3}
-          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6366F1] focus:border-transparent outline-none transition-all resize-none"
+          className="w-full px-3 py-2 text-sm text-[#050A2B] border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#F4511E] focus:border-transparent outline-none transition-all resize-none"
         />
       </div>
     </div>

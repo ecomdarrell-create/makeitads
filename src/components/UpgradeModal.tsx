@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Zap, Crown, ArrowRight, Check } from "lucide-react";
@@ -22,26 +22,26 @@ export default function UpgradeModal({
   const plans = [
     {
       name: "Pro",
-      price: 29,
+      price: "10 000",
       icon: Zap,
-      color: "from-[#6366f1] to-[#8b5cf6]",
+      color: "bg-[#F4511E]",
       features: [
-        "10 strategies per month",
-        "Competitor intelligence",
-        "PDF exports",
-        "Priority support",
+        "10 stratégies par mois",
+        "Intelligence concurrentielle",
+        "Exports PDF",
+        "Support prioritaire",
       ],
     },
     {
       name: "Premium",
-      price: 59,
+      price: "25 000",
       icon: Crown,
-      color: "from-violet-500 to-fuchsia-500",
+      color: "bg-[#050A2B]",
       features: [
-        "Unlimited strategies",
-        "Unlimited PDF exports",
-        "Predictive trends",
-        "Dedicated support",
+        "Stratégies illimitées",
+        "Exports PDF illimités",
+        "Tendances prédictives",
+        "Support dédié",
       ],
       popular: true,
     },
@@ -57,7 +57,7 @@ export default function UpgradeModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-[#050A2B]/60 backdrop-blur-sm"
           />
 
           {/* Modal */}
@@ -67,27 +67,27 @@ export default function UpgradeModal({
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
           >
-            <div className="relative w-full max-w-2xl rounded-3xl border border-white/10 bg-[#0a0a14] p-8 shadow-2xl">
+            <div className="relative w-full max-w-2xl rounded-3xl border border-gray-200 bg-white p-8 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
               {/* Close button */}
               <button
                 onClick={onClose}
-                className="absolute right-4 top-4 rounded-xl p-2 text-slate-400 hover:bg-white/5 hover:text-white transition-all"
+                className="absolute right-4 top-4 rounded-xl p-2 text-[#475569] transition-all hover:bg-gray-100 hover:text-[#050A2B]"
               >
                 <X className="h-5 w-5" />
               </button>
 
               {/* Header */}
               <div className="text-center mb-8">
-                <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] mb-4 shadow-lg shadow-[#6366f1]/25">
+                <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F4511E] mb-4 shadow-lg shadow-[#F4511E]/25">
                   <Zap className="h-8 w-8 text-white" />
                 </div>
-                <h2 className="text-2xl font-bold text-white mb-2">
-                  Upgrade to Unlock {featureName}
+                <h2 className="text-2xl font-bold text-[#050A2B] mb-2">
+                  Passez au niveau supérieur pour débloquer {featureName}
                 </h2>
-                <p className="text-slate-400">
-                  You've reached your {currentPlan} plan limit for {limitReached}.
+                <p className="text-[#475569]">
+                  Vous avez atteint la limite de votre formule {currentPlan} pour {limitReached}.
                   <br />
-                  Upgrade now to continue using MakeItAds.
+                  Passez à la formule supérieure pour continuer à utiliser MakeItAds.
                 </p>
               </div>
 
@@ -100,48 +100,48 @@ export default function UpgradeModal({
                       key={plan.name}
                       className={`relative rounded-2xl border ${
                         plan.popular
-                          ? "border-[#8b5cf6] bg-[#8b5cf6]/5"
-                          : "border-white/10 bg-white/[0.02]"
-                      } p-6`}
+                          ? "border-[#F4511E] bg-orange-50"
+                          : "border-gray-200 bg-white"
+                      } p-6 shadow-[0_8px_32px_rgba(0,0,0,0.12)]`}
                     >
                       {plan.popular && (
                         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                          <span className="rounded-full bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
-                            Most Popular
+                          <span className="rounded-full bg-[#F4511E] px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+                            Le plus choisi
                           </span>
                         </div>
                       )}
 
                       <div className="flex items-center gap-3 mb-4">
                         <div
-                          className={`h-10 w-10 rounded-xl bg-gradient-to-br ${plan.color} flex items-center justify-center`}
+                          className={`h-10 w-10 rounded-xl ${plan.color} flex items-center justify-center`}
                         >
                           <Icon className="h-5 w-5 text-white" />
                         </div>
                         <div>
-                          <h3 className="text-lg font-bold text-white">{plan.name}</h3>
-                          <p className="text-sm text-slate-400">${plan.price}/month</p>
+                          <h3 className="text-lg font-bold text-[#050A2B]">{plan.name}</h3>
+                          <p className="text-sm text-[#475569]">{plan.price} FCFA / mois</p>
                         </div>
                       </div>
 
                       <ul className="space-y-2 mb-6">
                         {plan.features.map((feature, i) => (
-                          <li key={i} className="flex items-center gap-2 text-sm text-slate-300">
-                            <Check className="h-4 w-4 text-emerald-400 flex-shrink-0" />
+                          <li key={i} className="flex items-center gap-2 text-sm text-[#475569]">
+                            <Check className="h-4 w-4 text-[#F4511E] flex-shrink-0" />
                             {feature}
                           </li>
                         ))}
                       </ul>
 
                       <Link
-                        href={`/dashboard/billing?upgrade=${plan.name.toLowerCase()}`}
-                        className={`block w-full rounded-xl py-3 text-center text-sm font-semibold transition-all ${
+                        href={`/dashboard/pricing?plan=${plan.name.toLowerCase()}`}
+                        className={`block w-full rounded-full py-3 text-center text-sm font-semibold transition-all ${
                           plan.popular
-                            ? "bg-gradient-to-r from-[#6366f1] to-[#8b5cf6] text-white hover:shadow-lg hover:shadow-[#8b5cf6]/30"
-                            : "border border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.06]"
+                            ? "bg-[#F4511E] text-white hover:bg-[#d93a10] shadow-md shadow-[#F4511E]/20"
+                            : "bg-[#000000] text-white hover:bg-[#1a1a1a]"
                         }`}
                       >
-                        Upgrade to {plan.name}
+                        Passer à {plan.name}
                       </Link>
                     </div>
                   );
@@ -152,9 +152,9 @@ export default function UpgradeModal({
               <div className="text-center">
                 <button
                   onClick={onClose}
-                  className="text-sm text-slate-400 hover:text-white transition-colors"
+                  className="text-sm text-[#475569] transition-colors hover:text-[#050A2B]"
                 >
-                  Maybe later
+                  Peut-être plus tard
                 </button>
               </div>
             </div>

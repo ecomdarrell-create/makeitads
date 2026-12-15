@@ -20,10 +20,10 @@ const items = [
 export function MobileNav() {
   const pathname = usePathname();
   const router = useRouter();
+
   const isAuthPage = AUTH_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
   useEffect(() => {
-    // Préchargement dès le montage
     items.forEach((item) => router.prefetch(item.href));
   }, [router]);
 
@@ -36,12 +36,21 @@ export function MobileNav() {
 
   if (isAuthPage) return null;
 
+  // Détecte si on est sur le thème light (la barre devient bleu nuit)
+  const isLight = pathname.startsWith('/dashboard/settings') || pathname.startsWith('/dashboard/resources');
+
+  const barBg = isLight ? '#0B1238' : '#FFFFFF';
+  const iconInactive = isLight ? 'rgba(255,255,255,0.7)' : '#0F172A';
+
   return (
     <nav
       className="md:hidden fixed left-2 right-2 z-40"
       style={{ bottom: 'max(12px, env(safe-area-inset-bottom))', willChange: 'transform' }}
     >
-      <div className="h-12 rounded-full bg-white px-1.5 flex items-center shadow-[0_4px_20px_rgba(15,23,42,0.10),0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.04)]">
+      <div
+        className="h-12 rounded-full px-1.5 flex items-center shadow-[0_4px_20px_rgba(15,23,42,0.12)]"
+        style={{ backgroundColor: barBg }}
+      >
         <div className="flex w-full items-center justify-around">
           {items.map((item) => {
             const isActive = item.href === '/' ? pathname === '/' : pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
@@ -57,20 +66,15 @@ export function MobileNav() {
                 className="relative flex items-center justify-center rounded-full p-2 touch-manipulation"
                 style={{ WebkitTapHighlightColor: 'transparent' }}
               >
-                {/* Halo de sélection ultra rapide (CSS pur, pas de framer-motion) */}
                 <span
-                  className={`absolute inset-0 rounded-full transition-opacity duration-100 ease-out ${
+                  className={`absolute inset-0 rounded-full transition-opacity duration-100 ${
                     isActive ? 'opacity-100' : 'opacity-0'
                   }`}
-                  style={{
-                    background: 'linear-gradient(135deg, rgba(99,102,241,0.14), rgba(139,92,246,0.14))',
-                    willChange: 'opacity',
-                  }}
+                  style={{ background: 'linear-gradient(135deg, rgba(244,81,30,0.18), rgba(244,81,30,0.06))' }}
                 />
                 <Icon
-                  className={`relative z-10 h-[22px] w-[22px] transition-colors duration-100 ${
-                    isActive ? 'text-[#6366F1]' : 'text-[#0F172A]'
-                  }`}
+                  className="relative z-10 h-[22px] w-[22px]"
+                  style={{ color: isActive ? '#F4511E' : iconInactive }}
                   strokeWidth={isActive ? 2.8 : 2.2}
                 />
               </Link>

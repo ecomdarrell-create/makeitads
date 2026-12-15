@@ -235,7 +235,7 @@ export default function LandingPage() {
       <HeroSection />
 
       {/* ===== SECTION "ILS PARLENT DE NOUS" ===== */}
-      <section className="bg-sec-premium bg-testimonials py-16 md:py-24">
+      <section className="relative z-10 py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -278,11 +278,12 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="avis" className="scroll-mt-24 bg-sec-premium bg-testimonials">
+      <section id="avis" className="scroll-mt-24 relative z-10">
         <TrustpilotCarousel reviews={section1Reviews} title={<span className="block text-left text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] scale-pc-text">Ne nous croyez pas, <span className="text-[var(--accent-primary)]">Croyez-les</span></span>} footerNote="Note de 4.8/5 sur 312 avis." />
       </section>
 
-      <section className="relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)] bg-features">
+      {/* ✅ AJOUT DE id="fonctionnalites" ET scroll-mt-24 POUR ÉVITER LE CHEVAUCHEMENT AVEC LA NAVBAR */}
+      <section id="fonctionnalites" className="scroll-mt-24 relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)]">
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-10 md:mb-16 scale-pc-text">
             <span className="block text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] mb-3 text-[var(--accent-primary)]">Nos chiffres</span>
@@ -309,15 +310,16 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <div className="relative overflow-hidden bg-[var(--bg-deep)] bg-mia">
+      <div className="relative overflow-hidden bg-[var(--bg-deep)]">
         <EntrepreneursCarousel />
       </div>
 
-      <section className="bg-sec-premium bg-testimonials">
+      <section className="relative z-10">
         <TrustpilotCarousel reviews={section2Reviews} title={<span className="block text-left text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] scale-pc-text">Des résultats qui parlent <span className="text-[var(--accent-primary)]">d&apos;eux-mêmes</span></span>} footerNote="Note de 4.7/5 sur 289 avis." />
       </section>
 
-      <section className="relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)] bg-testimonials">
+      {/* ✅ AJOUT DE id="decouvrir-mia" ET scroll-mt-24 POUR ÉVITER LE CHEVAUCHEMENT AVEC LA NAVBAR */}
+      <section id="decouvrir-mia" className="scroll-mt-24 relative z-10 py-16 md:py-24 overflow-hidden bg-[var(--bg-deep)]">
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-12 md:mb-20 scale-pc-text">
             <p className="text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] mb-3 text-[var(--accent-primary)]">Qui sommes-nous</p>
@@ -340,7 +342,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="relative z-10 py-16 md:py-24 bg-[var(--bg-deep)] bg-testimonials overflow-hidden">
+      <section className="relative z-10 py-16 md:py-24 bg-[var(--bg-deep)] overflow-hidden">
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-left">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="scale-pc-text">
             <p className="text-sm md:text-base font-serif italic mb-2 text-[var(--text-secondary)]">Une lettre de notre fondateur</p>
@@ -360,7 +362,7 @@ export default function LandingPage() {
       </section>
 
       {/* Section Pricing */}
-      <section id="pricing" className="relative z-10 py-12 md:py-20 px-4 sm:px-6 overflow-hidden bg-[var(--bg-deep)] bg-pricing">
+      <section id="pricing" className="scroll-mt-24 relative z-10 py-12 md:py-20 px-4 sm:px-6 overflow-hidden bg-[var(--bg-deep)]">
         <div className="relative max-w-6xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10 md:mb-14 scale-pc-text">
             <h2 className="text-2xl md:text-4xl font-semibold leading-tight text-[var(--text-primary)] mb-3">
@@ -380,12 +382,12 @@ export default function LandingPage() {
       </section>
 
       {/* Section À la une (juste après Pricing) */}
-      <div className="bg-sec-premium bg-blog">
+      <div id="a-la-une" className="scroll-mt-24 relative z-10">
         <AcademyCarousel />
       </div>
 
       {/* Section FAQ */}
-      <section id="faq" className="relative z-10 py-12 md:py-20 px-4 sm:px-6 bg-[var(--bg-deep)] bg-testimonials">
+      <section id="faq" className="scroll-mt-24 relative z-10 py-12 md:py-20 px-4 sm:px-6 bg-[var(--bg-deep)]">
         <div className="max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-8 md:mb-12 scale-pc-text">
             <h2 className="text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] mb-2">Questions <span className="text-[var(--accent-primary)]">fréquentes</span></h2>
@@ -414,7 +416,7 @@ export default function LandingPage() {
       </section>
 
       {/* Section "Prêt à préparer..." */}
-      <section className="relative z-10 py-16 md:py-24 px-4 sm:px-6 overflow-hidden bg-[var(--bg-deep)] bg-cta-final">
+      <section className="relative z-10 py-16 md:py-24 px-4 sm:px-6 overflow-hidden bg-[var(--bg-deep)]">
         <div className="max-w-3xl mx-auto relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] p-6 md:p-12 bg-[var(--surface-card)] shadow-[var(--shadow-card)] scale-pc-text">
             <div className="text-left mb-6 md:mb-8">
@@ -422,10 +424,10 @@ export default function LandingPage() {
               <p className="text-sm md:text-base max-w-xl leading-relaxed text-[var(--text-secondary)]">Votre stratégie commence ici. Obtenez une intelligence marché et un plan d&apos;exécution complet.</p>
             </div>
             <div className="flex flex-col md:flex-row gap-3 md:gap-4">
-              <button onClick={scrollToPricing} className="group flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-[22px] h-[48px] md:h-[56px] text-[13px] md:text-base font-bold text-white shadow-[var(--shadow-glow-orange)] transition-all duration-200 hover:bg-[var(--accent-secondary)] hover:scale-[1.02]">
+              <button onClick={scrollToPricing} className="group w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 h-[52px] md:h-[56px] text-[15px] md:text-base font-bold text-white shadow-[var(--shadow-glow-orange)] transition-all duration-200 hover:bg-[var(--accent-secondary)] hover:scale-[1.02]">
                 Voir les tarifs <MoveRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
               </button>
-              <Link href="/signup" className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-white px-[22px] h-[48px] md:h-[56px] text-[13px] md:text-base font-semibold text-black transition-all duration-200 hover:bg-gray-100">
+              <Link href="/signup" className="w-full md:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 h-[52px] md:h-[56px] text-[15px] md:text-base font-semibold text-black transition-all duration-200 hover:bg-gray-100">
                 Accéder au Dashboard
               </Link>
             </div>
@@ -434,7 +436,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <div className="bg-[var(--bg-deep)] bg-footer">
+      <div className="relative z-10">
         <GlobalFooter />
       </div>
 

@@ -6,25 +6,22 @@ import { RECHARGE_PACKS } from '@/config/pricing.config';
 
 const PACK_STYLES = [
   {
-    border: 'border-[var(--ml-border)] hover:border-[var(--ml-navy)]',
-    badge: 'bg-[var(--ml-orange)]',
-    price: 'text-[var(--ml-navy)]',
-    cta: 'text-[var(--ml-orange-btn)]',
-    ring: 'var(--ml-orange-btn)',
+    border: 'border-gray-200 hover:border-gray-300',
+    badge: 'bg-gray-700',
+    price: 'text-[#050A2B]',
+    cta: 'text-[#F4511E]',
   },
   {
-    border: 'border-[var(--ml-orange)] hover:border-[var(--ml-orange-btn)] shadow-[0_8px_30px_-12px_rgba(255,73,32,0.25)]',
-    badge: 'bg-[var(--ml-orange-btn)]',
-    price: 'text-[var(--ml-orange-btn)]',
-    cta: 'text-[var(--ml-orange-btn)]',
-    ring: 'var(--ml-orange)',
+    border: 'border-orange-200 hover:border-orange-300 shadow-[0_8px_30px_-12px_rgba(244,81,30,0.15)]',
+    badge: 'bg-[#F4511E]',
+    price: 'text-[#F4511E]',
+    cta: 'text-[#F4511E]',
   },
   {
-    border: 'border-[var(--ml-border)] hover:border-[var(--ml-navy)]',
-    badge: 'bg-[var(--ml-navy)]',
-    price: 'text-[var(--ml-navy)]',
-    cta: 'text-[var(--ml-navy)]',
-    ring: 'var(--ml-navy)',
+    border: 'border-gray-200 hover:border-gray-300',
+    badge: 'bg-[#050A2B]',
+    price: 'text-[#050A2B]',
+    cta: 'text-[#050A2B]',
   },
 ];
 
@@ -39,13 +36,13 @@ function BalanceRing({ value }: { value: number }) {
   return (
     <div className="relative h-[60px] w-[60px] sm:h-[68px] sm:w-[68px] flex-shrink-0">
       <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="32" cy="32" r={radius} fill="none" stroke="var(--ml-border)" strokeWidth="6" />
+        <circle cx="32" cy="32" r={radius} fill="none" stroke="#E2E8F0" strokeWidth="6" />
         <circle
           cx="32"
           cy="32"
           r={radius}
           fill="none"
-          stroke="var(--ml-orange-btn)"
+          stroke="#F4511E"
           strokeWidth="6"
           strokeLinecap="round"
           strokeDasharray={`${dash} ${gap}`}
@@ -53,10 +50,10 @@ function BalanceRing({ value }: { value: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[15px] sm:text-lg font-bold leading-none" style={{ color: "var(--ml-navy)" }}>
+        <span className="text-[15px] sm:text-lg font-bold leading-none text-[#050A2B]">
           {value}
         </span>
-        <span className="mt-0.5 text-[8px] sm:text-[9px] uppercase tracking-wide font-medium" style={{ color: "var(--ml-navy-60)" }}>
+        <span className="mt-0.5 text-[8px] sm:text-[9px] uppercase tracking-wide font-medium text-[#475569]">
           crédits
         </span>
       </div>
@@ -93,24 +90,22 @@ export default async function RechargePage() {
   };
 
   return (
-    <div className="px-3 py-4 sm:px-6 sm:py-6 max-w-4xl mx-auto" style={{ backgroundColor: "var(--ml-bg)" }}>
+    <div className="px-3 py-4 sm:px-6 sm:py-6 max-w-4xl mx-auto">
       <BackButton href="/dashboard/credits" label="Retour aux crédits" />
 
-      {/* ═══ EN-TÊTE ═══ */}
       <div className="mb-4 sm:mb-5">
-        <h1 className="text-[15px] sm:text-xl font-semibold mb-0.5 sm:mb-1" style={{ color: "var(--ml-navy)" }}>
+        <h1 className="text-[15px] sm:text-xl font-semibold mb-0.5 sm:mb-1 text-[#050A2B]">
           Recharger mes crédits
         </h1>
-        <p className="text-[10px] sm:text-xs leading-relaxed" style={{ color: "var(--ml-navy-60)" }}>
+        <p className="text-[10px] sm:text-xs leading-relaxed text-[#475569]">
           Achetez un pack. Crédits ajoutés instantanément après paiement.
         </p>
-        <p className="mt-2 text-[12px] sm:text-sm font-semibold leading-relaxed" style={{ color: "var(--ml-navy)" }}>
+        <p className="mt-2 text-[12px] sm:text-sm font-semibold leading-relaxed text-[#050A2B]">
           Sans abonnement, achetez uniquement les crédits dont vous avez besoin.
         </p>
       </div>
 
-      {/* ═══ BANNIÈRE D'AVERTISSEMENT ═══ */}
-      <div className="mb-4 sm:mb-5 flex items-start gap-2.5 rounded-[var(--ml-radius-md)] border border-amber-200 bg-amber-50/60 p-3 sm:p-3.5">
+      <div className="mb-4 sm:mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3 sm:p-3.5">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
         <div>
           <p className="text-[11px] sm:text-xs font-semibold text-amber-900 leading-snug">
@@ -122,36 +117,30 @@ export default async function RechargePage() {
         </div>
       </div>
 
-      {/* ═══ SOLDE ACTUEL ═══ */}
       {user && (
-        <div 
-          className="mb-4 sm:mb-5 flex items-center gap-3 rounded-[var(--ml-radius-md)] border p-3 sm:p-4 shadow-sm"
-          style={{ backgroundColor: "var(--ml-surface)", borderColor: "var(--ml-border)" }}
-        >
+        <div className="mb-4 sm:mb-5 flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 sm:p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
           <BalanceRing value={balance} />
           <div className="min-w-0">
-            <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--ml-navy-60)" }}>
+            <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-wide text-[#475569]">
               Solde actuel
             </p>
-            <p className="text-[15px] sm:text-base font-semibold mt-0.5" style={{ color: "var(--ml-navy)" }}>
+            <p className="text-[15px] sm:text-base font-semibold mt-0.5 text-[#050A2B]">
               {balance} crédit{balance > 1 ? 's' : ''} disponible{balance > 1 ? 's' : ''}
             </p>
           </div>
         </div>
       )}
 
-      {/* ═══ PACKS DE CRÉDITS ═══ */}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3 mb-4 sm:mb-5">
         {RECHARGE_PACKS.map((pack, i) => {
           const style = PACK_STYLES[i % PACK_STYLES.length];
           const href = buildUrl(pack.chariowUrl);
-          
+
           return (
             <Link
               key={pack.id}
               href={href}
-              className={`group relative flex flex-col rounded-[var(--ml-radius-md)] border p-3 sm:p-4 transition-all hover:-translate-y-0.5 hover:shadow-md ${style.border}`}
-              style={{ backgroundColor: "var(--ml-surface)" }}
+              className={`group relative flex flex-col rounded-2xl border bg-white p-3 sm:p-4 transition-all hover:-translate-y-0.5 hover:shadow-[0_8px_32px_rgba(0,0,0,0.12)] ${style.border}`}
             >
               {pack.popular && (
                 <span className={`absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm whitespace-nowrap ${style.badge}`}>
@@ -160,15 +149,15 @@ export default async function RechargePage() {
               )}
 
               <div className="mb-2.5 sm:mb-3">
-                <p className="text-base sm:text-lg font-bold leading-tight" style={{ color: "var(--ml-navy)" }}>
+                <p className="text-base sm:text-lg font-bold leading-tight text-[#050A2B]">
                   {pack.label}
                 </p>
-                <p className="mt-0.5 text-[10px] leading-snug" style={{ color: "var(--ml-navy-60)" }}>
+                <p className="mt-0.5 text-[10px] leading-snug text-[#475569]">
                   {pack.description}
                 </p>
               </div>
 
-              <div className="mt-auto border-t pt-2.5" style={{ borderColor: "var(--ml-border)" }}>
+              <div className="mt-auto border-t border-gray-100 pt-2.5">
                 <p className={`text-[13px] sm:text-sm font-bold ${style.price}`}>
                   {pack.price.toLocaleString('fr-FR')} FCFA
                 </p>
@@ -182,28 +171,23 @@ export default async function RechargePage() {
         })}
       </div>
 
-      {/* ═══ SÉCURITÉ DU PAIEMENT ═══ */}
-      <div 
-        className="flex items-start gap-2 rounded-[var(--ml-radius-md)] border p-2.5 sm:p-3"
-        style={{ backgroundColor: "var(--ml-bg)", borderColor: "var(--ml-border)" }}
-      >
-        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" style={{ color: "var(--ml-navy-60)" }} />
+      <div className="flex items-start gap-2 rounded-2xl border border-gray-200 bg-white p-2.5 sm:p-3 shadow-sm">
+        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4 text-[#475569]" />
         <div>
-          <p className="text-[10px] sm:text-[11px] font-medium" style={{ color: "var(--ml-navy)" }}>
+          <p className="text-[10px] sm:text-[11px] font-medium text-[#050A2B]">
             Paiement 100 % sécurisé
           </p>
-          <p className="mt-0.5 text-[9px] sm:text-[10px] leading-relaxed" style={{ color: "var(--ml-navy-60)" }}>
+          <p className="mt-0.5 text-[9px] sm:text-[10px] leading-relaxed text-[#475569]">
             Mobile Money (Orange, Wave, MTN, Moov) et cartes bancaires. Crédits ajoutés dès validation.
           </p>
         </div>
       </div>
 
-      <p className="mt-4 text-center text-[10px]" style={{ color: "var(--ml-navy-60)" }}>
+      <p className="mt-4 text-center text-[10px] text-[#475569]">
         Besoin de crédits renouvelés chaque mois ?{' '}
-        <Link 
-          href="/dashboard/pricing" 
-          className="font-semibold transition-colors hover:underline"
-          style={{ color: "var(--ml-orange-btn)" }}
+        <Link
+          href="/dashboard/pricing"
+          className="font-semibold transition-colors hover:underline text-[#F4511E]"
         >
           Voir les abonnements
         </Link>

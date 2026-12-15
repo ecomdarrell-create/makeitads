@@ -74,7 +74,11 @@ export async function POST(req: Request) {
       const basePrompt = getSystemPrompt(strategyType, effectivePlan, userCurrency, userCurrencySymbol);
       const planContext = `\n\nNIVEAU D'OFFRE : ${effectivePlan.toUpperCase()}.`;
       const dataIntegrityContext = `\n\nGARDE-FOUS :\n- Identifiant : ${generationId}.\n\nSTRATÉGIES ANTÉRIEURES :\n${priorStrategyContext || 'Aucune.'}`;
-      const systemPrompt = basePrompt + planContext + dataIntegrityContext;
+      
+      // ✅ AJOUT DE LA RÈGLE ANTI-TIRETS LONGS DANS LE PROMPT SYSTÈME
+      const formattingContext = `\n\nRÈGLE DE FORMATAGE STRICTE : N'utilise JAMAIS de tiret long (— ou –). Remplace-le par une virgule, un deux-points, un point ou des parenthèses. Pour les intervalles de nombres, utilise 'à' (ex: 5 à 10).`;
+      
+      const systemPrompt = basePrompt + planContext + dataIntegrityContext + formattingContext;
 
       const contextualFormData = {
         ...formData,

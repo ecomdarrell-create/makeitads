@@ -5,21 +5,33 @@ import type { ReactNode } from 'react';
 
 export type DashTheme =
   | 'night' | 'sky' | 'indigo' | 'emerald'
-  | 'amber' | 'rose' | 'light' | 'graphite';
+  | 'amber' | 'violet' | 'light' | 'graphite';
 
 const LAYERS: DashTheme[] = [
-  'night', 'sky', 'indigo', 'emerald', 'amber', 'rose', 'light', 'graphite',
+  'night', 'sky', 'indigo', 'emerald', 'amber', 'violet', 'light', 'graphite',
 ];
 
 export function getDashTheme(pathname: string | null): DashTheme {
   const p = pathname ?? '';
+  if (!p) return 'night';
+
+  // Admin
   if (p.startsWith('/dashboard/admin') || p.startsWith('/admin')) return 'graphite';
+  // Accueil du dashboard
+  if (p === '/dashboard' || p === '/dashboard/') return 'night';
+  // Générer
   if (p.startsWith('/dashboard/generate')) return 'sky';
+  // Stratégies (liste et détail)
   if (p.startsWith('/dashboard/strategies')) return 'indigo';
+  // Analytics
   if (p.startsWith('/dashboard/analytics')) return 'emerald';
+  // Crédits et Tarifs
   if (p.startsWith('/dashboard/credits') || p.startsWith('/dashboard/pricing')) return 'amber';
-  if (p.startsWith('/dashboard/referral')) return 'rose';
+  // Parrainage
+  if (p.startsWith('/dashboard/referral')) return 'violet';
+  // Paramètres et Ressources
   if (p.startsWith('/dashboard/settings') || p.startsWith('/dashboard/resources')) return 'light';
+
   return 'night';
 }
 

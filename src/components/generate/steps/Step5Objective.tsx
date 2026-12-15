@@ -10,23 +10,23 @@ export function Step5Objective({ formData, updateFormData }: StepProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-base sm:text-lg font-semibold text-[#111827] mb-1">
+        <h2 className="text-base sm:text-lg font-semibold text-[#050A2B] mb-1">
           Quel résultat voulez-vous obtenir ?
         </h2>
-        <p className="text-xs sm:text-sm text-gray-600">
+        <p className="text-xs sm:text-sm text-[#475569]">
           Un objectif clair permet de mesurer le succès de votre campagne.
         </p>
       </div>
 
       <div>
-        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-xs sm:text-sm font-medium text-[#050A2B] mb-1.5">
           <RequiredLabel>Objectif principal</RequiredLabel>
         </label>
         <select
           value={formData.mainObjective}
           required
           onChange={(e) => updateFormData({ mainObjective: e.target.value })}
-          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6366F1] focus:border-transparent outline-none transition-all bg-white"
+          className="w-full px-3 py-2 text-sm text-[#050A2B] border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#F4511E] focus:border-transparent outline-none transition-all bg-white"
         >
           <option value="">Sélectionnez...</option>
           <option value="sales">Ventes</option>
@@ -41,7 +41,7 @@ export function Step5Objective({ formData, updateFormData }: StepProps) {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+          <label className="block text-xs sm:text-sm font-medium text-[#050A2B] mb-1.5">
             Objectif chiffré
           </label>
           <input
@@ -49,11 +49,11 @@ export function Step5Objective({ formData, updateFormData }: StepProps) {
             value={formData.numericObjective}
             onChange={(e) => updateFormData({ numericObjective: e.target.value })}
             placeholder="Ex: 50 prospects/mois"
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6366F1] focus:border-transparent outline-none transition-all"
+            className="w-full px-3 py-2 text-sm text-[#050A2B] border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#F4511E] focus:border-transparent outline-none transition-all"
           />
         </div>
         <div>
-          <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+          <label className="block text-xs sm:text-sm font-medium text-[#050A2B] mb-1.5">
             Délai
           </label>
           <input
@@ -61,19 +61,19 @@ export function Step5Objective({ formData, updateFormData }: StepProps) {
             value={formData.deadline}
             onChange={(e) => updateFormData({ deadline: e.target.value })}
             placeholder="Ex: 30 jours"
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6366F1] focus:border-transparent outline-none transition-all"
+            className="w-full px-3 py-2 text-sm text-[#050A2B] border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#F4511E] focus:border-transparent outline-none transition-all"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+        <label className="block text-xs sm:text-sm font-medium text-[#050A2B] mb-1.5">
           Priorité
         </label>
         <select
           value={formData.priority}
           onChange={(e) => updateFormData({ priority: e.target.value })}
-          className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#6366F1] focus:border-transparent outline-none transition-all bg-white"
+          className="w-full px-3 py-2 text-sm text-[#050A2B] border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#F4511E] focus:border-transparent outline-none transition-all bg-white"
         >
           <option value="">Sélectionnez...</option>
           <option value="immediate">Immédiate</option>

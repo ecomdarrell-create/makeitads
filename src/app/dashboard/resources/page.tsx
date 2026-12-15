@@ -54,26 +54,28 @@ export default function ResourcesPage() {
       <BackButton href="/dashboard" label="Retour au dashboard" />
 
       <div className="mb-4 sm:mb-5">
-        <h1 className="text-base sm:text-xl font-semibold text-[#111827] mb-1">Ressources</h1>
-        <p className="text-[11px] sm:text-sm text-gray-600 leading-relaxed">
+        <h1 className="text-base sm:text-xl font-semibold text-[#050A2B] mb-1">Ressources</h1>
+        <p className="text-[11px] sm:text-sm text-[#475569] leading-relaxed">
           Tout ce qu’il faut savoir pour utiliser MakeItAds efficacement et obtenir des résultats rapides.
         </p>
       </div>
 
       {/* Bloc support */}
-      <div className="bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-200 rounded-xl p-3 sm:p-5 mb-5 sm:mb-6">
+      <div className="bg-white border border-gray-200 rounded-xl p-3 sm:p-5 mb-5 sm:mb-6 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
         <div className="flex items-start gap-2.5 sm:gap-3">
-          <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#6366F1] flex-shrink-0 mt-0.5" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#F4511E] sm:h-9 sm:w-9">
+            <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+          </div>
           <div className="flex-1 min-w-0">
-            <h2 className="text-[13px] sm:text-sm font-semibold text-[#111827] mb-1">
+            <h2 className="text-[13px] sm:text-sm font-semibold text-[#050A2B] mb-1">
               Besoin d’aide rapide ?
             </h2>
-            <p className="text-[11px] sm:text-xs text-gray-700 mb-2.5 sm:mb-3 leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-[#475569] mb-2.5 sm:mb-3 leading-relaxed">
               Notre équipe répond rapidement pour vous aider à lancer votre première stratégie ou à corriger un point précis.
             </p>
             <a
               href="mailto:support@makeitads.pro"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 text-[11px] sm:text-xs font-medium text-white bg-[#6366F1] rounded-lg hover:bg-[#5558e6] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 text-[11px] sm:text-xs font-semibold text-white bg-[#F4511E] rounded-full hover:bg-[#d93a10] transition-colors"
             >
               Contacter le support
               <ExternalLink className="w-3 h-3" />
@@ -85,8 +87,10 @@ export default function ResourcesPage() {
       {/* Comment ça fonctionne */}
       <section id="how-it-works" className="mb-6 sm:mb-8">
         <div className="flex items-center gap-2 mb-3 sm:mb-4">
-          <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#6366F1]" />
-          <h2 className="text-[13px] sm:text-sm font-semibold text-[#111827]">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-orange-50 text-[#F4511E] sm:h-7 sm:w-7">
+            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </div>
+          <h2 className="text-[13px] sm:text-sm font-semibold text-[#050A2B]">
             Comment ça fonctionne
           </h2>
         </div>
@@ -98,15 +102,15 @@ export default function ResourcesPage() {
             return (
               <div
                 key={step.title}
-                className="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 shadow-sm hover:border-[#6366F1] transition-colors"
+                className="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] hover:border-[#F4511E] transition-colors"
               >
-                <div className="mb-2.5 sm:mb-3 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl bg-indigo-50 text-[#6366F1]">
+                <div className="mb-2.5 sm:mb-3 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl bg-orange-50 text-[#F4511E]">
                   <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </div>
-                <h3 className="text-[13px] sm:text-sm font-semibold text-[#111827] mb-1.5 sm:mb-2 leading-snug">
+                <h3 className="text-[13px] sm:text-sm font-semibold text-[#050A2B] mb-1.5 sm:mb-2 leading-snug">
                   {step.title}
                 </h3>
-                <p className="text-[11px] sm:text-xs leading-relaxed text-gray-600">
+                <p className="text-[11px] sm:text-xs leading-relaxed text-[#475569]">
                   {step.description}
                 </p>
               </div>
@@ -118,8 +122,10 @@ export default function ResourcesPage() {
       {/* Guides utiles */}
       <section className="mb-6 sm:mb-8">
         <div className="flex items-center gap-2 mb-3 sm:mb-4">
-          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#6366F1]" />
-          <h2 className="text-[13px] sm:text-sm font-semibold text-[#111827]">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-orange-50 text-[#F4511E] sm:h-7 sm:w-7">
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </div>
+          <h2 className="text-[13px] sm:text-sm font-semibold text-[#050A2B]">
             Guides utiles
           </h2>
         </div>
@@ -129,15 +135,15 @@ export default function ResourcesPage() {
             <Link
               key={guide.title}
               href={guide.href}
-              className="group rounded-xl border border-gray-200 bg-white p-3 sm:p-4 shadow-sm transition-colors hover:border-[#6366F1]"
+              className="group rounded-xl border border-gray-200 bg-white p-3 sm:p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-colors hover:border-[#F4511E]"
             >
-              <p className="text-[13px] sm:text-sm font-semibold text-[#111827] group-hover:text-[#6366F1] transition-colors mb-1.5 sm:mb-2 leading-snug">
+              <p className="text-[13px] sm:text-sm font-semibold text-[#050A2B] group-hover:text-[#F4511E] transition-colors mb-1.5 sm:mb-2 leading-snug">
                 {guide.title}
               </p>
-              <p className="text-[11px] sm:text-xs leading-relaxed text-gray-600 mb-2.5 sm:mb-3">
+              <p className="text-[11px] sm:text-xs leading-relaxed text-[#475569] mb-2.5 sm:mb-3">
                 {guide.description}
               </p>
-              <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium text-[#6366F1]">
+              <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#F4511E]">
                 Ouvrir
                 <ArrowRight className="h-3 w-3" />
               </span>
@@ -147,14 +153,14 @@ export default function ResourcesPage() {
       </section>
 
       {/* Bon à savoir */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5">
-        <h2 className="text-[13px] sm:text-sm font-semibold text-[#111827] mb-2">
+      <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
+        <h2 className="text-[13px] sm:text-sm font-semibold text-[#050A2B] mb-2">
           Bon à savoir
         </h2>
-        <ul className="space-y-1.5 sm:space-y-2 text-[11px] sm:text-xs text-gray-600 leading-relaxed">
+        <ul className="space-y-1.5 sm:space-y-2 text-[11px] sm:text-xs text-[#475569] leading-relaxed">
           <li>• Les diagnostics flash sont idéaux pour une première prise de température rapide.</li>
           <li>• Les stratégies complètes offrent un plan plus détaillé, orienté croissance et conversion.</li>
-          <li>• Le support est disponible par email à <a href="mailto:support@makeitads.pro" className="text-[#6366F1] hover:underline font-medium">support@makeitads.pro</a> pour une réponse rapide et personnalisée.</li>
+          <li>• Le support est disponible par email à <a href="mailto:support@makeitads.pro" className="text-[#F4511E] hover:underline font-semibold">support@makeitads.pro</a> pour une réponse rapide et personnalisée.</li>
         </ul>
       </div>
     </div>

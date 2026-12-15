@@ -55,23 +55,23 @@ export default async function StrategyPage({ params }: StrategyPageProps) {
       <BackButton href="/dashboard/strategies" label="Retour aux stratégies" />
 
       {/* En-tête du rapport */}
-      <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
-            <h1 className="mb-2 text-xl font-bold text-[#111827] sm:text-2xl">
+            <h1 className="mb-2 text-xl font-bold text-[#050A2B] sm:text-2xl">
               {strategy.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="inline-flex items-center rounded-full bg-[#6366F1]/10 px-2.5 py-1 font-semibold text-[#6366F1]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
+              <span className="inline-flex items-center rounded-full bg-orange-50 px-2.5 py-1 font-semibold text-[#D93A10] border border-orange-200">
                 {strategy.type === 'flash' ? 'Diagnostic Flash' : 'Stratégie Complète'}
               </span>
               {strategy.platform && (
                 <>
-                  <span className="text-slate-300">•</span>
-                  <span className="font-medium">{strategy.platform}</span>
+                  <span className="text-gray-300">•</span>
+                  <span className="font-medium text-[#050A2B]">{strategy.platform}</span>
                 </>
               )}
-              <span className="text-slate-300">•</span>
+              <span className="text-gray-300">•</span>
               <span>
                 Généré le {new Date(strategy.created_at).toLocaleDateString('fr-FR', {
                   day: 'numeric',
@@ -100,7 +100,6 @@ export default async function StrategyPage({ params }: StrategyPageProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Le sommaire et le contenu sont gérés de manière optimale dans StrategyResult */}
         <main className="lg:col-span-12">
           <StrategyResult
             strategy={strategy}

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Loader2 } from 'lucide-react';
@@ -72,48 +73,143 @@ export default function HeroSection() {
     : `${WHATSAPP_URL}?text=${whatsappMessage}`;
 
   return (
-    <section className="relative w-full overflow-hidden pb-16 pt-28 sm:pb-24 sm:pt-32 lg:pb-32 lg:pt-48 bg-[var(--bg-deep)]">
+    // ✅ Fond harmonisé : bleu nuit des autres sections (var(--bg-deep) = #050A2B)
+    <section className="relative w-full overflow-visible bg-[var(--bg-deep)] lg:min-h-[100svh] flex flex-col">
       
-      <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full blur-3xl opacity-30 halo-blue" aria-hidden="true" />
-      <div className="pointer-events-none absolute -right-24 top-24 h-96 w-96 rounded-full blur-3xl opacity-20 halo-violet" aria-hidden="true" />
+      {/* ═══════════════════════════════════════════════════════
+          MOBILE : PHOTO EN HAUT
+          ═══════════════════════════════════════════════════════ */}
+      <div className="relative lg:hidden mt-20 h-[40vh] min-h-[260px] max-h-[360px] w-full overflow-hidden">
+        <Image
+          src="/images/portrait-darrell.webp"
+          alt="Darrell Kamga, fondateur de MakeItAds"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[center_20%]"
+          style={{
+            filter: 'brightness(0.95) contrast(1.05) saturate(0.95)',
+          }}
+        />
+        <div
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[400px] h-[400px] pointer-events-none opacity-60"
+          style={{
+            background: 'radial-gradient(circle at center, rgba(112, 71, 245, 0.35) 0%, rgba(163, 79, 242, 0.15) 35%, transparent 70%)',
+            filter: 'blur(40px)',
+          }}
+          aria-hidden="true"
+        />
+        {/* ✅ Dégradé bas mobile harmonisé avec #050A2B */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
+          style={{
+            background: 'linear-gradient(to top, #050A2B 0%, rgba(5,10,43,0.85) 40%, transparent 100%)',
+          }}
+          aria-hidden="true"
+        />
+        {/* ✅ Voile colorimétrique harmonisé */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'linear-gradient(135deg, rgba(112, 71, 245, 0.08) 0%, rgba(5, 10, 43, 0.1) 50%, rgba(53, 107, 255, 0.05) 100%)',
+          }}
+          aria-hidden="true"
+        />
+      </div>
 
-      {/* Conteneur élargi sur PC (max-w-6xl) pour réduire l'espacement latéral */}
-      <div className="relative z-10 mx-auto flex w-full max-w-4xl lg:max-w-6xl flex-col items-center text-center px-4 sm:px-6 lg:px-8">
+      {/* ═══════════════════════════════════════════════════════
+          PC : PHOTO À DROITE
+          ═══════════════════════════════════════════════════════ */}
+      <div className="hidden lg:block absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-28 bottom-0 right-0 left-auto w-[55%] xl:w-[50%]">
+          <Image
+            src="/images/portrait-darrell.webp"
+            alt="Darrell Kamga, fondateur de MakeItAds"
+            fill
+            priority
+            sizes="55vw"
+            className="object-cover object-[right_15%]"
+            style={{
+              filter: 'brightness(0.95) contrast(1.05) saturate(0.95)',
+            }}
+          />
+        </div>
+        {/* ✅ Dégradé horizontal PC harmonisé avec #050A2B */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'linear-gradient(to right, #050A2B 0%, #050A2B 35%, rgba(5,10,43,0.85) 55%, rgba(5,10,43,0.3) 75%, transparent 100%)',
+          }}
+          aria-hidden="true"
+        />
+        {/* ✅ Dégradé bas PC harmonisé avec #050A2B */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-40 pointer-events-none"
+          style={{
+            background: 'linear-gradient(to top, #050A2B 0%, transparent 100%)',
+          }}
+          aria-hidden="true"
+        />
+        {/* Halos lumineux conservés */}
+        <div
+          className="absolute top-1/2 right-[10%] -translate-y-1/2 w-[500px] h-[500px] xl:w-[700px] xl:h-[700px] pointer-events-none opacity-60"
+          style={{
+            background: 'radial-gradient(circle at center, rgba(112, 71, 245, 0.35) 0%, rgba(163, 79, 242, 0.15) 35%, transparent 70%)',
+            filter: 'blur(40px)',
+          }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute top-[20%] right-[25%] w-[300px] h-[300px] xl:w-[400px] xl:h-[400px] pointer-events-none opacity-40"
+          style={{
+            background: 'radial-gradient(circle at center, rgba(53, 107, 255, 0.25) 0%, transparent 70%)',
+            filter: 'blur(60px)',
+          }}
+          aria-hidden="true"
+        />
+        {/* ✅ Voile colorimétrique harmonisé */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'linear-gradient(135deg, rgba(112, 71, 245, 0.08) 0%, rgba(5, 10, 43, 0.15) 50%, rgba(53, 107, 255, 0.05) 100%)',
+          }}
+          aria-hidden="true"
+        />
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════
+          CONTENU TEXTUEL + CTA (inchangé)
+          ═══════════════════════════════════════════════════════ */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 lg:pt-28 pb-20 lg:pb-24 flex-1 flex items-center">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="max-w-3xl lg:max-w-4xl w-full flex flex-col items-center"
+          className="lg:max-w-[560px] lg:w-full"
         >
-          {/* Titre plus imposant sur PC */}
-          <h1 className="text-[2rem] font-bold leading-[1.15] tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl lg:text-[4.5rem] lg:leading-[1.1]">
+          <h1 className="text-[1.35rem] font-bold leading-[1.25] tracking-[-0.02em] text-white sm:text-3xl lg:text-[4rem] xl:text-[4.5rem] lg:leading-[1.1] text-center lg:text-left">
             Dites-nous ce que vous vendez.
-            <span className="mt-2 block min-h-[1.2em] sm:min-h-[1.2em]">
+            <span className="mt-2 block min-h-[2.6em] lg:min-h-[1.3em]">
               MakeItAds vous dit <Typewriter words={TYPED_WORDS} />
             </span>
           </h1>
 
-          {/* Paragraphe plus large sur PC */}
-          <p className="mt-6 max-w-2xl lg:max-w-3xl mx-auto text-base leading-relaxed sm:text-lg md:text-xl lg:text-2xl text-[var(--text-secondary)]">
-            MakeItAds génère pour vous une stratégie publicitaire complète, calibrée pour le marché africain. En quelques minutes, obtenez votre ciblage, vos textes et votre budget optimisé, sans aucune compétence technique requise.
+          <p className="mt-4 lg:mt-6 max-w-xl mx-auto lg:mx-0 text-[13px] leading-relaxed sm:text-base lg:text-lg text-[#AEB8D4] text-center lg:text-left">
+            En quelques minutes, obtenez votre <span className="font-bold text-white">ciblage</span>, vos <span className="font-bold text-white">textes</span> et votre <span className="font-bold text-white">budget optimisé</span>, <span className="font-bold text-white">sans aucune compétence technique requise</span>.
           </p>
 
-          {/* Bloc CTA : Beaucoup plus large et imposant sur PC */}
-          <div className="mt-10 md:mt-14 w-full max-w-md md:max-w-xl lg:max-w-2xl rounded-[2rem] border border-white/10 bg-[var(--surface-card)] p-6 sm:p-8 lg:p-10 shadow-2xl relative overflow-hidden text-center mx-auto">
+          <div className="mt-6 lg:mt-12 w-full max-w-[320px] sm:max-w-sm lg:max-w-md mx-auto lg:mx-0 rounded-2xl lg:rounded-[2rem] border border-white/10 bg-[#101633]/70 backdrop-blur-md p-4 sm:p-5 lg:p-8 shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1/2 bg-[#F4511E]/15 blur-3xl rounded-full pointer-events-none" />
             
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1/2 bg-[#F4511E]/20 blur-3xl rounded-full pointer-events-none" />
-            
-            {/* Texte du bloc plus grand sur PC */}
-            <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold text-white mb-6 lg:mb-8 relative z-10 leading-snug text-center">
+            <h2 className="text-sm sm:text-base lg:text-xl font-semibold text-white mb-3 sm:mb-4 lg:mb-8 relative z-10 leading-snug text-center">
               Et si on faisait décoller vos prochaines publicités ?
             </h2>
 
-            <div className="flex flex-col gap-3 lg:gap-4 relative z-10">
-              {/* Bouton Principal (Orange) - Pilule, plus épais sur PC */}
+            <div className="flex flex-col gap-2.5 lg:gap-4 relative z-10">
               <Link
                 href="/dashboard/generate"
                 onClick={handleStartClick}
-                className="group w-full inline-flex h-[48px] lg:h-[56px] items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 text-[15px] lg:text-lg font-bold text-white shadow-[var(--shadow-glow-orange)] transition-all duration-200 hover:scale-[1.02] hover:bg-[var(--accent-secondary)]"
+                className="group w-full inline-flex h-[44px] lg:h-[56px] items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 lg:px-6 text-sm lg:text-lg font-bold text-white shadow-[var(--shadow-glow-orange)] transition-all duration-200 hover:scale-[1.02] hover:bg-[var(--accent-secondary)]"
               >
                 {isPending ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -125,12 +221,11 @@ export default function HeroSection() {
                 )}
               </Link>
 
-              {/* Bouton Secondaire (Blanc) - Pilule, plus épais sur PC */}
               <a
                 href={finalWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex h-[48px] lg:h-[56px] items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] lg:text-lg font-semibold text-black transition-all duration-200 hover:bg-gray-100"
+                className="w-full inline-flex h-[44px] lg:h-[56px] items-center justify-center gap-2 rounded-full bg-white px-5 lg:px-6 text-sm lg:text-lg font-semibold text-black transition-all duration-200 hover:bg-gray-100"
               >
                 <SiWhatsapp className="h-4 w-4 lg:h-5 lg:w-5" style={{ color: '#25D366' }} />
                 Nous contacter
@@ -140,6 +235,10 @@ export default function HeroSection() {
           </div>
         </motion.div>
       </div>
+
+      {/* Décor PC conservé */}
+      <div className="hidden lg:block pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full blur-3xl opacity-20 halo-blue" aria-hidden="true" />
+      <div className="hidden lg:block pointer-events-none absolute -right-24 top-24 h-96 w-96 rounded-full blur-3xl opacity-15 halo-violet" aria-hidden="true" />
     </section>
   );
 }

@@ -1,178 +1,163 @@
 'use client';
 
-import { useEffect } from 'react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Check, ArrowRight, Sparkles } from 'lucide-react';
-import { PLAN_LABELS, type PlanTier } from '@/config/strategy-sections.config';
-
-// ============================================
-// TYPES
-// ============================================
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Zap, Crown, ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
 
 interface UpgradeModalProps {
   isOpen: boolean;
   onClose: () => void;
-  targetPlan: PlanTier;
-  sectionTitle?: string;
+  currentPlan: string;
+  featureName: string;
+  limitReached: string;
 }
 
-// ============================================
-// BÉNÉFICES PAR PLAN
-// ============================================
-
-const PLAN_BENEFITS: Record<PlanTier, string[]> = {
-  free: [],
-  pro: [
-    "Stratégie complète en 8 sections",
-    "Scripts WhatsApp prêts à copier-coller",
-    "Allocation budgétaire détaillée sur 7 jours",
-    "Ciblage précis par ville et intérêts",
-    "Guide créatif pour vos visuels",
-    "KPIs à suivre pour piloter votre campagne",
-  ],
-  premium: [
-    "Tout le plan Pro inclus",
-    "Analyse concurrentielle approfondie",
-    "5 variantes de hooks publicitaires",
-    "Analyse d'audience avancée",
-    "Stratégie de croissance sur 3 mois",
-    "Support prioritaire sous 12 heures",
-  ],
-  enterprise: [
-    "Tout le plan Premium inclus",
-    "Consulting stratégique mensuel",
-    "Formation personnalisée pour votre équipe",
-    "Accompagnement avancé avec suivi",
-    "Rapports white-label exportables",
-    "Support prioritaire 24/7 et accès API",
-  ],
-};
-
-// ============================================
-// COMPOSANT
-// ============================================
-
-export function UpgradeModal({
+export default function UpgradeModal({
   isOpen,
   onClose,
-  targetPlan,
-  sectionTitle,
+  currentPlan,
+  featureName,
+  limitReached,
 }: UpgradeModalProps) {
-  // Fermeture avec Echap
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
-
-  // Bloque le scroll du body quand la modal est ouverte
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = '';
-      };
-    }
-  }, [isOpen]);
-
-  const benefits = PLAN_BENEFITS[targetPlan] || [];
-  const targetLabel = PLAN_LABELS[targetPlan];
+  const plans = [
+    {
+      name: "Pro",
+      price: "15 000",
+      icon: Zap,
+      color: "bg-[#F4511E]",
+      features: [
+        "50 crédits par mois",
+        "5 stratégies complètes",
+        "Support prioritaire",
+      ],
+    },
+    {
+      name: "Premium",
+      price: "40 000",
+      icon: Crown,
+      color: "bg-[#050A2B]",
+      features: [
+        "150 crédits par mois",
+        "15 stratégies complètes",
+        "Analyse concurrentielle",
+      ],
+      popular: true,
+    },
+  ];
 
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Overlay */}
+          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 z-[300] bg-slate-900/40 backdrop-blur-sm"
+            className="fixed inset-0 z-[150] bg-[#050A2B]/60 backdrop-blur-sm"
           />
 
           {/* Modal */}
-          <div className="fixed inset-0 z-[301] flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10"
-            >
-              {/* Bouton fermeture */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            className="fixed inset-0 z-[150] flex items-center justify-center p-4"
+          >
+            <div className="relative w-full max-w-2xl rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
+              {/* Close button */}
               <button
-                type="button"
                 onClick={onClose}
-                aria-label="Fermer"
-                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                className="absolute right-4 top-4 rounded-full p-1.5 text-[#475569] transition-colors hover:bg-gray-100 hover:text-[#050A2B]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
 
               {/* Header */}
-              <div className="border-b border-slate-100 px-6 pb-5 pt-6">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#6366F1]/10">
-                  <Sparkles className="h-5 w-5 text-[#6366F1]" />
+              <div className="text-center mb-8">
+                <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F4511E] mb-4 shadow-md shadow-[#F4511E]/20">
+                  <Zap className="h-8 w-8 text-white" />
                 </div>
-                <h2 className="text-base font-semibold text-[#18181B]">
-                  {sectionTitle
-                    ? `« ${sectionTitle} » est disponible avec ${targetLabel}`
-                    : `Débloquez les fonctionnalités ${targetLabel}`}
+                <h2 className="text-2xl font-bold text-[#050A2B] mb-2">
+                  Débloquez {featureName}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                  Vous débloquerez également l&apos;ensemble des fonctionnalités
-                  incluses dans ce plan.
+                <p className="text-[#475569]">
+                  Vous avez atteint la limite de votre formule {currentPlan} pour {limitReached}.
+                  <br />
+                  Passez au niveau supérieur pour continuer à utiliser MakeItAds.
                 </p>
               </div>
 
-              {/* Bénéfices */}
-              <div className="px-6 py-5">
-                <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  Ce que vous obtiendrez
-                </p>
-                <ul className="space-y-2.5">
-                  {benefits.map((benefit, i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-50">
-                        <Check
-                          className="h-2.5 w-2.5 text-emerald-600"
-                          strokeWidth={3}
-                        />
+              {/* Plans */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                {plans.map((plan) => {
+                  const Icon = plan.icon;
+                  return (
+                    <div
+                      key={plan.name}
+                      className={`relative rounded-2xl border p-6 ${
+                        plan.popular
+                          ? "border-[#F4511E] bg-orange-50/30"
+                          : "border-gray-200 bg-white"
+                      }`}
+                    >
+                      {plan.popular && (
+                        <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                          <span className="rounded-full bg-[#F4511E] px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider">
+                            Le plus choisi
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-3 mb-4">
+                        <div
+                          className={`h-10 w-10 rounded-xl ${plan.color} flex items-center justify-center`}
+                        >
+                          <Icon className="h-5 w-5 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-bold text-[#050A2B]">{plan.name}</h3>
+                          <p className="text-sm text-[#475569]">{plan.price} FCFA / an</p>
+                        </div>
                       </div>
-                      <span className="text-xs leading-relaxed text-slate-700">
-                        {benefit}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+
+                      <ul className="space-y-2 mb-6">
+                        {plan.features.map((feature, i) => (
+                          <li key={i} className="flex items-center gap-2 text-sm text-[#475569]">
+                            <Check className="h-4 w-4 text-[#F4511E] flex-shrink-0" />
+                            {feature}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <Link
+                        href={`/dashboard/pricing?plan=${plan.name.toLowerCase()}`}
+                        onClick={onClose}
+                        className={`block w-full rounded-full py-3 text-center text-sm font-semibold transition-all ${
+                          plan.popular
+                            ? "bg-[#F4511E] text-white hover:bg-[#d93a10] shadow-md shadow-[#F4511E]/20"
+                            : "bg-[#000000] text-white hover:bg-[#1a1a1a]"
+                        }`}
+                      >
+                        Passer au plan {plan.name}
+                      </Link>
+                    </div>
+                  );
+                })}
               </div>
 
-              {/* Actions */}
-              <div className="border-t border-slate-100 bg-slate-50/40 px-6 py-5">
-                <Link
-                  href="/dashboard/pricing"
-                  className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#6366F1] px-5 py-2.5 text-xs font-bold text-white shadow-sm shadow-[#6366F1]/20 transition-colors hover:bg-[#5558e6]"
-                >
-                  Passer au plan {targetLabel}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+              {/* Footer */}
+              <div className="text-center">
                 <button
-                  type="button"
                   onClick={onClose}
-                  className="w-full text-center text-[11px] font-medium text-slate-500 transition-colors hover:text-slate-700"
+                  className="text-sm text-[#475569] transition-colors hover:text-[#050A2B]"
                 >
-                  Voir plus tard
+                  Peut-être plus tard
                 </button>
               </div>
-            </motion.div>
-          </div>
+            </div>
+          </motion.div>
         </>
       )}
     </AnimatePresence>

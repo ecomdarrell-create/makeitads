@@ -160,7 +160,6 @@ export default function GeneratePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ GESTION DE LA REDIRECTION VERS CHARIOW APRÈS AUTHENTIFICATION
   useEffect(() => {
     if (isAuthenticated && creditsLoaded && !autoGenerateTriggered.current) {
       const pending = localStorage.getItem(PENDING_STRATEGY_KEY);
@@ -273,7 +272,6 @@ export default function GeneratePage() {
     else if (currentStep > 1) setCurrentStep(currentStep - 1);
   };
 
-  // ✅ CORRECTION MAJEURE : Redirection vers Pricing au lieu du popup
   const handleOpenPreGeneration = () => {
     localStorage.setItem(PENDING_STRATEGY_KEY, JSON.stringify(formData));
 
@@ -408,8 +406,9 @@ export default function GeneratePage() {
   const showSpinner = !initialLoadDone && !creditsLoaded;
 
   if (isRedirectingToCheckout) {
+    // ✅ CORRECTION : Le fond blanc est retiré ici
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             {renderStep()}
@@ -420,16 +419,17 @@ export default function GeneratePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    // ✅ CORRECTION : Le fond blanc est retiré ici aussi
+    <div className="min-h-screen">
       <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
         <BackButton href={isAuthenticated ? "/dashboard" : "/"} label={isAuthenticated ? "Retour au dashboard" : "Retour à l'accueil"} />
 
         <div className="mb-6 flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-semibold text-[#111827] sm:text-xl">
+            <h1 className="text-lg font-semibold text-[#050A2B] sm:text-xl">
               {isGenerating ? 'Génération en cours' : showSummary ? 'Résumé' : 'Nouvelle stratégie complète'}
             </h1>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">
+            <p className="mt-1 text-xs leading-relaxed text-[#475569] sm:text-sm">
               {isGenerating
                 ? 'Veuillez patienter...'
                 : showSummary

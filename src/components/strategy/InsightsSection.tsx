@@ -3,7 +3,6 @@
 import React from 'react';
 import { Lightbulb } from 'lucide-react';
 
-// ✅ Fonction inline : nettoyage + rendu riche
 function cleanMarkdown(text: string): string {
   if (!text) return '';
   return text
@@ -29,7 +28,7 @@ function renderRichText(text: string): React.ReactNode {
             const innerText = cleanMarkdown(part.slice(2, -2));
             if (!innerText) return null;
             return (
-              <strong key={i} className="font-bold text-[#8B5CF6]">
+              <strong key={i} className="font-bold text-[#F4511E]">
                 {innerText}
               </strong>
             );
@@ -58,10 +57,10 @@ export function InsightsSection({ insights }: InsightsSectionProps) {
   if (!insights || insights.length === 0) return null;
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
+    <section className="rounded-xl border border-gray-200 bg-white p-5 md:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
       <div className="mb-4 flex items-center gap-2">
-        <Lightbulb className="h-4 w-4 text-[#6366F1]" />
-        <h2 className="text-sm font-semibold text-[#18181B]">
+        <Lightbulb className="h-4 w-4 text-[#F4511E]" />
+        <h2 className="text-sm font-semibold text-[#050A2B]">
           Ce que nous avons identifié
         </h2>
       </div>
@@ -70,24 +69,24 @@ export function InsightsSection({ insights }: InsightsSectionProps) {
         {insights.map((insight, index) => (
           <div
             key={index}
-            className="rounded-lg border border-slate-100 bg-slate-50/40 p-4"
+            className="rounded-lg border border-gray-200 bg-gray-50 p-4"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#6366F1]/10 text-[10px] font-bold text-[#6366F1]">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#F4511E] text-[10px] font-bold text-white">
                 {String(index + 1).padStart(2, '0')}
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-xs font-semibold text-[#18181B]">
+                <h3 className="text-xs font-semibold text-[#050A2B]">
                   {renderRichText(insight.titre)}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1 text-xs leading-relaxed text-[#475569]">
                   {renderRichText(insight.explication)}
                 </p>
-                <div className="mt-2 border-t border-slate-100 pt-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="mt-2 border-t border-gray-200 pt-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
                     Impact
                   </span>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-700">
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#050A2B]">
                     {renderRichText(insight.impact)}
                   </p>
                 </div>

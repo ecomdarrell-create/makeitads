@@ -87,7 +87,7 @@ export default function TrustpilotCarousel({ reviews, title, footerNote }: Trust
   const row2 = reviews.slice(8, 15);
 
   return (
-    <section className="bg-sec-premium bg-testimonials relative z-10 w-full py-12 md:py-16 overflow-hidden">
+    <section className="relative z-10 w-full py-12 md:py-16 overflow-hidden">
       
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 mb-8 text-left z-10">
         <h2 className="text-xl md:text-3xl font-semibold text-[var(--text-primary)] leading-tight scale-pc-text">

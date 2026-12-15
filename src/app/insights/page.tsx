@@ -30,7 +30,6 @@ export default async function InsightsIndexPage({
   const posts = (data ?? []) as BlogPost[];
   const { category } = await searchParams;
 
-  // Filtrage des articles
   const filteredPosts = category
     ? posts.filter((p) => p.category === category)
     : posts;
@@ -38,29 +37,27 @@ export default async function InsightsIndexPage({
   const categories = Object.entries(CATEGORY_LABELS) as [BlogCategory, string][];
 
   return (
-    // ✅ FOND BLANC PUR GLOBAL
-    <main className="min-h-screen bg-white text-[#18181B]">
+    <main className="min-h-screen bg-[linear-gradient(160deg,#F4F4FA_0%,#E0E7FF_100%)] text-[#050A2B]">
       <GlobalNavbar />
 
       <div className="mx-auto max-w-6xl px-4 pt-24 pb-10 sm:px-6 md:pt-20 md:pb-12">
         <Link
           href="/"
-          className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition-colors hover:text-[#6366F1] sm:text-sm"
+          className="mb-5 inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] transition-colors hover:text-[#F4511E] sm:text-sm"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Retour à l&apos;accueil
         </Link>
 
         <header className="mb-6 sm:mb-8">
-          <h1 className="text-xl font-semibold text-[#0F172A] sm:text-2xl">À la une</h1>
-          <p className="mt-1 text-xs text-slate-500 sm:text-sm">Ressources pour entrepreneurs africains</p>
+          <h1 className="text-xl font-semibold text-[#050A2B] sm:text-2xl">À la une</h1>
+          <p className="mt-1 text-xs text-[#475569] sm:text-sm">Ressources pour entrepreneurs africains</p>
         </header>
 
-        {/* BARRE DE FILTRES */}
         <div className="mb-8 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
           <Link
             href="/insights"
             className={`inline-flex shrink-0 items-center rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-              !category ? 'bg-[#6366F1] text-white' : 'bg-[#F8FAFC] text-slate-600 hover:bg-slate-100 border border-slate-200'
+              !category ? 'bg-[#F4511E] text-white' : 'bg-white text-[#475569] hover:border-[#F4511E]/30 border border-gray-200'
             }`}
           >
             Tous les articles
@@ -70,7 +67,7 @@ export default async function InsightsIndexPage({
               key={key}
               href={`/insights?category=${key}`}
               className={`inline-flex shrink-0 items-center rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                category === key ? 'bg-[#6366F1] text-white' : 'bg-[#F8FAFC] text-slate-600 hover:bg-slate-100 border border-slate-200'
+                category === key ? 'bg-[#F4511E] text-white' : 'bg-white text-[#475569] hover:border-[#F4511E]/30 border border-gray-200'
               }`}
             >
               {label}
@@ -79,8 +76,8 @@ export default async function InsightsIndexPage({
         </div>
 
         {filteredPosts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-[#F8FAFC] p-10 text-center">
-            <p className="text-sm text-slate-500">Aucun article dans cette catégorie pour le moment.</p>
+          <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
+            <p className="text-sm text-[#475569]">Aucun article dans cette catégorie pour le moment.</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:gap-5">

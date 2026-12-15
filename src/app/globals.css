@@ -305,69 +305,57 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 /* ═══════════════════════════════════════════════════════════
-   💻 AGRANDISSEMENT DES TEXTES SUR PC UNIQUEMENT
+   💻 ÉCHELLE TYPOGRAPHIQUE ÉPURÉE SUR PC (Sans extravagance)
    ═══════════════════════════════════════════════════════════ */
-@media (min-width: 768px) {
-  body { font-size: 1.05rem; }
-  
-  h1 { font-size: 1.1em; }
-  h2 { font-size: 1.08em; }
-  h3 { font-size: 1.05em; }
+@media (min-width: 1024px) {
+  html { font-size: 95%; } /* ~15.2px de base : rendu net, dense et très professionnel */
+}
 
-  .scale-pc-text p { font-size: 1.05rem; line-height: 1.7; }
-  .scale-pc-text h2 { font-size: 2.8rem; }
-  .scale-pc-text h3 { font-size: 1.8rem; }
-  .scale-pc-text h4 { font-size: 1.3rem; }
-  
-  .scale-pc-card .text-2xl { font-size: 2rem; }
-  .scale-pc-card .text-base { font-size: 1.1rem; }
-  
-  .scale-pc-nav a { font-size: 1.05rem; }
+@media (min-width: 1920px) {
+  html { font-size: 100%; } /* 16px de base : confort sur grand écran, sans effet de zoom */
 }
 
 /* ═══════════════════════════════════════════════════════════
-   🎨 DASHBOARD : SYSTÈME DE THÈMES PAR PAGE
+   🎨 DASHBOARD : MÊME FOND BLEU CLAIR (comme la page Profil) PARTOUT
    ═══════════════════════════════════════════════════════════ */
 .dash-shell {
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
+  color-scheme: light;
   color: var(--dash-title);
 
-  /* Valeurs par défaut : fond sombre/coloré → blocs BLANCS */
-  --dash-title: #FFFFFF;
-  --dash-muted: #AEB8D4;
+  --bg-deep: transparent;
+  --ml-bg: transparent;
+
+  --bg-secondary: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-secondary: #F1F5F9;
+  --text-primary: #0B1238;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --border-subtle: rgba(11, 18, 56, 0.10);
+  --border-hover: rgba(11, 18, 56, 0.20);
+  --shadow-card: 0 10px 30px rgba(11, 18, 56, 0.08);
+
+  --ml-surface: #FFFFFF;
+  --ml-navy: #0B1238;
+  --ml-navy-60: #475569;
+  --ml-border: rgba(11, 18, 56, 0.10);
+  --ml-blue-soft: #E0E7FF;
+
+  --dash-title: #0B1238;
+  --dash-muted: #334155;
   --dash-card-bg: #FFFFFF;
-  --dash-card-text: #050A2B;
+  --dash-card-text: #0B1238;
   --dash-card-muted: #475569;
-  --dash-card-border: rgba(5, 10, 43, 0.08);
-  --dash-input-bg: rgba(5, 10, 43, 0.04);
-  --dash-input-border: rgba(5, 10, 43, 0.15);
+  --dash-card-border: rgba(11, 18, 56, 0.10);
+  --dash-input-bg: #F8FAFC;
+  --dash-input-border: rgba(11, 18, 56, 0.18);
   --dash-accent: #F4511E;
   --dash-accent-text: #D93A10;
 }
 .dash-content { position: relative; z-index: 1; min-height: 100dvh; }
-
-.dash-shell[data-dash-theme="night"]    { --dash-muted: #AEB8D4; }
-.dash-shell[data-dash-theme="sky"]      { --dash-muted: #E0F2FE; }
-.dash-shell[data-dash-theme="indigo"]   { --dash-muted: #E0E7FF; }
-.dash-shell[data-dash-theme="emerald"]  { --dash-muted: #D1FAE5; }
-.dash-shell[data-dash-theme="amber"]    { --dash-muted: #FFFBEB; }
-.dash-shell[data-dash-theme="rose"]     { --dash-muted: #FFE4E6; }
-.dash-shell[data-dash-theme="graphite"] { --dash-muted: #A1A1AA; }
-
-/* Thème clair : titres foncés, blocs BLEU NUIT */
-.dash-shell[data-dash-theme="light"] {
-  --dash-title: #050A2B;
-  --dash-muted: #475569;
-  --dash-card-bg: #0B1238;
-  --dash-card-text: #FFFFFF;
-  --dash-card-muted: #AEB8D4;
-  --dash-card-border: rgba(255, 255, 255, 0.1);
-  --dash-input-bg: rgba(255, 255, 255, 0.06);
-  --dash-input-border: rgba(255, 255, 255, 0.18);
-  --dash-accent-text: #FF7A4D;
-}
 
 .dash-bg-layer {
   position: fixed;
@@ -375,8 +363,7 @@ img { max-width: 100%; height: auto; display: block; }
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 500ms ease;
+  display: none;
   background: var(--g);
 }
 .dash-bg-layer::before,
@@ -411,26 +398,30 @@ img { max-width: 100%; height: auto; display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dash-bg-layer::before, .dash-bg-layer::after { animation: none !important; }
-  .dash-bg-layer { transition: none; }
 }
 
-.dash-bg-night    { --g: linear-gradient(160deg, #050A2B 0%, #0B1238 100%); --o1: rgba(99, 102, 241, 0.22); --o2: rgba(244, 81, 30, 0.16); }
-.dash-bg-sky      { --g: linear-gradient(160deg, #075985 0%, #0369A1 50%, #0C4A6E 100%); --o1: rgba(56, 189, 248, 0.38); --o2: rgba(255, 255, 255, 0.14); }
-.dash-bg-indigo   { --g: linear-gradient(160deg, #312E81 0%, #4338CA 50%, #1E1B4B 100%); --o1: rgba(129, 140, 248, 0.38); --o2: rgba(168, 85, 247, 0.28); }
-.dash-bg-emerald  { --g: linear-gradient(160deg, #064E3B 0%, #047857 50%, #022C22 100%); --o1: rgba(52, 211, 153, 0.32); --o2: rgba(16, 185, 129, 0.22); }
-.dash-bg-amber    { --g: linear-gradient(160deg, #78350F 0%, #B45309 50%, #451A03 100%); --o1: rgba(251, 191, 36, 0.32); --o2: rgba(244, 81, 30, 0.25); }
-.dash-bg-rose     { --g: linear-gradient(160deg, #881337 0%, #BE185D 50%, #4C0519 100%); --o1: rgba(251, 113, 133, 0.35); --o2: rgba(217, 70, 239, 0.22); }
-.dash-bg-light    { --g: linear-gradient(160deg, #F4F4FA 0%, #E0E7FF 100%); --o1: rgba(99, 102, 241, 0.18); --o2: rgba(56, 189, 248, 0.18); }
-.dash-bg-graphite { --g: linear-gradient(160deg, #0A0A0F 0%, #18181B 100%); --o1: rgba(255, 255, 255, 0.06); --o2: rgba(244, 81, 30, 0.10); }
+.dash-bg-night, .dash-bg-sky, .dash-bg-indigo, .dash-bg-emerald,
+.dash-bg-amber, .dash-bg-violet, .dash-bg-light, .dash-bg-graphite {
+  --g: linear-gradient(160deg, #F4F4FA 0%, #E0E7FF 100%);
+  --o1: rgba(99, 102, 241, 0.18);
+  --o2: rgba(56, 189, 248, 0.18);
+}
 
 .dash-shell[data-dash-theme="night"]    .dash-bg-night,
 .dash-shell[data-dash-theme="sky"]      .dash-bg-sky,
 .dash-shell[data-dash-theme="indigo"]   .dash-bg-indigo,
 .dash-shell[data-dash-theme="emerald"]  .dash-bg-emerald,
 .dash-shell[data-dash-theme="amber"]    .dash-bg-amber,
-.dash-shell[data-dash-theme="rose"]     .dash-bg-rose,
+.dash-shell[data-dash-theme="violet"]   .dash-bg-violet,
 .dash-shell[data-dash-theme="light"]    .dash-bg-light,
-.dash-shell[data-dash-theme="graphite"] .dash-bg-graphite { opacity: 1; }
+.dash-shell[data-dash-theme="graphite"] .dash-bg-graphite { display: block; }
+
+@media (max-width: 767px) {
+  .dash-shell aside {
+    background-color: #FFFFFF !important;
+    color: #0B1238;
+  }
+}
 
 @layer components {
   .dash-card {
@@ -438,7 +429,7 @@ img { max-width: 100%; height: auto; display: block; }
     color: var(--dash-card-text);
     border: 1px solid var(--dash-card-border);
     border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 10px 30px rgba(11, 18, 56, 0.08);
   }
   .dash-card-muted { color: var(--dash-card-muted); }
   .dash-title { color: var(--dash-title); }
@@ -500,4 +491,23 @@ img { max-width: 100%; height: auto; display: block; }
     border-color: var(--dash-accent);
     box-shadow: 0 0 0 3px rgba(244, 81, 30, 0.18);
   }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   🔗 STYLES DES LIENS DANS LES ARTICLES (Insights)
+   ═══════════════════════════════════════════════════════════ */
+.article-content a {
+  color: #F4511E;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(244, 81, 30, 0.3);
+  transition: all 0.2s ease;
+}
+.article-content a:hover {
+  color: #D93A10;
+  text-decoration-color: #D93A10;
+  background-color: rgba(244, 81, 30, 0.05);
+  border-radius: 4px;
+  padding: 0 2px;
 }

@@ -4,55 +4,71 @@ import { useState, useEffect, Fragment } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, ChevronDown, Tag, ArrowRight } from 'lucide-react';
+import { Check, Plus, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { formatPlanPrice, formatAmountFromXOF } from '@/config/pricing.config';
 import { normalizeCurrency, type Currency } from '@/lib/currency';
 
+// ─── DONNÉES ───
 const pricingPlans = [
   {
     id: 'pro',
     name: 'MakeItAds Pro',
-    durationNote: "12 mois d'accès",
+    subtitle: "Pour découvrir MakeItAds et lancer vos premières stratégies publicitaires.",
+    savings: "5 000 FCFA",
     features: ['50 crédits renouvelés chaque mois', '5 Stratégies Complètes / mois', '12 sections détaillées', 'Scripts WhatsApp prêts à l\'emploi', 'Allocation budgétaire sur 7 jours', 'Ciblage précis par ville', 'Guide créatif', 'Support email (48h)'],
     popular: false,
-    ctaText: 'Choisir le Plan Pro',
+    ctaText: 'Je choisis le plan Pro',
     link: 'https://makeitads.mychariow.com/plan-pro/checkout',
-    isInternal: false,
   },
   {
     id: 'premium',
     name: 'MakeItAds Premium',
-    durationNote: "12 mois d'accès",
+    subtitle: "Pour affiner vos campagnes et accélérer vos performances.",
+    savings: "15.000 FCFA",
     features: ['150 crédits renouvelés chaque mois', '15 Stratégies Complètes / mois', 'Analyse concurrentielle', '5 variantes de hooks', 'Analyse d\'audience avancée', 'Stratégie de croissance 3 mois', 'Support prioritaire (12h)', 'Rapports avancés'],
     popular: true,
-    ctaText: 'Choisir le Plan Premium',
+    ctaText: 'Je choisis le plan Premium',
     link: 'https://makeitads.mychariow.com/plan-prem/checkout',
-    isInternal: false,
   },
   {
     id: 'elite',
     name: 'MakeItAds Élite',
-    durationNote: "12 mois d'accès",
+    subtitle: "Pour piloter intensivement votre acquisition et développer votre activité.",
+    savings: "150.000 FCFA",
     features: ['500 crédits renouvelés chaque mois', '50 Stratégies Complètes / mois', 'Consulting stratégique mensuel', 'Formation personnalisée', 'Accompagnement avancé', 'Rapports white-label', 'Support prioritaire 24/7', 'Accès API'],
     popular: false,
-    ctaText: 'Choisir le Plan Élite',
+    ctaText: 'Je choisis le plan Élite',
     link: 'https://makeitads.mychariow.com/plan-elit/checkout',
-    isInternal: false,
   },
 ];
 
-const comparisonRows = [
-  { feature: 'Crédits / mois', pro: '50', premium: '150', enterprise: '500' },
-  { feature: 'Stratégies complètes / mois', pro: '5', premium: '15', enterprise: '50' },
-  { feature: 'Analyse concurrentielle', pro: false, premium: true, enterprise: true },
-  { feature: 'Variantes de hooks', pro: false, premium: '5', enterprise: '5' },
-  { feature: 'Analyse d\'audience avancée', pro: false, premium: true, enterprise: true },
-  { feature: 'Stratégie de croissance 3 mois', pro: false, premium: true, enterprise: true },
-  { feature: 'Support prioritaire', pro: '48h', premium: '12h', enterprise: '< 1h' },
-  { feature: 'Rapports avancés', pro: false, premium: true, enterprise: true },
-  { feature: 'Rapports white-label', pro: false, premium: false, enterprise: true },
-  { feature: 'Accès API', pro: false, premium: false, enterprise: true },
+const comparisonData = [
+  {
+    category: 'Générations et Crédits',
+    rows: [
+      { feature: 'Crédits / mois', pro: '50', premium: '150', enterprise: '500' },
+      { feature: 'Stratégies complètes / mois', pro: '5', premium: '15', enterprise: '50' },
+    ]
+  },
+  {
+    category: 'Fonctionnalités IA',
+    rows: [
+      { feature: 'Analyse concurrentielle', pro: false, premium: true, enterprise: true },
+      { feature: 'Variantes de hooks', pro: false, premium: '5', enterprise: '5' },
+      { feature: 'Analyse d\'audience avancée', pro: false, premium: true, enterprise: true },
+      { feature: 'Stratégie de croissance 3 mois', pro: false, premium: true, enterprise: true },
+    ]
+  },
+  {
+    category: 'Support et Accès',
+    rows: [
+      { feature: 'Support prioritaire', pro: '48h', premium: '12h', enterprise: '< 1h' },
+      { feature: 'Rapports avancés', pro: false, premium: true, enterprise: true },
+      { feature: 'Rapports white-label', pro: false, premium: false, enterprise: true },
+      { feature: 'Accès API', pro: false, premium: false, enterprise: true },
+    ]
+  }
 ];
 
 const faqData = [
@@ -64,28 +80,59 @@ const faqData = [
   { q: 'Puis-je annuler mon abonnement à tout moment ?', a: 'Oui, vous pouvez mettre fin à votre abonnement à tout moment sans frais cachés ni pénalité.' },
 ];
 
-function buildCheckoutUrl(baseUrl: string, userId: string | null, userEmail: string | null): string {
-  if (!baseUrl.startsWith('http')) return baseUrl;
-  try {
-    const url = new URL(baseUrl);
-    if (userId) url.searchParams.set('userId', userId);
-    if (userEmail) url.searchParams.set('email', userEmail);
-    return url.toString();
-  } catch {
-    return baseUrl;
+const mediaLogos = [
+  { name: "TechCrunch", src: "https://upload.wikimedia.org/wikipedia/commons/b/b9/TechCrunch_logo.svg" },
+  { name: "Forbes", src: "https://upload.wikimedia.org/wikipedia/commons/d/d2/Forbes.svg" },
+  { name: "CNBC Africa", src: "https://upload.wikimedia.org/wikipedia/en/9/9f/CNBC_Africa.svg" },
+  { name: "France 24", src: "https://upload.wikimedia.org/wikipedia/commons/e/ea/24-title.svg" },
+  { name: "RFI", src: "https://upload.wikimedia.org/wikipedia/commons/d/dd/RFI_logo_2013.svg" },
+  { name: "TV5Monde", src: "https://upload.wikimedia.org/wikipedia/commons/5/54/Logo_TV5Monde_2025.svg" },
+  { name: "Le Monde", src: "https://upload.wikimedia.org/wikipedia/commons/4/43/Le_Monde.svg" },
+  { name: "BBC News", src: "https://upload.wikimedia.org/wikipedia/commons/4/41/BBC_Logo_2021.svg" },
+  { name: "TechCabal", src: "https://c76c7bbc41.mjedge.net/wp-content/uploads/tc/2025/11/tc-logo-3-300x67-1.png" },
+];
+
+// ─── COMPOSANT LOGO AVEC FALLBACK TEXTE (SANS FILOUTAGE) ───
+function LogoWithFallback({ media }: { media: { name: string; src: string } }) {
+  const [hasError, setHasError] = useState(false);
+
+  if (hasError) {
+    return (
+      <span className="text-sm md:text-base font-bold text-[#050A2B] whitespace-nowrap tracking-wide">
+        {media.name}
+      </span>
+    );
   }
+
+  return (
+    <img
+      src={media.src}
+      alt={`Logo ${media.name}`}
+      // mixBlendMode: 'multiply' permet aux logos de s'intégrer parfaitement sur le fond clair 
+      // (le blanc devient transparent, les couleurs restent nettes et lisibles, sans opacité réduite).
+      className="max-h-6 md:max-h-8 w-auto object-contain transition-all duration-300 hover:scale-105"
+      style={{ mixBlendMode: 'multiply' }}
+      loading="lazy"
+      onError={() => setHasError(true)}
+    />
+  );
 }
 
-// ✅ COMPOSANT PRICINGCARD PREMIUM HARMONISÉ (Dashboard)
+// ─── CARTE DE PRICING ───
 function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId: string | null, userEmail: string | null, currency: Currency }) {
   const router = useRouter();
-  const isWide = plan.id === 'elite';
-  const isExternal = !plan.isInternal;
-  const finalHref = isExternal ? buildCheckoutUrl(plan.link, userId, userEmail) : plan.link;
+  const isPopular = plan.popular;
+  const isElite = plan.id === 'elite';
+
   const displayPrice = formatPlanPrice(plan.id as 'pro' | 'premium' | 'enterprise', currency, '/an');
   const originalPrice = { pro: 15000, premium: 40000, elite: 250000 }[plan.id as 'pro' | 'premium' | 'elite'] || 0;
   const originalDisplayPrice = formatAmountFromXOF(originalPrice, currency);
-  const isPopular = plan.popular;
+
+  const theme = {
+    pro: { banner: "bg-gray-700 text-white", button: "bg-gray-700 hover:bg-gray-800 text-white", icon: "text-gray-700" },
+    premium: { banner: "bg-[#F4511E] text-white", button: "bg-[#F4511E] hover:bg-[#D93A10] text-white", icon: "text-[#F4511E]" },
+    elite: { banner: "bg-blue-600 text-white", button: "bg-blue-600 hover:bg-blue-700 text-white", icon: "text-blue-600" },
+  }[plan.id as "pro" | "premium" | "elite"];
 
   const handlePlanClick = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -103,102 +150,86 @@ function PricingCard({ plan, userId, userEmail, currency }: { plan: any, userId:
     }
   };
 
+  const creditFeature = plan.features.find((f: string) => f.includes("crédits"));
+  const creditsText = creditFeature ? creditFeature.split(" ")[0] : "";
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      className={`relative group flex flex-col h-full bg-white rounded-2xl transition-all duration-300 ${
-        isPopular 
-          ? 'border-2 border-[#F4511E] shadow-xl shadow-orange-500/10' 
-          : 'border border-gray-200 shadow-md hover:shadow-lg hover:border-gray-300'
-      } ${isWide ? 'md:flex-row md:items-center md:gap-8' : 'p-6 md:p-8'}`}
+    <div
+      className={`relative flex flex-col h-full rounded-2xl overflow-hidden border transition-all duration-300 bg-white ${
+        isElite ? 'border-blue-600/30 shadow-md' :
+        isPopular ? 'border-[#F4511E]/30 shadow-lg' :
+        'border-gray-200 shadow-sm'
+      }`}
     >
-      {isPopular && (
-        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full px-4 py-1 text-[10px] md:text-[11px] font-bold text-white uppercase tracking-wider shadow-md flex items-center gap-1.5 z-10 bg-[#F4511E]">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-          </span>
-          Le plus choisi
-        </div>
-      )}
+      {isElite && <div className={`${theme.banner} text-[10px] md:text-[11px] font-bold py-1.5 px-4 capitalize tracking-wider text-left`}>Meilleur choix</div>}
+      {isPopular && <div className={`${theme.banner} text-[10px] md:text-[11px] font-bold py-1.5 px-4 capitalize tracking-wider text-left`}>Populaire</div>}
 
-      <div className={`${isWide ? 'md:w-1/3 md:border-r md:border-gray-100 md:pr-8 mb-6 md:mb-0' : 'mb-6'}`}>
-        <h3 className="text-lg md:text-xl font-bold text-[#080808] mb-2 leading-tight">{plan.name}</h3>
+      <div className="p-4 md:p-6 flex flex-col flex-1">
+        <h3 className="text-base md:text-xl font-bold text-black mb-1">{plan.name}</h3>
         
-        <div className="flex flex-col gap-2 mb-4">
-          <div className="flex items-baseline gap-2 flex-wrap">
-            <span className="text-3xl md:text-4xl font-bold text-[#080808] leading-none">{displayPrice}</span>
-            <span className="text-sm text-gray-400 line-through font-medium">{originalDisplayPrice}/an</span>
-          </div>
+        <p className="text-[11px] md:text-[15px] text-black font-medium mb-4 h-10 md:h-12 leading-snug">
+          {plan.subtitle}
+        </p>
 
-          {plan.id === 'elite' ? (
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[10px] md:text-[11px] font-bold text-white shadow-sm bg-[#080808]">
-              <Tag className="h-3 w-3" /> Économisez 50 000 FCFA
-            </span>
-          ) : (
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[10px] md:text-[11px] font-bold text-gray-600 bg-gray-100">
-              <Tag className="h-3 w-3" /> Offre annuelle
-            </span>
-          )}
+        <div className="flex items-baseline gap-1.5 mb-1.5">
+          <span className="text-[11px] text-red-500 line-through font-semibold">{originalDisplayPrice}</span>
+          <span className="text-2xl md:text-4xl font-bold text-black tracking-tight">{displayPrice.replace('/an', '')}</span>
+          <span className="text-[11px] md:text-sm text-black font-bold">/an</span>
         </div>
 
-        {plan.durationNote && (
-          <span className="inline-block mb-6 px-3 py-1 rounded-full text-[10px] md:text-[11px] font-semibold text-gray-500 bg-gray-50 border border-gray-200 whitespace-nowrap">
-            {plan.durationNote}
+        <div className="mb-3">
+          <span className="inline-block bg-green-100 text-green-700 text-[10px] md:text-xs font-bold px-2 py-0.5 md:py-1 rounded-full">
+            Économisez {plan.savings}
           </span>
-        )}
+        </div>
 
-        <button 
-          onClick={handlePlanClick} 
-          className="block w-full rounded-full py-3.5 text-center text-sm font-semibold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg flex items-center justify-center min-h-[48px] bg-[#F4511E] hover:bg-[#D93A10]"
+        <div className="text-sm md:text-lg font-bold text-black mb-4 md:mb-5 border-b border-gray-100 pb-3 md:pb-4 flex items-baseline gap-1">
+          {creditsText} crédits <span className="text-[11px] md:text-sm text-black font-bold">/ mois</span>
+        </div>
+
+        <button
+          onClick={handlePlanClick}
+          className={`w-full py-2.5 md:py-3.5 rounded-full text-xs md:text-sm font-semibold transition-all mb-2 md:mb-3 flex items-center justify-center gap-1.5 ${theme.button}`}
         >
-          {plan.ctaText}
+          {plan.ctaText} <ArrowRight className="h-3.5 w-3.5 md:h-4 md:w-4" strokeWidth={1.5} />
         </button>
 
-        <div className="mt-5 pt-5 border-t border-dashed border-gray-200 flex flex-col items-center text-center">
-          <p className="text-[11px] md:text-xs text-gray-500 font-medium mb-3">Vous préférez tester avec un petit budget ?</p>
-          <Link 
-            href="/dashboard/credits/recharge" 
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#080808] px-4 py-3 text-xs font-semibold text-white transition-all hover:bg-[#1A1A1A] min-h-[44px]"
-          >
-            Obtenez des crédits à l'unité <ArrowRight className="h-3.5 w-3.5 text-white" />
-          </Link>
-        </div>
-      </div>
+        <Link
+          href="/dashboard/credits/recharge"
+          style={{ backgroundColor: '#000000', color: '#FFFFFF' }}
+          className="w-full py-2.5 md:py-3.5 rounded-full text-center text-xs md:text-sm font-semibold hover:bg-gray-800 transition-colors mb-4 md:mb-5 flex items-center justify-center gap-1.5 group"
+        >
+          Je veux tester à petit prix <ArrowRight className="h-3.5 w-3.5 md:h-4 md:w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
+        </Link>
 
-      <div className={`flex-1 ${isWide ? 'md:w-2/3 md:pl-8' : ''}`}>
-        <ul className="grid grid-cols-1 gap-y-3">
-          {plan.features.map((feature: string, i: number) => (
-            <li key={i} className="flex items-start gap-3 text-sm leading-snug">
-              <span className="flex-shrink-0 flex items-center justify-center w-5 h-5 rounded-full mt-0.5 bg-orange-50 text-[#F4511E]">
-                <Check className="h-3 w-3" strokeWidth={3} />
-              </span>
-              <span className="font-medium text-gray-700">{feature}</span>
+        <ul className="space-y-2 md:space-y-2.5 flex-1">
+          {plan.features.filter((f: string) => !f.includes("crédits")).map((feature: string, i: number) => (
+            <li key={i} className="flex items-start gap-2 text-[11px] md:text-[13px] text-black leading-snug">
+              <Check className={`w-3.5 h-3.5 md:w-4 md:h-4 flex-shrink-0 mt-0.5 ${theme.icon}`} strokeWidth={3} />
+              <span>{feature}</span>
             </li>
           ))}
         </ul>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
+// ─── FAQ ITEM ───
 function FaqItem({ question, answer, isOpen, onClick }: { question: string; answer: string; isOpen: boolean; onClick: () => void }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] overflow-hidden bg-[var(--surface-card)]">
-      <button onClick={onClick} className="w-full flex items-center justify-between p-4 md:p-5 text-left hover:bg-[var(--surface-secondary)] transition-colors">
-        <span className="text-xs md:text-sm font-semibold text-[var(--text-primary)] pr-4 leading-snug">{question}</span>
-        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.3, ease: 'easeInOut' }}>
-          <ChevronDown className="h-4 w-4 md:h-5 md:w-5 flex-shrink-0 text-[var(--accent-primary)]" />
+    <motion.div initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="rounded-3xl border border-gray-200 overflow-hidden bg-white shadow-sm">
+      <button onClick={onClick} className="w-full flex items-center justify-between p-4 md:p-5 text-left hover:bg-gray-50 transition-colors">
+        <span className="text-xs md:text-sm font-semibold text-black pr-4 leading-snug">{question}</span>
+        <motion.div animate={{ rotate: isOpen ? 45 : 0 }} transition={{ duration: 0.3, ease: 'easeInOut' }}>
+          <Plus className="h-4 w-4 md:h-5 md:w-5 flex-shrink-0 text-gray-500" strokeWidth={2} />
         </motion.div>
       </button>
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: 'easeInOut' }} className="overflow-hidden">
             <div className="px-4 md:px-5 pb-4 md:pb-5">
-              <p className="text-xs md:text-sm text-[var(--text-secondary)] leading-relaxed">{answer}</p>
+              <p className="text-xs md:text-sm text-gray-600 leading-relaxed">{answer}</p>
             </div>
           </motion.div>
         )}
@@ -207,6 +238,7 @@ function FaqItem({ question, answer, isOpen, onClick }: { question: string; answ
   );
 }
 
+// ─── PAGE PRINCIPALE ───
 export default function PricingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
@@ -229,85 +261,160 @@ export default function PricingPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-deep)]">
-      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-left mb-6 md:mb-10">
-            <h1 className="text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] mb-2">
-              Investissez dans votre <span className="text-[var(--accent-primary)]">croissance</span>
-            </h1>
-            <p className="text-xs md:text-sm leading-relaxed text-[var(--text-secondary)] max-w-xl">
-              Des formules annuelles avec crédits mensuels, conçues pour scaler.
-            </p>
-          </motion.div>
+    <main className="min-h-screen">
+      
+      {/* ─── SECTION HEADER ─── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 md:pt-8">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-left mb-6 md:mb-10">
+          <h1 className="text-xl md:text-3xl font-semibold leading-tight text-[var(--dash-title)] mb-2">
+            Investissez dans votre <span className="text-[#F4511E]">croissance</span>
+          </h1>
+          <p className="text-xs md:text-sm leading-relaxed text-[var(--dash-muted)] max-w-xl">
+            Des formules annuelles avec crédits mensuels, conçues pour scaler.
+          </p>
+        </motion.div>
+      </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 w-full">
-            <PricingCard plan={pricingPlans[0]} userId={userId} userEmail={userEmail} currency={currency} />
-            <PricingCard plan={pricingPlans[1]} userId={userId} userEmail={userEmail} currency={currency} />
-            <div className="md:col-span-2">
-              <PricingCard plan={pricingPlans[2]} userId={userId} userEmail={userEmail} currency={currency} />
+      {/* ─── MARQUEE LOGOS (NOYÉ DANS LE THÈME, SANS FOND NI FILOUTAGE) ─── */}
+      <div className="relative w-full bg-transparent py-4 mb-8 md:mb-12 overflow-hidden">
+        <div className="flex w-max items-center gap-10 md:gap-16 animate-[marquee_40s_linear_infinite] hover:[animation-play-state:paused]" style={{ animationDuration: '40s' }}>
+          {[...mediaLogos, ...mediaLogos].map((media, index) => (
+            <div key={index} className="flex-shrink-0 flex items-center justify-center">
+              <LogoWithFallback media={media} />
             </div>
-          </div>
+          ))}
         </div>
-      </section>
+        <style jsx>{`
+          @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+          @media (prefers-reduced-motion: reduce) {
+            .animate-\\[marquee_40s_linear_infinite\\] { animation: none !important; transform: none !important; }
+          }
+        `}</style>
+      </div>
 
-      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-[var(--bg-deep)]">
-        <div className="max-w-5xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-6 md:mb-10">
-            <h2 className="text-xl md:text-3xl font-semibold leading-tight text-[var(--text-primary)] mb-2">
-              Comparez les <span className="text-[var(--accent-primary)]">formules</span>
-            </h2>
-            <p className="text-xs md:text-sm leading-relaxed text-[var(--text-secondary)]">
-              Comprenez rapidement ce que chaque niveau débloque.
-            </p>
-          </motion.div>
+      {/* ─── CARTES DE PRICING ─── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 w-full items-stretch">
+          {pricingPlans.map((plan) => (
+            <PricingCard key={plan.id} plan={plan} userId={userId} userEmail={userEmail} currency={currency} />
+          ))}
+        </div>
+      </div>
 
-          <div className="overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">
-            <div className="min-w-[640px] md:min-w-0 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm overflow-hidden">
-              <div className="grid grid-cols-4 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)]">
-                <div className="p-4 md:p-5 border-r border-[var(--border-subtle)]"><span className="text-xs md:text-sm font-bold text-[var(--text-primary)]">Fonctionnalités</span></div>
-                <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] text-center"><span className="text-xs md:text-sm font-bold text-[var(--text-secondary)]">Pro</span></div>
-                <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] bg-orange-500/5 text-center"><span className="text-xs md:text-sm font-bold text-[#F4511E]">Premium</span></div>
-                <div className="p-4 md:p-5 text-center"><span className="text-xs md:text-sm font-bold text-[var(--text-primary)]">Élite</span></div>
-              </div>
-              {comparisonRows.map((row, i) => (
-                <Fragment key={i}>
-                  <div className={`grid grid-cols-4 ${i < comparisonRows.length - 1 ? 'border-b border-[var(--border-subtle)]' : ''}`}>
-                    <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] flex items-center"><span className="text-xs md:text-sm font-medium text-[var(--text-primary)]">{row.feature}</span></div>
-                    <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] flex items-center justify-center">
-                      {typeof row.pro === 'boolean' ? (row.pro ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-[var(--text-muted)] opacity-30">—</span>) : <span className="text-xs md:text-sm text-[var(--text-primary)] font-medium text-center">{row.pro}</span>}
-                    </div>
-                    <div className="p-4 md:p-5 border-r border-[var(--border-subtle)] bg-orange-500/5 flex items-center justify-center">
-                      {typeof row.premium === 'boolean' ? (row.premium ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-[var(--text-muted)] opacity-30">—</span>) : <span className="text-xs md:text-sm font-semibold text-[#F4511E] text-center">{row.premium}</span>}
-                    </div>
-                    <div className="p-4 md:p-5 flex items-center justify-center">
-                      {typeof row.enterprise === 'boolean' ? (row.enterprise ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-[var(--text-muted)] opacity-30">—</span>) : <span className="text-xs md:text-sm font-semibold text-[var(--text-primary)] text-center">{row.enterprise}</span>}
-                    </div>
-                  </div>
+      {/* ─── TABLEAU DE COMPARAISON ─── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-16 md:mt-24">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-8 md:mb-12">
+          <h2 className="text-2xl md:text-4xl font-semibold leading-tight text-[var(--dash-title)] mb-3">
+            Comparez les <span className="text-[#F4511E]">formules</span>
+          </h2>
+          <p className="text-sm md:text-base leading-relaxed text-[var(--dash-muted)] max-w-xl mx-auto">
+            Comprenez rapidement ce que chaque niveau débloque.
+          </p>
+        </motion.div>
+
+        {/* VERSION DESKTOP : VRAI TABLEAU HTML POUR ALIGNEMENT PARFAIT */}
+        <div className="hidden md:block w-full border border-gray-200 rounded-2xl bg-white shadow-sm overflow-hidden">
+          <table className="w-full text-left border-collapse table-fixed">
+            <thead>
+              <tr className="bg-gray-50/50 border-b border-gray-200">
+                <th className="w-1/4 p-6 text-sm font-semibold text-gray-500 align-bottom">Fonctionnalités</th>
+                <th className="w-1/4 p-6 border-l border-gray-200 align-bottom">
+                  <h3 className="text-lg font-bold text-gray-900 mb-1">Pro</h3>
+                  <p className="text-xs text-gray-500 font-normal">Pour démarrer</p>
+                </th>
+                <th className="w-1/4 p-6 border-l border-gray-200 bg-orange-50/30 align-bottom">
+                  <h3 className="text-lg font-bold text-[#F4511E] mb-1">Premium</h3>
+                  <p className="text-xs text-[#F4511E]/70 font-normal">Le plus populaire</p>
+                </th>
+                <th className="w-1/4 p-6 border-l border-gray-200 align-bottom">
+                  <h3 className="text-lg font-bold text-gray-900 mb-1">Élite</h3>
+                  <p className="text-xs text-gray-500 font-normal">Pour les experts</p>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparisonData.map((category, catIndex) => (
+                <Fragment key={catIndex}>
+                  {/* Titre de la catégorie */}
+                  <tr className="bg-gray-100/80">
+                    <td colSpan={4} className="px-6 py-3 text-xs font-bold text-gray-600 uppercase tracking-wider border-b border-gray-200">
+                      {category.category}
+                    </td>
+                  </tr>
+                  {/* Lignes */}
+                  {category.rows.map((row, rowIndex) => (
+                    <tr key={rowIndex} className={rowIndex < category.rows.length - 1 ? 'border-b border-gray-100' : ''}>
+                      <td className="p-6 text-sm font-medium text-gray-700 truncate">{row.feature}</td>
+                      <td className="p-6 border-l border-gray-100 text-center">
+                        {typeof row.pro === 'boolean' ? (row.pro ? <Check className="w-5 h-5 text-[#F4511E] mx-auto" /> : <span className="text-gray-300">—</span>) : <span className="text-sm text-gray-900 font-medium">{row.pro}</span>}
+                      </td>
+                      <td className="p-6 border-l border-gray-100 bg-orange-50/10 text-center">
+                        {typeof row.premium === 'boolean' ? (row.premium ? <Check className="w-5 h-5 text-[#F4511E] mx-auto" /> : <span className="text-gray-300">—</span>) : <span className="text-sm font-semibold text-[#F4511E]">{row.premium}</span>}
+                      </td>
+                      <td className="p-6 border-l border-gray-100 text-center">
+                        {typeof row.enterprise === 'boolean' ? (row.enterprise ? <Check className="w-5 h-5 text-[#F4511E] mx-auto" /> : <span className="text-gray-300">—</span>) : <span className="text-sm font-semibold text-gray-900">{row.enterprise}</span>}
+                      </td>
+                    </tr>
+                  ))}
                 </Fragment>
               ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* VERSION MOBILE : CARTES EMPILÉES */}
+        <div className="md:hidden flex flex-col gap-6">
+          <div className="sticky top-[60px] z-10 bg-white/95 backdrop-blur-md rounded-xl border border-gray-200 shadow-sm p-3 mb-2">
+            <div className="grid grid-cols-4 gap-1 text-center">
+              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center justify-center">Plans</div>
+              <div className="text-xs font-bold text-gray-900 flex items-center justify-center">Pro</div>
+              <div className="text-xs font-bold text-[#F4511E] flex items-center justify-center">Premium</div>
+              <div className="text-xs font-bold text-gray-900 flex items-center justify-center">Élite</div>
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className="relative z-10 py-10 md:py-16 px-4 sm:px-6 bg-[var(--bg-deep)]">
-        <div className="max-w-3xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-left mb-6 md:mb-10">
-            <h2 className="text-lg md:text-2xl font-semibold leading-tight text-[var(--text-primary)] mb-2">
-              Questions sur les <span className="text-[var(--accent-primary)]">formules</span>
-            </h2>
-            <p className="text-xs md:text-sm leading-relaxed text-[var(--text-secondary)]">
-              Tout ce que vous devez savoir avant de commencer.
-            </p>
-          </motion.div>
-          <div className="space-y-3">
-            {faqData.map((faq, index) => (
-              <FaqItem key={index} question={faq.q} answer={faq.a} isOpen={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)} />
-            ))}
-          </div>
+          {comparisonData.map((category, catIndex) => (
+            <div key={catIndex} className="flex flex-col gap-3">
+              <h4 className="px-2 text-xs font-bold text-gray-500 uppercase tracking-wider">{category.category}</h4>
+              {category.rows.map((row, rowIndex) => (
+                <div key={rowIndex} className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+                  <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/50">
+                    <span className="text-xs font-semibold text-gray-900">{row.feature}</span>
+                  </div>
+                  <div className="grid grid-cols-3 text-center divide-x divide-gray-100">
+                    <div className="py-3 flex items-center justify-center">
+                      {typeof row.pro === 'boolean' ? (row.pro ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-gray-300">—</span>) : <span className="text-xs text-gray-900 font-medium">{row.pro}</span>}
+                    </div>
+                    <div className="py-3 flex items-center justify-center bg-orange-50/10">
+                      {typeof row.premium === 'boolean' ? (row.premium ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-gray-300">—</span>) : <span className="text-xs font-bold text-[#F4511E]">{row.premium}</span>}
+                    </div>
+                    <div className="py-3 flex items-center justify-center">
+                      {typeof row.enterprise === 'boolean' ? (row.enterprise ? <Check className="w-4 h-4 text-[#F4511E]" /> : <span className="text-gray-300">—</span>) : <span className="text-xs font-bold text-gray-900">{row.enterprise}</span>}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
-      </section>
+      </div>
+
+      {/* ─── FAQ ─── */}
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 mt-16 md:mt-24 mb-24">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-8 md:mb-10">
+          <h2 className="text-xl md:text-3xl font-semibold leading-tight text-[var(--dash-title)] mb-2">
+            Questions sur les <span className="text-[#F4511E]">formules</span>
+          </h2>
+          <p className="text-xs md:text-sm leading-relaxed text-[var(--dash-muted)]">
+            Tout ce que vous devez savoir avant de commencer.
+          </p>
+        </motion.div>
+        <div className="space-y-3">
+          {faqData.map((faq, index) => (
+            <FaqItem key={index} question={faq.q} answer={faq.a} isOpen={openFaq === index} onClick={() => setOpenFaq(openFaq === index ? null : index)} />
+          ))}
+        </div>
+      </div>
     </main>
   );
 }

@@ -21,8 +21,8 @@ type NavLink = {
   isExternal?: boolean;
 };
 
+// ✅ SUPPRESSION DE "Fonctionnalités" COMME DEMANDÉ
 const navLinks: NavLink[] = [
-  { name: "Fonctionnalités", href: "#fonctionnalites" },
   { name: "Découvrir MIA", href: "#decouvrir-mia" },
   { name: "À la une", href: "#a-la-une" },
   { name: "Nos Offres", href: "#pricing" },
@@ -34,7 +34,6 @@ const searchIndex = [
   { label: "Dashboard", href: "/dashboard", keywords: "accueil tableau de bord home" },
   { label: "Créer une stratégie", href: "/dashboard/generate", keywords: "nouvelle stratégie créer lancer" },
   { label: "Mes stratégies", href: "/dashboard/strategies", keywords: "liste historique stratégies" },
-  { label: "Analytics", href: "/dashboard/analytics", keywords: "statistiques données activité" },
   { label: "Paramètres", href: "/dashboard/settings", keywords: "settings profil compte" },
   { label: "Tarifs & facturation", href: "/dashboard/pricing", keywords: "prix plan upgrade" },
   { label: "Recharger des crédits", href: "/dashboard/credits/recharge", keywords: "crédits recharge" },
@@ -48,9 +47,9 @@ const searchIndex = [
 function DotsIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <circle cx="5" cy="12" r="3.1" />
-      <circle cx="12" cy="12" r="3.1" />
-      <circle cx="19" cy="12" r="3.1" />
+      <circle cx="4.5" cy="12" r="2.5" />
+      <circle cx="12" cy="12" r="2.5" />
+      <circle cx="19.5" cy="12" r="2.5" />
     </svg>
   );
 }
@@ -78,6 +77,8 @@ export default function Navbar() {
   const { notifications, unreadCount, loading: notifLoading, toasts, dismissToast, markAsRead, markAllAsRead } = useNotifications();
   const router = useRouter();
   const pathname = usePathname();
+
+  const isDashboard = (pathname ?? "").startsWith("/dashboard");
 
   useEffect(() => {
     const loadUserName = async () => {
@@ -214,113 +215,116 @@ export default function Navbar() {
 
   return (
     <>
-      {/* HEADER GLOBAL */}
-      <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
-        
-        {/* VERSION MOBILE : Pilule blanche affinée */}
-        <div className="md:hidden fixed top-3 left-3 right-3 bg-white backdrop-blur-md border border-gray-200 rounded-full px-4 h-[52px] flex items-center justify-between shadow-sm">
-          <Link href="/" className="group flex items-center transition-transform hover:scale-105 shrink-0">
-            <span className="text-sm font-bold tracking-tight text-black">
-              MakeIt<span className="text-[#F4511E]">Ads</span>
-            </span>
-          </Link>
-          
-          <div className="flex items-center gap-2">
-            <a href={`mailto:${SUPPORT_EMAIL}`} aria-label="Support" className="group relative flex h-8 w-8 shrink-0 items-center justify-center">
-              <span className="absolute inset-0 m-auto h-7 w-7 rounded-full bg-[#F4511E] shadow-[0_3px_10px_rgba(244,81,30,0.35)] transition-all duration-200 group-active:scale-95" />
-              <SupportAgentIcon className="relative h-4 w-4 text-white" />
-            </a>
-            <button type="button" onClick={() => setSearchOpen(true)} aria-label="Rechercher" className="flex h-8 w-8 items-center justify-center text-black transition-colors hover:text-[#F4511E]">
-              <Search className="h-5 w-5" strokeWidth={2.6} />
-            </button>
-            <button type="button" onClick={() => setIsMobileMenuOpen((prev) => !prev)} className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-black transition-all active:scale-95" aria-label={isMobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={isMobileMenuOpen}>
-              <AnimatePresence mode="wait" initial={false}>
-                {isMobileMenuOpen ? (
-                  <motion.span key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }} className="flex items-center justify-center">
-                    <X className="h-3.5 w-3.5" strokeWidth={3.5} />
-                  </motion.span>
-                ) : (
-                  <motion.span key="dots" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ duration: 0.15 }} className="flex items-center justify-center">
-                    <DotsIcon className="h-2.5 w-2.5" />
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </button>
-          </div>
-        </div>
+      <header className={`fixed top-3 right-0 left-0 z-50 ${isDashboard ? "md:left-64" : ""}`}>
+        <div className="relative w-[calc(100%-1.5rem)] max-w-[96rem] mx-auto @container/navbar">
+          <div className="flex items-center justify-between gap-2 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-8 h-14 rounded-full border border-slate-200/70 bg-white px-4 shadow-sm backdrop-blur-md md:bg-white/95 md:px-6">
 
-        {/* VERSION PC : Logo à l'extrême gauche, boutons de même taille, espacements maîtrisés */}
-        <div className="hidden md:flex w-full max-w-[1400px] mx-auto px-6 lg:px-8 h-20 items-center justify-between bg-[var(--bg-deep)]/80 backdrop-blur-md border-b border-white/5">
-          
-          <div className="flex items-center gap-10">
-            <Link href="/" className="shrink-0">
-              <span className="text-xl font-bold tracking-tight text-white">
+            <Link href="/" className="flex shrink-0 items-center transition-transform hover:scale-105 md:col-start-1">
+              <span className="text-sm font-bold tracking-tight text-black md:text-base">
                 MakeIt<span className="text-[#F4511E]">Ads</span>
               </span>
             </Link>
 
-            <nav className="flex items-center gap-8 text-[15px]">
+            <nav className="hidden @min-[1080px]/navbar:flex md:col-start-2 min-w-0 items-center justify-center gap-5 @min-[1400px]/navbar:gap-7 text-[14px] @min-[1400px]/navbar:text-[15px] font-medium text-[#0B1238]">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href, link.isExternal)}
-                  className="relative py-1 font-medium text-white/80 transition-colors hover:text-white whitespace-nowrap"
+                  className="relative shrink-0 whitespace-nowrap transition-colors hover:text-[#F4511E]"
                 >
-                  {link.name}
+                  {link.name === "Devenez Ambassadeur" ? (
+                    <><span className="hidden @min-[1400px]/navbar:inline">Devenez </span>Ambassadeur</>
+                  ) : (
+                    link.name
+                  )}
                 </a>
               ))}
             </nav>
-          </div>
 
-          <div className="flex items-center gap-8">
-            {/* Groupe Support + Recherche */}
-            <div className="flex items-center gap-2">
-              <a href={`mailto:${SUPPORT_EMAIL}`} aria-label="Support" className="group relative flex h-10 w-10 shrink-0 items-center justify-center">
-                <span className="absolute inset-0 m-auto h-9 w-9 rounded-full bg-[#F4511E] shadow-[0_3px_10px_rgba(244,81,30,0.35)] transition-all duration-200 group-hover:scale-110 group-active:scale-95" />
-                <SupportAgentIcon className="relative h-5 w-5 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.15)]" />
+            <div className="flex shrink-0 items-center gap-2 ml-auto md:col-start-3 md:justify-self-end">
+              <a href={`mailto:${SUPPORT_EMAIL}`} aria-label="Support" className="group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105">
+                <span className="absolute inset-0 rounded-full bg-[#F4511E] shadow-[0_4px_12px_rgba(244,81,30,0.4)]" />
+                <SupportAgentIcon className="relative h-4 w-4 text-white" />
               </a>
-              <button type="button" onClick={() => setSearchOpen(true)} aria-label="Rechercher" className="flex h-10 w-10 items-center justify-center text-white/80 transition-colors hover:text-white">
+
+              <button type="button" onClick={() => setSearchOpen(true)} aria-label="Rechercher" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0B1238] transition-colors hover:bg-slate-100">
                 <Search className="h-5 w-5" strokeWidth={2.6} />
               </button>
-            </div>
 
-            {/* Séparateur et Boutons d'identification affinés (h-9) */}
-            <div className="flex items-center gap-3 pl-6 border-l border-white/10">
+              {user && (
+                <div data-notif-bell className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0B1238] transition-colors hover:bg-slate-100 cursor-pointer">
+                  <NotificationBell unreadCount={unreadCount} isOpen={notifOpen} onClick={() => setNotifOpen((v) => !v)} />
+                  <AnimatePresence>
+                    {notifOpen && (
+                      <div data-notif-panel className="absolute right-0 mt-2 z-50">
+                        <NotificationPanel notifications={notifications} unreadCount={unreadCount} loading={notifLoading} onClose={() => setNotifOpen(false)} onMarkAsRead={markAsRead} onMarkAllAsRead={markAllAsRead} />
+                      </div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
+
+              <div className="hidden @min-[1080px]/navbar:block h-6 w-px bg-slate-200" />
+
               {user ? (
                 <>
-                  <div className="flex items-center gap-2 rounded-full border border-white/20 px-4 py-1.5 text-sm font-medium text-white h-9">
-                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F4511E]">
-                      <User className="h-3 w-3 text-white" />
+                  <div className="hidden @min-[1080px]/navbar:flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-2 @min-[1400px]/navbar:px-3 text-sm font-medium text-[#0B1238]">
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F4511E]">
+                      <User className="h-3.5 w-3.5 text-white" />
                     </div>
-                    <span className="max-w-[100px] truncate">{userName}</span>
+                    <span className="hidden @min-[1400px]/navbar:block max-w-[110px] truncate">{userName}</span>
                   </div>
-                  <button type="button" onClick={handleSignOut} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20 border border-white/10 h-9">
-                    <LogOut className="h-3.5 w-3.5" />
-                    Déconnexion
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="hidden @min-[1080px]/navbar:flex h-9 w-9 @min-[1400px]/navbar:w-auto @min-[1400px]/navbar:px-3 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white text-xs font-medium text-[#0B1238] transition-colors hover:bg-slate-50"
+                    aria-label="Se déconnecter"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span className="hidden @min-[1400px]/navbar:inline">Déconnexion</span>
                   </button>
                 </>
               ) : authLoading ? null : (
-                <>
-                  <Link href="/login" className="rounded-full border border-white/20 bg-transparent px-5 text-sm font-medium text-white hover:bg-white/10 transition-all flex items-center justify-center h-9 min-w-[100px]">
+                <div className="hidden @min-[1080px]/navbar:flex items-center gap-2">
+                  <Link href="/login" className="flex h-9 items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-medium text-[#0B1238] transition-colors hover:bg-slate-50">
                     Se connecter
                   </Link>
-                  <Link href="/signup" className="rounded-full bg-[#F4511E] px-5 text-sm font-bold text-white shadow-md shadow-[#F4511E]/20 hover:bg-[#d93a10] transition-all flex items-center justify-center h-9 min-w-[100px]">
+                  <Link href="/signup" className="flex h-9 items-center rounded-full bg-[#F4511E] px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#d93a10]">
                     S&apos;inscrire
                   </Link>
-                </>
+                </div>
               )}
+
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                className="flex @min-[1080px]/navbar:hidden relative h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0B1238] transition-all active:scale-95"
+                aria-label={isMobileMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+                aria-expanded={isMobileMenuOpen}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {isMobileMenuOpen ? (
+                    <motion.span key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }} className="flex items-center justify-center">
+                      <X className="h-4 w-4" strokeWidth={3.5} />
+                    </motion.span>
+                  ) : (
+                    <motion.span key="dots" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ duration: 0.15 }} className="flex items-center justify-center">
+                      <DotsIcon className="h-3 w-3" />
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* MENU MOBILE DÉROULANT */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setIsMobileMenuOpen(false)} className="fixed inset-0 z-[55] bg-slate-900/30 backdrop-blur-sm md:hidden" />
-            <motion.div initial={{ opacity: 0, scale: 0.97, y: -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: -8 }} transition={{ duration: 0.2, ease: "easeOut" }} className="fixed right-3 top-[68px] z-[60] max-h-[calc(100dvh-82px)] w-[min(340px,calc(100vw-24px))] overflow-y-auto md:hidden" style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setIsMobileMenuOpen(false)} className="fixed inset-0 z-[55] bg-slate-900/30 backdrop-blur-sm" />
+            <motion.div initial={{ opacity: 0, scale: 0.97, y: -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: -8 }} transition={{ duration: 0.2, ease: "easeOut" }} className="fixed right-3 md:right-6 top-[72px] z-[60] max-h-[calc(100dvh-86px)] w-[min(340px,calc(100vw-24px))] overflow-y-auto" style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}>
               <div className="flex w-full flex-col rounded-2xl border border-gray-100 bg-white p-4 shadow-xl">
                 <div className="mb-4 flex w-full flex-col">
                   <div className="mb-2 flex w-full items-center justify-between">
@@ -336,9 +340,12 @@ export default function Navbar() {
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                   </div>
+                  {user && userName && (
+                    <p className="text-xs font-semibold text-black mb-1">Bonjour, {userName}</p>
+                  )}
                   <p className="text-[10px] leading-relaxed text-gray-500">La plateforme N°1 pour automatiser votre acquisition client en Afrique.</p>
                 </div>
-                
+
                 <nav className="flex w-full flex-col items-start space-y-1 border-t border-gray-100 py-2">
                   {navLinks.map((link) => (
                     <a key={link.name} href={link.href} onClick={(e) => handleNavClick(e, link.href, link.isExternal)} className="w-full rounded-lg px-2 py-2 text-sm font-medium tracking-tight text-black transition-colors hover:bg-orange-50 hover:text-[#F4511E]">
@@ -346,11 +353,10 @@ export default function Navbar() {
                     </a>
                   ))}
                 </nav>
-                
-                <a href={`mailto:${SUPPORT_EMAIL}`} className="mb-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#080808] px-3 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-black"><Mail className="w-4 h-4 shrink-0" />{SUPPORT_EMAIL}</a>
+
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="mb-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#000000] px-3 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-[#1a1a1a]"><Mail className="w-4 h-4 shrink-0" />{SUPPORT_EMAIL}</a>
                 {user ? (
                   <div className="border-t border-gray-100 pt-3">
-                    {/* BOUTON SE DÉCONNECTER EN ROUGE */}
                     <button type="button" onClick={handleSignOut} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-red-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700"><LogOut className="h-4 w-4 shrink-0" />Se déconnecter</button>
                   </div>
                 ) : authLoading ? (
@@ -367,7 +373,6 @@ export default function Navbar() {
         )}
       </AnimatePresence>
 
-      {/* MODALE DE RECHERCHE */}
       <AnimatePresence>
         {searchOpen && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={() => { setSearchOpen(false); setSearchQuery(""); }} className="fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-sm flex items-start justify-center pt-20 md:pt-32 px-4">

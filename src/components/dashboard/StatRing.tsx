@@ -17,7 +17,7 @@ export function StatRing({
   max,
   label,
   unit,
-  color = 'var(--ml-navy)', // ✅ Défaut : bleu nuit (au lieu d'indigo)
+  color = '#F4511E',
   size = 88,
   strokeWidth = 7,
 }: StatRingProps) {
@@ -35,22 +35,20 @@ export function StatRing({
           viewBox={`0 0 ${size} ${size}`}
           className="-rotate-90"
         >
-          {/* Cercle de fond */}
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="var(--ml-border)" // ✅ Bordure lavande pâle
+            stroke="#E2E8F0"
             strokeWidth={strokeWidth}
           />
-          {/* Cercle de progression */}
           <motion.circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke={color} // ✅ Utilise la couleur passée en prop (ex: var(--ml-orange))
+            stroke={color}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={circumference}
@@ -60,20 +58,19 @@ export function StatRing({
           />
         </svg>
 
-        {/* Contenu au centre */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-lg font-bold leading-none sm:text-xl" style={{ color: "var(--ml-navy)" }}>
+          <span className="text-lg font-bold leading-none text-[#050A2B] sm:text-xl">
             {value}
           </span>
           {unit && (
-            <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-wider" style={{ color: "var(--ml-navy-60)" }}>
+            <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-wider text-[#475569]">
               {unit}
             </span>
           )}
         </div>
       </div>
 
-      <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-wider sm:text-[11px]" style={{ color: "var(--ml-navy-60)" }}>
+      <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-wider text-[#475569] sm:text-[11px]">
         {label}
       </p>
     </div>
