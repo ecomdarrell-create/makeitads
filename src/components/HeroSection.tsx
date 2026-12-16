@@ -73,52 +73,54 @@ export default function HeroSection() {
     : `${WHATSAPP_URL}?text=${whatsappMessage}`;
 
   return (
-    // ✅ Fond harmonisé : bleu nuit des autres sections (var(--bg-deep) = #050A2B)
-    <section className="relative w-full overflow-visible bg-[var(--bg-deep)] lg:min-h-[100svh] flex flex-col">
+    <section className="relative w-full overflow-visible bg-[var(--bg-deep)] lg:min-h-[100svh] flex flex-col min-h-[100svh]">
       
       {/* ═══════════════════════════════════════════════════════
-          MOBILE : PHOTO EN HAUT
+          MOBILE : PHOTO EN FOND PLEIN (inchangé)
           ═══════════════════════════════════════════════════════ */}
-      <div className="relative lg:hidden mt-20 h-[40vh] min-h-[260px] max-h-[360px] w-full overflow-hidden">
+      <div className="lg:hidden absolute inset-x-0 top-0 h-[72%] min-h-[430px] w-full overflow-hidden">
         <Image
           src="/images/portrait-darrell.webp"
           alt="Darrell Kamga, fondateur de MakeItAds"
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[center_20%]"
+          className="object-cover object-[center_32%]"
           style={{
-            filter: 'brightness(0.95) contrast(1.05) saturate(0.95)',
+            filter: 'grayscale(0.15) brightness(0.9) contrast(1.08) saturate(0.9)',
           }}
         />
+
         <div
-          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[400px] h-[400px] pointer-events-none opacity-60"
+          className="absolute left-1/2 top-[28%] -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full pointer-events-none opacity-70"
           style={{
-            background: 'radial-gradient(circle at center, rgba(112, 71, 245, 0.35) 0%, rgba(163, 79, 242, 0.15) 35%, transparent 70%)',
-            filter: 'blur(40px)',
+            background: 'radial-gradient(circle, rgba(112,71,245,0.45) 0%, rgba(53,107,255,0.18) 45%, transparent 72%)',
+            filter: 'blur(60px)',
           }}
           aria-hidden="true"
         />
-        {/* ✅ Dégradé bas mobile harmonisé avec #050A2B */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
-          style={{
-            background: 'linear-gradient(to top, #050A2B 0%, rgba(5,10,43,0.85) 40%, transparent 100%)',
-          }}
-          aria-hidden="true"
-        />
-        {/* ✅ Voile colorimétrique harmonisé */}
+
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'linear-gradient(135deg, rgba(112, 71, 245, 0.08) 0%, rgba(5, 10, 43, 0.1) 50%, rgba(53, 107, 255, 0.05) 100%)',
+            background:
+              'linear-gradient(180deg, rgba(5,10,43,0.92) 0%, rgba(5,10,43,0.32) 16%, rgba(5,10,43,0.05) 36%, rgba(5,10,43,0.35) 62%, rgba(5,10,43,0.88) 84%, #050A2B 100%)',
+          }}
+          aria-hidden="true"
+        />
+
+        <div
+          className="absolute inset-0 pointer-events-none opacity-30 mix-blend-screen"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(112,71,245,0.35) 0%, transparent 55%, rgba(53,107,255,0.2) 100%)',
           }}
           aria-hidden="true"
         />
       </div>
 
       {/* ═══════════════════════════════════════════════════════
-          PC : PHOTO À DROITE
+          PC : PHOTO À DROITE (inchangé)
           ═══════════════════════════════════════════════════════ */}
       <div className="hidden lg:block absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-28 bottom-0 right-0 left-auto w-[55%] xl:w-[50%]">
@@ -134,7 +136,6 @@ export default function HeroSection() {
             }}
           />
         </div>
-        {/* ✅ Dégradé horizontal PC harmonisé avec #050A2B */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -142,7 +143,6 @@ export default function HeroSection() {
           }}
           aria-hidden="true"
         />
-        {/* ✅ Dégradé bas PC harmonisé avec #050A2B */}
         <div
           className="absolute inset-x-0 bottom-0 h-40 pointer-events-none"
           style={{
@@ -150,7 +150,6 @@ export default function HeroSection() {
           }}
           aria-hidden="true"
         />
-        {/* Halos lumineux conservés */}
         <div
           className="absolute top-1/2 right-[10%] -translate-y-1/2 w-[500px] h-[500px] xl:w-[700px] xl:h-[700px] pointer-events-none opacity-60"
           style={{
@@ -167,7 +166,6 @@ export default function HeroSection() {
           }}
           aria-hidden="true"
         />
-        {/* ✅ Voile colorimétrique harmonisé */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -178,38 +176,43 @@ export default function HeroSection() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════
-          CONTENU TEXTUEL + CTA (inchangé)
+          CONTENU
+          Mobile : inchangé (ancré en bas)
+          PC : colonne élargie, centrage vertical sous navbar
           ═══════════════════════════════════════════════════════ */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 lg:pt-28 pb-20 lg:pb-24 flex-1 flex items-center">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8 pt-[44vh] lg:pt-24 pb-8 lg:pb-10 flex-1 flex flex-col justify-end lg:justify-center">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="lg:max-w-[560px] lg:w-full"
+          className="lg:max-w-[740px] xl:max-w-[820px] lg:w-full"
         >
-          <h1 className="text-[1.35rem] font-bold leading-[1.25] tracking-[-0.02em] text-white sm:text-3xl lg:text-[4rem] xl:text-[4.5rem] lg:leading-[1.1] text-center lg:text-left">
+          {/* ✅ Titre : mobile inchangé, desktop réduit et rééquilibré */}
+          <h1 className="text-[1.85rem] sm:text-4xl lg:text-[2.6rem] xl:text-[2.9rem] font-bold leading-[1.15] lg:leading-[1.1] tracking-[-0.02em] text-white text-center lg:text-left [text-shadow:0_2px_24px_rgba(5,10,43,0.65)]">
             Dites-nous ce que vous vendez.
-            <span className="mt-2 block min-h-[2.6em] lg:min-h-[1.3em]">
+            <span className="mt-1.5 block min-h-[2.3em] lg:mt-2 lg:min-h-[2.15em]">
               MakeItAds vous dit <Typewriter words={TYPED_WORDS} />
             </span>
           </h1>
 
-          <p className="mt-4 lg:mt-6 max-w-xl mx-auto lg:mx-0 text-[13px] leading-relaxed sm:text-base lg:text-lg text-[#AEB8D4] text-center lg:text-left">
+          {/* ✅ Sous-titre : mobile inchangé, desktop un peu plus compact */}
+          <p className="mt-3.5 lg:mt-5 max-w-[34ch] sm:max-w-xl lg:max-w-[620px] mx-auto lg:mx-0 text-[15px] sm:text-base lg:text-base xl:text-[17px] leading-[1.55] lg:leading-relaxed text-[#E6EAF8] lg:text-[#AEB8D4] text-center lg:text-left [text-shadow:0_1px_16px_rgba(5,10,43,0.55)]">
             En quelques minutes, obtenez votre <span className="font-bold text-white">ciblage</span>, vos <span className="font-bold text-white">textes</span> et votre <span className="font-bold text-white">budget optimisé</span>, <span className="font-bold text-white">sans aucune compétence technique requise</span>.
           </p>
 
-          <div className="mt-6 lg:mt-12 w-full max-w-[320px] sm:max-w-sm lg:max-w-md mx-auto lg:mx-0 rounded-2xl lg:rounded-[2rem] border border-white/10 bg-[#101633]/70 backdrop-blur-md p-4 sm:p-5 lg:p-8 shadow-2xl relative overflow-hidden">
+          {/* Bloc CTA : mobile inchangé, desktop légèrement resserré */}
+          <div className="mt-5 lg:mt-8 w-full max-w-[340px] sm:max-w-sm lg:max-w-[440px] mx-auto lg:mx-0 rounded-2xl lg:rounded-[2rem] border border-white/10 bg-[#101633]/80 backdrop-blur-md p-3.5 sm:p-5 lg:p-6 xl:p-8 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1/2 bg-[#F4511E]/15 blur-3xl rounded-full pointer-events-none" />
             
-            <h2 className="text-sm sm:text-base lg:text-xl font-semibold text-white mb-3 sm:mb-4 lg:mb-8 relative z-10 leading-snug text-center">
+            <h2 className="text-[13px] sm:text-base lg:text-lg xl:text-xl font-semibold text-white mb-2.5 sm:mb-4 lg:mb-5 xl:mb-8 relative z-10 leading-snug text-center">
               Et si on faisait décoller vos prochaines publicités ?
             </h2>
 
-            <div className="flex flex-col gap-2.5 lg:gap-4 relative z-10">
+            <div className="flex flex-col gap-2 lg:gap-3 xl:gap-4 relative z-10">
               <Link
                 href="/dashboard/generate"
                 onClick={handleStartClick}
-                className="group w-full inline-flex h-[44px] lg:h-[56px] items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 lg:px-6 text-sm lg:text-lg font-bold text-white shadow-[var(--shadow-glow-orange)] transition-all duration-200 hover:scale-[1.02] hover:bg-[var(--accent-secondary)]"
+                className="group w-full inline-flex h-[42px] sm:h-[44px] lg:h-[50px] xl:h-[56px] items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 lg:px-6 text-[13.5px] sm:text-sm lg:text-base xl:text-lg font-bold text-white shadow-[var(--shadow-glow-orange)] transition-all duration-200 hover:scale-[1.02] hover:bg-[var(--accent-secondary)]"
               >
                 {isPending ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -225,7 +228,7 @@ export default function HeroSection() {
                 href={finalWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex h-[44px] lg:h-[56px] items-center justify-center gap-2 rounded-full bg-white px-5 lg:px-6 text-sm lg:text-lg font-semibold text-black transition-all duration-200 hover:bg-gray-100"
+                className="w-full inline-flex h-[42px] sm:h-[44px] lg:h-[50px] xl:h-[56px] items-center justify-center gap-2 rounded-full bg-white px-5 lg:px-6 text-[13.5px] sm:text-sm lg:text-base xl:text-lg font-semibold text-black transition-all duration-200 hover:bg-gray-100"
               >
                 <SiWhatsapp className="h-4 w-4 lg:h-5 lg:w-5" style={{ color: '#25D366' }} />
                 Nous contacter

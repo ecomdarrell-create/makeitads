@@ -50,27 +50,47 @@ export function ReferralClient({
     { q: "Comment et quand suis-je payé ?", a: "Les commissions sont calculées automatiquement, validées manuellement par notre équipe, puis versées une fois le statut 'Disponible' atteint." },
   ];
 
+  const steps = [
+    { step: '01', title: 'Partagez votre lien', desc: 'Diffusez votre lien de parrainage unique à votre réseau d\'entrepreneurs.' },
+    { step: '02', title: 'Ils s\'abonnent', desc: 'Lorsqu\'un filleul s\'inscrit et souscrit à un plan payant via votre lien.' },
+    { step: '03', title: 'Vous encaissez 20 %', desc: 'Votre commission est automatiquement calculée et créditée sur votre tableau de bord.' }
+  ];
+
   return (
     <div className="space-y-6">
       
-      {/* ✅ 2. COMMENT ÇA MARCHE (3 étapes visuelles) */}
+      {/* ✅ 2. COMMENT ÇA MARCHE — design éditorial, aligné à gauche */}
       <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
-        <h2 className="text-lg font-bold mb-6 text-[#050A2B]">Comment ça marche</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            { step: '01', title: 'Partagez votre lien', desc: 'Diffusez votre lien de parrainage unique à votre réseau d\'entrepreneurs.' },
-            { step: '02', title: 'Ils s\'abonnent', desc: 'Lorsqu\'un filleul s\'inscrit et souscrit à un plan payant via votre lien.' },
-            { step: '03', title: 'Vous encaissez 20%', desc: 'Votre commission est automatiquement calculée et créditée sur votre tableau de bord.' }
-          ].map((item, i) => (
-            <div key={i} className="relative flex flex-col items-center text-center p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F4511E] text-white font-bold text-lg mb-4 shadow-md shadow-[#F4511E]/20">
-                {item.step}
-              </div>
-              <h3 className="text-sm font-bold text-[#050A2B] mb-2">{item.title}</h3>
-              <p className="text-xs leading-relaxed text-[#475569]">{item.desc}</p>
-            </div>
-          ))}
+        <div className="mb-8">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F4511E] mb-1.5">
+            Le processus
+          </p>
+          <h2 className="text-lg sm:text-xl font-bold text-[#050A2B]">
+            Comment ça marche
+          </h2>
         </div>
+
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+          {steps.map((item, i) => (
+            <li key={i} className="relative flex flex-col text-left">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="text-[11px] font-bold tracking-wider text-[#F4511E]">
+                  {item.step}
+                </span>
+                <span
+                  className="h-px flex-1 bg-gradient-to-r from-gray-200 to-transparent"
+                  aria-hidden="true"
+                />
+              </div>
+              <h3 className="text-base font-semibold text-[#050A2B] mb-1.5 leading-snug">
+                {item.title}
+              </h3>
+              <p className="text-[13px] leading-relaxed text-[#475569]">
+                {item.desc}
+              </p>
+            </li>
+          ))}
+        </ol>
       </div>
 
       {/* ✅ 3. SIMULATEUR DE GAINS */}

@@ -82,7 +82,7 @@ export default async function SettingsPage() {
   const isDemo = plan === 'free';
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-5xl space-y-4 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-8 overflow-x-hidden">
 
       <header>
         <p className="mb-0.5 text-[11px] font-medium text-[#F4511E] sm:mb-1 sm:text-xs">
@@ -96,7 +96,7 @@ export default async function SettingsPage() {
 
       {/* Résumé */}
       <section aria-label="Résumé du compte" className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
-        <article className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:gap-4 sm:rounded-2xl sm:p-4">
+        <article className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:gap-4 sm:rounded-2xl sm:p-4 min-w-0">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-[#050A2B] sm:h-10 sm:w-10">
             <UserRound className="h-4 w-4 sm:h-5 sm:w-5" />
           </span>
@@ -106,7 +106,7 @@ export default async function SettingsPage() {
           </div>
         </article>
 
-        <article className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:gap-4 sm:rounded-2xl sm:p-4">
+        <article className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:gap-4 sm:rounded-2xl sm:p-4 min-w-0">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-50 text-[#F4511E] sm:h-10 sm:w-10">
             <CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />
           </span>
@@ -118,7 +118,7 @@ export default async function SettingsPage() {
           </div>
         </article>
 
-        <article className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:gap-4 sm:rounded-2xl sm:p-4">
+        <article className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:gap-4 sm:rounded-2xl sm:p-4 min-w-0">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#050A2B] text-white sm:h-10 sm:w-10">
             <BadgeCheck className="h-4 w-4 sm:h-5 sm:w-5" />
           </span>
@@ -142,7 +142,7 @@ export default async function SettingsPage() {
         >
           <Link
             href="/dashboard/admin"
-            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-all hover:border-[#F4511E] hover:shadow-[0_8px_32px_rgba(244,81,30,0.15)] active:scale-[0.99] sm:rounded-2xl sm:p-4"
+            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-all hover:border-[#F4511E] hover:shadow-[0_8px_32px_rgba(244,81,30,0.15)] active:scale-[0.99] sm:rounded-2xl sm:p-4 min-w-0"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4511E] text-white shadow-sm sm:h-10 sm:w-10">
               <Crown className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -156,7 +156,7 @@ export default async function SettingsPage() {
 
           <Link
             href="/admin/announcements"
-            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-all hover:border-[#F4511E] hover:shadow-[0_8px_32px_rgba(244,81,30,0.15)] active:scale-[0.99] sm:rounded-2xl sm:p-4"
+            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-all hover:border-[#F4511E] hover:shadow-[0_8px_32px_rgba(244,81,30,0.15)] active:scale-[0.99] sm:rounded-2xl sm:p-4 min-w-0"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#050A2B] text-white shadow-sm sm:h-10 sm:w-10">
               <Megaphone className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -170,7 +170,7 @@ export default async function SettingsPage() {
 
           <Link
             href="/admin/academy"
-            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-all hover:border-[#F4511E] hover:shadow-[0_8px_32px_rgba(244,81,30,0.15)] active:scale-[0.99] sm:rounded-2xl sm:p-4"
+            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-all hover:border-[#F4511E] hover:shadow-[0_8px_32px_rgba(244,81,30,0.15)] active:scale-[0.99] sm:rounded-2xl sm:p-4 min-w-0"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#050A2B] text-white shadow-sm sm:h-10 sm:w-10">
               <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -184,7 +184,7 @@ export default async function SettingsPage() {
 
           <Link
             href="/dashboard/admin/support"
-            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-all hover:border-[#F4511E] hover:shadow-[0_8px_32px_rgba(244,81,30,0.15)] active:scale-[0.99] sm:rounded-2xl sm:p-4"
+            className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-all hover:border-[#F4511E] hover:shadow-[0_8px_32px_rgba(244,81,30,0.15)] active:scale-[0.99] sm:rounded-2xl sm:p-4 min-w-0"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#050A2B] text-white shadow-sm sm:h-10 sm:w-10">
               <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -295,22 +295,22 @@ export default async function SettingsPage() {
         <PasskeyManager />
       </section>
 
-      {/* Sécurité + Parrainage */}
-      <section className="grid gap-3 sm:gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-gray-200 bg-white p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:rounded-2xl sm:p-5">
+      {/* ✅ Sécurité + Parrainage : corrections mobile (min-w-0, overflow, wrap forcé + graisse allégée) */}
+      <section className="grid w-full grid-cols-1 items-start gap-3 overflow-hidden sm:gap-4 lg:grid-cols-2">
+        <article className="min-w-0 w-full overflow-hidden rounded-xl border border-gray-200 bg-white p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:rounded-2xl sm:p-5">
           <div className="flex items-start gap-2.5 sm:gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-[#050A2B] sm:h-10 sm:w-10">
               <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="text-[13px] font-semibold text-[#050A2B] sm:text-sm">Sécurité du compte</h2>
+              <h2 className="text-[13px] font-medium text-[#050A2B] sm:text-sm">Sécurité du compte</h2>
               <p className="mt-0.5 break-all text-[11px] text-[#475569] sm:mt-1 sm:text-xs">{user.email}</p>
               <p className="mt-2 text-[10px] leading-relaxed text-[#475569] sm:mt-3 sm:text-[11px]">
                 L&apos;adresse e-mail sert à la connexion. Utilisez le lien sécurisé pour renouveler votre mot de passe.
               </p>
               <Link
                 href="/forgot-password"
-                className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#1a1a1a] sm:mt-4 sm:min-h-10 sm:gap-2 sm:px-4 sm:text-xs"
+                className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium text-white transition-colors hover:bg-[#1a1a1a] sm:mt-4 sm:min-h-10 sm:gap-2 sm:px-4 sm:text-xs"
                 style={{ backgroundColor: '#000000' }}
               >
                 <KeyRound className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
@@ -320,17 +320,20 @@ export default async function SettingsPage() {
           </div>
         </article>
 
-        <ReferralCard code={profile?.referral_code || null} count={profile?.referral_count ?? 0} />
+        {/* Wrapper qui contient le parrainage, force le retour à la ligne et allège les titres */}
+        <div className="min-w-0 w-full overflow-hidden [&_*]:min-w-0 [&_*]:break-words [&_h2]:font-medium [&_h3]:font-medium [&_h4]:font-medium">
+          <ReferralCard code={profile?.referral_code || null} count={profile?.referral_count ?? 0} />
+        </div>
       </section>
 
       {/* Support */}
-      <section className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-2xl sm:p-5">
-        <div className="flex items-start gap-2.5 sm:gap-3">
+      <section className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-2xl sm:p-5 min-w-0">
+        <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#F4511E] shadow-sm sm:h-10 sm:w-10">
             <LifeBuoy className="h-4 w-4 sm:h-5 sm:w-5" />
           </span>
-          <div>
-            <h2 className="text-[13px] font-semibold text-[#050A2B] sm:text-sm">Besoin d&apos;assistance ?</h2>
+          <div className="min-w-0">
+            <h2 className="text-[13px] font-medium text-[#050A2B] sm:text-sm">Besoin d&apos;assistance ?</h2>
             <p className="mt-0.5 text-[11px] text-[#475569] sm:mt-1 sm:text-xs">
               Notre équipe peut vous aider sur le compte, les crédits et les paiements.
             </p>
@@ -338,7 +341,7 @@ export default async function SettingsPage() {
         </div>
         <a
           href="mailto:support@makeitads.pro"
-          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[11px] font-semibold text-white transition-colors hover:bg-[#1a1a1a] sm:min-h-10 sm:px-5 sm:text-xs"
+          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[11px] font-medium text-white transition-colors hover:bg-[#1a1a1a] sm:min-h-10 sm:px-5 sm:text-xs"
           style={{ backgroundColor: '#000000' }}
         >
           <Mail className="h-3.5 w-3.5" />
