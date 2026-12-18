@@ -141,6 +141,7 @@ export default async function InsightsArticlePage({
         </div>
       )}
 
+      {/* ✅ L'ARTICLE S'ARRÊTE ICI, AVANT LE CTA, POUR ÉVITER LES CONFLITS CSS */}
       <article className="article-content mx-auto max-w-3xl px-4 pb-12 pt-10 sm:px-6 sm:pt-12">
         <ArticleContent html={post.content} generateLink={generateLink} />
 
@@ -154,40 +155,39 @@ export default async function InsightsArticlePage({
             ))}
           </div>
         )}
+      </article>
 
-        <div className="relative mt-12 overflow-hidden rounded-2xl border border-[#F4511E]/20 bg-white p-6 shadow-[0_8px_32px_rgba(0,0,0,0.12)] sm:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#F4511E]/5 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-16 -left-16 h-40 w-40 rounded-full bg-[#F4511E]/5 blur-3xl" />
-
-          <div className="relative">
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F4511E]" />
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#F4511E]">Passez à l&apos;action</span>
-            </div>
-            <h3 className="mb-2 text-lg font-bold leading-tight text-[#050A2B] sm:text-xl">
+      {/* ═══════════════════════════════════════════════════════════
+          BLOC CTA FINAL - ISOLÉ HORS DE L'ARTICLE (PLUS DE CONFLIT CSS)
+          ═══════════════════════════════════════════════════════════ */}
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 mb-16">
+        <div className="w-full rounded-xl border border-gray-200 bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.06)] sm:p-8">
+          <div className="text-center sm:text-left">
+            <h3 className="mb-3 text-lg sm:text-xl font-semibold leading-snug text-[#050A2B]">
               Générez votre stratégie publicitaire en 5 minutes
             </h3>
-            <p className="mb-5 max-w-md text-[12.5px] leading-relaxed text-[#475569] sm:text-sm">
+            <p className="mb-6 text-sm sm:text-base leading-relaxed text-[#475569]">
               MakeItAds analyse votre activité et produit une stratégie complète : ciblage, hooks, scripts WhatsApp et budget alloué.
             </p>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            
+            <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-start">
               <Link
                 href={generateLink}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#F4511E] px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-md shadow-[#F4511E]/20 transition-all hover:bg-[#d93a10] sm:text-[13px]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F4511E] px-6 h-[48px] text-sm font-bold !text-white no-underline shadow-md shadow-[#F4511E]/20 transition-all hover:bg-[#D93A10] hover:scale-[1.02]"
               >
                 {isAuthenticated ? 'Créer ma stratégie' : 'Créer un compte gratuit'}
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/insights"
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#000000] px-4 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#1a1a1a] sm:text-[12.5px]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#000000] px-6 h-[48px] text-sm font-semibold !text-white no-underline transition-all hover:bg-[#1a1a1a] hover:scale-[1.02]"
               >
                 Lire d&apos;autres articles
               </Link>
             </div>
           </div>
         </div>
-      </article>
+      </div>
 
       <GlobalFooter />
     </main>

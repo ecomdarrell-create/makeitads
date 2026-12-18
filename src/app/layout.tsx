@@ -3,7 +3,7 @@ import { Poppins, Inter, Caveat } from "next/font/google";
 import "./globals.css";
 import { MobileNav } from "@/components/layout/MobileNav";
 import CommunityWidget from "@/components/shared/CommunityWidget";
-import AmbientBackground from "@/components/shared/AmbientBackground";
+import ConsentProvider from "@/components/consent/ConsentProvider";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -85,10 +85,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className={`${poppins.className} bg-[var(--bg-deep)] text-white min-h-screen overflow-x-hidden antialiased`}
         suppressHydrationWarning
       >
-        <div id="app-root" className="relative min-h-screen w-full max-w-full overflow-x-hidden">
-          <AmbientBackground />
+        <div id="app-root" className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[var(--bg-deep)]">
           <div className="relative z-10 flex flex-col min-h-screen">
-            {children}
+            <ConsentProvider>
+              {children}
+            </ConsentProvider>
           </div>
           <MobileNav />
           <CommunityWidget />
