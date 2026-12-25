@@ -2,15 +2,22 @@
 
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { WelcomeHeroSkeleton } from './WelcomeHeroSkeleton';
 
 interface WelcomeHeroProps {
   firstName: string | null;
   credits: number;
   plan: string | null;
   currency?: string;
+  isLoading?: boolean; // ✅ Nouveau paramètre optionnel
 }
 
-export function WelcomeHero({ firstName, credits, plan, currency = 'XOF' }: WelcomeHeroProps) {
+export function WelcomeHero({ firstName, credits, plan, currency = 'XOF', isLoading = false }: WelcomeHeroProps) {
+  // ✅ Afficher le skeleton si isLoading est true
+  if (isLoading) {
+    return <WelcomeHeroSkeleton />;
+  }
+
   const displayPlan = !plan || plan === 'free' ? 'Sans plan' : plan === 'enterprise' ? 'Élite' : plan;
   const isFree = !plan || plan === 'free';
 
@@ -26,7 +33,6 @@ export function WelcomeHero({ firstName, credits, plan, currency = 'XOF' }: Welc
 
       <div className="relative flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div data-tour="header-greeting" className="flex-1">
-          {/* ✅ Mention "Tableau de bord" et étoile supprimées */}
           <h1 className="text-base sm:text-lg font-semibold leading-tight text-[#050A2B]">
             Bonjour, {firstName || 'Utilisateur'}, prêt à progresser ?
           </h1>
@@ -68,7 +74,6 @@ export function WelcomeHero({ firstName, credits, plan, currency = 'XOF' }: Welc
               <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
             
-            {/* ✅ Bouton "Voir mes stratégies" full noir */}
             <Link
               href="/dashboard/strategies"
               style={{ backgroundColor: '#000000', color: '#FFFFFF' }}

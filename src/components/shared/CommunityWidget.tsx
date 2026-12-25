@@ -9,7 +9,12 @@ import Image from 'next/image';
 import { PhoneInput, isValidPhoneNumber } from '@/components/auth/PhoneInput';
 
 const NEW_USER_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
-const TELEGRAM_URL = process.env.NEXT_PUBLIC_TELEGRAM_INVITE_URL || '#';
+
+// 🔗 Renseigne NEXT_PUBLIC_WHATSAPP_INVITE_URL dans ton .env.local
+//    ex : https://chat.whatsapp.com/XXXXXXXX  ou  https://whatsapp.com/channel/XXXXXXXX
+const WHATSAPP_URL =
+  process.env.NEXT_PUBLIC_WHATSAPP_INVITE_URL ||
+  'https://chat.whatsapp.com/REMPLACER_PAR_LE_LIEN_WHATSAPP';
 
 export default function CommunityWidget() {
   const pathname = usePathname();
@@ -38,9 +43,8 @@ export default function CommunityWidget() {
   const refreshStatus = useCallback(async () => {
     if (shouldHide) return;
 
-    // ✅ Vérification "Plus tard" (localStorage)
     const dismissed = localStorage.getItem('makeitads_community_dismissed');
-    
+
     const supabase = getSupabase();
     const { data: { user } } = await supabase.auth.getUser();
 
@@ -57,6 +61,7 @@ export default function CommunityWidget() {
       : false;
     setWidgetDelay(isNewUser ? 0.3 : 2);
 
+    // ⚠️ On garde has_joined_telegram (colonne existante). À renommer plus tard si tu veux.
     const { data: profile } = await supabase
       .from('profiles')
       .select('has_joined_telegram, first_name')
@@ -76,7 +81,7 @@ export default function CommunityWidget() {
     if (admin) {
       setShowWidget(true);
     } else if (dismissed === 'true') {
-      setShowWidget(false); // ✅ Mémorise le refus
+      setShowWidget(false);
     } else {
       setShowWidget(profile?.has_joined_telegram !== true);
     }
@@ -218,7 +223,7 @@ export default function CommunityWidget() {
                       Rejoignez{' '}
                       <strong className="text-[#F4511E] font-bold">gratuitement</strong>{' '}
                       notre communauté{' '}
-                      <strong className="text-[#F4511E] font-bold">Telegram</strong>{' '}
+                      <strong className="text-[#F4511E] font-bold">WhatsApp</strong>{' '}
                       et accédez à des ressources pour mieux comprendre la publicité,
                       attirer des clients et faire grandir votre business.
                     </p>
@@ -252,7 +257,7 @@ export default function CommunityWidget() {
                           onChange={(e) => setConsent(e.target.checked)}
                           className="mt-0.5 rounded border-gray-300 text-[#F4511E] focus:ring-2 focus:ring-[#F4511E]/20"
                         />
-                        <span>J'accepte que MakeItAds utilise mon numéro pour me transmettre mon invitation.</span>
+                        <span>J&apos;accepte que MakeItAds utilise mon numéro pour me transmettre mon invitation.</span>
                       </label>
 
                       {error && (
@@ -285,22 +290,22 @@ export default function CommunityWidget() {
                     </form>
                   </>
                 ) : (
-                  // ✅ NOUVEL ÉCRAN DE SUCCÈS
+                  // ✅ ÉCRAN DE SUCCÈS — WhatsApp
                   <div className="text-center space-y-4 py-2">
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
                       <CheckCircle2 className="h-8 w-8 text-green-600" />
                     </div>
                     <h3 className="text-lg font-bold text-[#050A2B]">Demande envoyée !</h3>
                     <p className="text-sm text-[#475569] leading-relaxed">
-                      Le lien d'invitation vous a également été envoyé par email.
+                      Le lien d&apos;invitation vous a également été envoyé par email.
                     </p>
                     <a
-                      href={TELEGRAM_URL}
+                      href={WHATSAPP_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex w-full items-center justify-center gap-2 rounded-full bg-[#F4511E] py-3 text-sm font-bold text-white transition-all hover:bg-[#d93a10] shadow-md shadow-[#F4511E]/20"
                     >
-                      Rejoindre sur Telegram
+                      Rejoindre sur WhatsApp
                       <ArrowRight className="h-4 w-4" />
                     </a>
                     <button

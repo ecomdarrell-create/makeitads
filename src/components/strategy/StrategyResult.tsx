@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Copy,
   Check,
@@ -14,14 +15,12 @@ import {
 import {
   getSectionsForStrategy,
   isSectionLocked,
-  PLAN_LABELS,
   type PlanTier,
   type SectionConfig,
 } from '@/config/strategy-sections.config';
 import { InsightsSection } from './InsightsSection';
 import { PrioritiesSection } from './PrioritiesSection';
 import { ActionPlanSection } from './ActionPlanSection';
-import UpgradeModal from './UpgradeModal';
 
 interface StrategyResultProps {
   strategy: any;
@@ -280,9 +279,9 @@ function AdSetsContent({ items }: { items: AdSetItem[] }) {
 }
 
 export function StrategyResult({ strategy, strategyType, userPlan }: StrategyResultProps) {
+  const router = useRouter();
   const [expandedSections, setExpandedSections] = useState<string[]>([]);
   const [copiedItems, setCopiedItems] = useState<string[]>([]);
-  const [upgradeModal, setUpgradeModal] = useState<{ isOpen: boolean; targetPlan: PlanTier; sectionTitle?: string }>({ isOpen: false, targetPlan: 'pro' });
 
   const data = strategy.data || strategy;
   const sections = getSectionsForStrategy(strategyType);
@@ -316,6 +315,11 @@ export function StrategyResult({ strategy, strategyType, userPlan }: StrategyRes
         toggleSection(id);
       }
     }
+  };
+
+  // ✅ Redirection directe vers la page de pricing (plus de modale)
+  const handleUpgradeClick = () => {
+    router.push('/dashboard/pricing');
   };
 
   return (
@@ -410,20 +414,12 @@ export function StrategyResult({ strategy, strategyType, userPlan }: StrategyRes
               <LockedSection
                 key={section.id}
                 section={section}
-                onUpgradeClick={(targetPlan, sectionTitle) => setUpgradeModal({ isOpen: true, targetPlan, sectionTitle })}
+                onUpgradeClick={handleUpgradeClick}
               />
             ))}
           </>
         )}
       </div>
-
-      <UpgradeModal
-        isOpen={upgradeModal.isOpen}
-        onClose={() => setUpgradeModal({ ...upgradeModal, isOpen: false })}
-        currentPlan={PLAN_LABELS[userPlan]}
-        featureName="cette section"
-        limitReached="de votre plan actuel"
-      />
     </div>
   );
 }
@@ -560,9 +556,18 @@ function StructuredField({ label, values }: { label: string; values?: string[] }
   );
 }
 
-function LockedSection({ section, onUpgradeClick }: { section: SectionConfig; onUpgradeClick: (targetPlan: PlanTier, sectionTitle: string) => void }) {
+// ✅ Signature simplifiée : onUpgradeClick ne prend plus d'arguments
+function LockedSection({ section, onUpgradeClick }: { section: SectionConfig; onUpgradeClick: () => void }) {
   const Icon = section.icon;
-  const requiredLabel = PLAN_LABELS[section.minPlan];
+  const requiredLabel = (() => {
+    const labels: Record<string, string> = {
+      pro: 'Pro',
+      premium: 'Premium',
+      elite: 'Élite',
+      enterprise: 'Enterprise',
+    };
+    return labels[section.minPlan] || 'supérieur';
+  })();
 
   return (
     <div id={`section-${section.id}`} className="overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -594,7 +599,7 @@ function LockedSection({ section, onUpgradeClick }: { section: SectionConfig; on
             <p className="mb-4 text-sm font-semibold text-[#050A2B]">Disponible avec le plan {requiredLabel}</p>
             <button
               type="button"
-              onClick={() => onUpgradeClick(section.minPlan, section.title)}
+              onClick={onUpgradeClick}
               className="inline-flex items-center gap-2 rounded-full bg-[#F4511E] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#F4511E]/20 transition-all hover:bg-[#D93A10] hover:scale-[1.02]"
             >
               Passer au plan {requiredLabel}

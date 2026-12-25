@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { RecentStrategiesSkeleton } from './RecentStrategiesSkeleton';
 
 interface Strategy {
   id: string;
@@ -12,9 +13,15 @@ interface Strategy {
 
 interface RecentStrategiesProps {
   strategies: Strategy[];
+  isLoading?: boolean; // ✅ Nouveau paramètre optionnel
 }
 
-export function RecentStrategies({ strategies }: RecentStrategiesProps) {
+export function RecentStrategies({ strategies, isLoading = false }: RecentStrategiesProps) {
+  // ✅ Afficher le skeleton si isLoading est true
+  if (isLoading) {
+    return <RecentStrategiesSkeleton />;
+  }
+
   if (strategies.length === 0) {
     return null;
   }

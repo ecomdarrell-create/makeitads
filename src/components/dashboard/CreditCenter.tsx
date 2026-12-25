@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Wallet, Zap, TrendingDown, Zap as Flash, FileText } from 'lucide-react';
 import { CREDIT_COSTS, PRICING_CONFIG, normalizePlanId } from '@/config/pricing.config';
 import { StatRing } from './StatRing';
+import { CreditCenterSkeleton } from './CreditCenterSkeleton';
 
 interface CreditCenterProps {
   balance: number;
@@ -12,6 +13,7 @@ interface CreditCenterProps {
   completeCount: number;
   currency?: string;
   plan?: string;
+  isLoading?: boolean; // ✅ Nouveau paramètre optionnel
 }
 
 export function CreditCenter({
@@ -21,7 +23,13 @@ export function CreditCenter({
   completeCount,
   currency = 'XOF',
   plan = 'free',
+  isLoading = false, // ✅ Par défaut false
 }: CreditCenterProps) {
+  // ✅ Afficher le skeleton si isLoading est true
+  if (isLoading) {
+    return <CreditCenterSkeleton />;
+  }
+
   const flashCredits = flashCount * CREDIT_COSTS.DIAGNOSTIC_FLASH;
   const completeCredits = completeCount * CREDIT_COSTS.STRATEGIE_COMPLETE;
   const totalSpent = flashCredits + completeCredits;

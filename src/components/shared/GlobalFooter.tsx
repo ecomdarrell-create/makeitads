@@ -1,16 +1,25 @@
+"use client";
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Mail, MessageCircle, HelpCircle } from 'lucide-react';
 import { SiFacebook, SiInstagram, SiX } from 'react-icons/si';
 import { CookieManagerLink } from '@/components/consent/CookieManagerLink';
 
 export default function GlobalFooter() {
+  const pathname = usePathname() ?? '';
+  const isDashboard = pathname.startsWith('/dashboard');
+
   const slogan = 'La plateforme N°1 pour automatiser votre acquisition client en Afrique.';
+
+  // 🎨 Landing → texte blanc (fond sombre). Dashboard → texte foncé (fond clair).
+  const headingClass = isDashboard ? 'text-[#0B1238]' : 'text-white';
 
   return (
     <footer className="pt-9 pb-7 px-4 sm:px-6 sm:pt-10 sm:pb-8 bg-[var(--bg-deep)] border-t border-[var(--border-subtle)]">
       <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-7 sm:gap-8 mb-8">
         <div className="col-span-1">
-          <Link href="/" className="text-[15px] font-semibold text-white tracking-tight sm:text-base">
+          <Link href="/" className={`text-[15px] font-semibold ${headingClass} tracking-tight sm:text-base`}>
             MakeIt<span className="text-[var(--accent-primary)]">Ads</span>
           </Link>
           <p className="text-[10.5px] mt-2 leading-relaxed max-w-[240px] sm:text-[11px] text-[var(--text-secondary)]">
@@ -30,7 +39,9 @@ export default function GlobalFooter() {
         </div>
 
         <div>
-          <h4 className="text-[10.5px] font-semibold uppercase tracking-wider text-white mb-2.5 sm:text-[11px] sm:mb-3">Navigation</h4>
+          <h4 className={`text-[10.5px] font-semibold uppercase tracking-wider ${headingClass} mb-2.5 sm:text-[11px] sm:mb-3`}>
+            Navigation
+          </h4>
           <ul className="space-y-1.5 text-[11.5px] sm:space-y-2 sm:text-[12px] text-[var(--text-secondary)]">
             <li><Link href="/#how-it-works" className="transition-colors hover:text-[var(--accent-primary)]">Comment ça marche</Link></li>
             <li><Link href="/#pricing" className="transition-colors hover:text-[var(--accent-primary)]">Tarifs</Link></li>
@@ -40,7 +51,9 @@ export default function GlobalFooter() {
         </div>
 
         <div>
-          <h4 className="text-[10.5px] font-semibold uppercase tracking-wider text-white mb-2.5 sm:text-[11px] sm:mb-3">Légal</h4>
+          <h4 className={`text-[10.5px] font-semibold uppercase tracking-wider ${headingClass} mb-2.5 sm:text-[11px] sm:mb-3`}>
+            Légal
+          </h4>
           <ul className="space-y-1.5 text-[11.5px] sm:space-y-2 sm:text-[12px] text-[var(--text-secondary)]">
             <li><Link href="/privacy" className="transition-colors hover:text-[var(--accent-primary)]">Confidentialité</Link></li>
             <li><Link href="/terms" className="transition-colors hover:text-[var(--accent-primary)]">Conditions d&apos;utilisation</Link></li>
@@ -53,7 +66,9 @@ export default function GlobalFooter() {
         </div>
 
         <div>
-          <h4 className="text-[10.5px] font-semibold uppercase tracking-wider text-white mb-2.5 sm:text-[11px] sm:mb-3">Contact &amp; aide</h4>
+          <h4 className={`text-[10.5px] font-semibold uppercase tracking-wider ${headingClass} mb-2.5 sm:text-[11px] sm:mb-3`}>
+            Contact &amp; aide
+          </h4>
           <ul className="space-y-1.5 text-[11.5px] sm:space-y-2 sm:text-[12px] text-[var(--text-secondary)]">
             <li>
               <a href="mailto:support@makeitads.pro" className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--accent-primary)] sm:gap-2">

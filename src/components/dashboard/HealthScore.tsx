@@ -2,14 +2,21 @@
 
 import { useState } from 'react';
 import { ArrowRight, Target, TrendingUp } from 'lucide-react';
+import { HealthScoreSkeleton } from './HealthScoreSkeleton';
 
 interface HealthScoreProps {
   score: number;
   profileComplete: boolean;
   strategyCount: number;
+  isLoading?: boolean; // ✅ Nouveau paramètre optionnel
 }
 
-export function HealthScore({ score, profileComplete, strategyCount }: HealthScoreProps) {
+export function HealthScore({ score, profileComplete, strategyCount, isLoading = false }: HealthScoreProps) {
+  // ✅ Afficher le skeleton si isLoading est true
+  if (isLoading) {
+    return <HealthScoreSkeleton />;
+  }
+
   const [isExpanded, setIsExpanded] = useState(false);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
@@ -37,7 +44,6 @@ export function HealthScore({ score, profileComplete, strategyCount }: HealthSco
 
   return (
     <div className="rounded-[20px] border border-gray-200 bg-white p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-colors hover:border-gray-300">
-      {/* ✅ Mention "Données du compte" supprimée */}
       <div className="mb-3">
         <h3 className="text-xs sm:text-sm font-semibold text-[#050A2B]">Indice de préparation</h3>
       </div>

@@ -21,7 +21,6 @@ type NavLink = {
   isExternal?: boolean;
 };
 
-// ✅ SUPPRESSION DE "Fonctionnalités" COMME DEMANDÉ
 const navLinks: NavLink[] = [
   { name: "Découvrir MIA", href: "#decouvrir-mia" },
   { name: "À la une", href: "#a-la-une" },
@@ -170,9 +169,30 @@ export default function Navbar() {
     );
   }, [searchQuery]);
 
+  // ✅ LOGIQUE MODIFIÉE POUR GÉRER "DÉCOUVRIR MIA"
   const handleNavClick = (e: React.MouseEvent, href: string, isExternal?: boolean) => {
     e.preventDefault();
     setIsMobileMenuOpen(false);
+
+    // Si c'est le lien "Découvrir MIA"
+    if (href === "#decouvrir-mia") {
+      if (user) {
+        // Utilisateur connecté -> Dashboard
+        router.push("/dashboard");
+      } else {
+        // Utilisateur déconnecté -> Vérification première visite
+        const hasVisited = localStorage.getItem("makeitads_has_visited");
+        if (!hasVisited) {
+          localStorage.setItem("makeitads_has_visited", "true");
+          router.push("/signup");
+        } else {
+          router.push("/login");
+        }
+      }
+      return; // On arrête l'exécution ici pour ne pas déclencher le scroll ou autre
+    }
+
+    // Comportement normal pour les autres liens
     if (isExternal) {
       router.push(href);
     } else if (href.startsWith("#")) {

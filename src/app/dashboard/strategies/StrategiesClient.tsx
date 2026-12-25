@@ -9,13 +9,13 @@ import {
   Trash2,
   X,
   AlertTriangle,
-  Loader2,
   Calendar,
   Zap,
   FileText,
   ArrowRight,
 } from 'lucide-react';
 import { StatRing } from '@/components/dashboard/StatRing';
+import { BrandLoader } from '@/components/ui/BrandLoader'; // ✅ NOUVEL IMPORT
 
 interface Strategy {
   id: string;
@@ -298,7 +298,6 @@ export function StrategiesClient({ strategies }: Props) {
                 </div>
 
                 <div className="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50 px-5 py-4">
-                  {/* ✅ Bouton Annuler full noir */}
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(null)}
@@ -314,8 +313,9 @@ export function StrategiesClient({ strategies }: Props) {
                     disabled={deleting}
                     className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
                   >
+                    {/* ✅ REMPLACEMENT DU LOADER GÉNÉRIQUE PAR LE BRAND LOADER DISCRET */}
                     {deleting ? (
-                      <><Loader2 className="h-3.5 w-3.5 animate-spin" />Suppression</>
+                      <><BrandLoader size="sm" className="text-white" />Suppression</>
                     ) : (
                       <><Trash2 className="h-3.5 w-3.5" />Supprimer</>
                     )}

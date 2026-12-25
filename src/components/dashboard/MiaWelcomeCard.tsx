@@ -3,8 +3,18 @@
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { MiaAvatar } from './MiaAvatar';
+import { MiaWelcomeCardSkeleton } from './MiaWelcomeCardSkeleton';
 
-export function MiaWelcomeCard() {
+interface MiaWelcomeCardProps {
+  isLoading?: boolean; // ✅ Nouveau paramètre optionnel
+}
+
+export function MiaWelcomeCard({ isLoading = false }: MiaWelcomeCardProps = {}) {
+  // ✅ Afficher le skeleton si isLoading est true
+  if (isLoading) {
+    return <MiaWelcomeCardSkeleton />;
+  }
+
   const capabilities = [
     "Compréhension du marché et de la concurrence",
     "Identification précise de votre audience cible",

@@ -1,7 +1,8 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Check, LoaderCircle, Save } from 'lucide-react';
+import { Check, Save } from 'lucide-react';
+import { BrandLoader } from '@/components/ui/BrandLoader'; // ✅ NOUVEL IMPORT
 
 interface SettingsProfileFormProps {
   firstName: string;
@@ -51,7 +52,6 @@ export function SettingsProfileForm({
     }
   };
 
-  // ✅ CORRECTION DES CLASSES : Orange au lieu d'indigo, couleurs de texte conformes (#050A2B / #475569)
   const inputClass =
     'min-h-10 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-[13px] text-[#050A2B] outline-none transition-all focus:border-[#F4511E] focus:ring-2 focus:ring-[#F4511E]/20 placeholder:text-[#475569] sm:min-h-11 sm:text-sm';
   
@@ -139,10 +139,11 @@ export function SettingsProfileForm({
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[#F4511E] px-5 text-[11px] font-semibold text-white shadow-sm transition-all hover:bg-[#d93a10] hover:shadow-md active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:min-h-11 sm:w-auto sm:text-xs"
+          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[#F4511E] px-5 text-[11px] font-semibold text-white shadow-sm transition-all hover:bg-[#d93a10] hover:shadow-md active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 sm:min-h-11 sm:w-auto sm:text-xs"
         >
+          {/* ✅ REMPLACEMENT DU LOADER GÉNÉRIQUE PAR LE BRAND LOADER */}
           {loading ? (
-            <LoaderCircle className="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4" />
+            <BrandLoader size="sm" className="text-white" /> 
           ) : message && !isError ? (
             <Check className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           ) : (
